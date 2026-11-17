@@ -1,0 +1,5 @@
+                    event_id                    | source |    event_type    |    src_ip     |    dst_ip    | label  | severity 
+------------------------------------------------+--------+------------------+---------------+--------------+--------+----------
+ zeek:behavior:be8af66c1b58e79a7ed8d9f7e0023f9d | zeek   | behavior_anomaly | 198.51.100.23 | 203.0.113.80 | attack |        8
+(1 row)
+

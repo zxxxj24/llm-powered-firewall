@@ -1,0 +1,23 @@
+Coraza field-mapping evidence (2026-11-16)
+
+New Compose task bcbea900-6c25-4675-bf6f-49486c913e0d (SQLi):
+  status=succeeded, http_status=403
+  event_id=coraza:bcbea900-6c25-4675-bf6f-49486c913e0d:0
+  flow_id=null
+  coraza_transaction_id=iFbxpCcGAZJoKrCI
+  src_ip=172.22.0.7 (direct peer in Docker test topology)
+  dst_ip=null, dst_port=null (audit host_ip/host_port empty in this environment)
+  normalized.http_status=403, http_status_known=true
+  normalized.host=coraza:8080
+  normalized.client_ip_source=direct_peer
+
+Code behavior:
+- host_ip/host_port map to dst_ip/dst_port when present.
+- X-Forwarded-For is used only when the direct peer is in CORAZA_TRUSTED_PROXIES.
+- transaction.response.status is preferred; a task-level status is fallback only
+  for interrupted transactions whose audit response status is 0.
+- If neither is available, normalized.http_status is null and
+  http_status_known=false; no 403 is fabricated.
+
+Existing Coraza WAF block evidence remains 17/17 in docs/evidence/phase1 and
+the phase4 acceptance; this change did not modify CRS rules.

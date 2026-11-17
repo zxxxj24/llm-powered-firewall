@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+
+# Frontend
+node_modules/
+frontend/dist/
+frontend/.vite/
+frontend/.tmp/
+coverage/
+
+# Runtime data (directories are tracked via .gitkeep)
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+
+# Local scratch / temporary verification workspaces
+.tmp/
+*.tmp
+
+# Vendored third-party dependencies and dataset staging (not source)
+.deps/
+.staging_dataset/
+
+# Logs / editor / OS
+*.log
+.DS_Store
+.idea/
+.vscode/

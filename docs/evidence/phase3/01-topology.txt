@@ -1,0 +1,56 @@
+Phase-3 lab is up.
+=== p3gw interfaces (wan0/lan0 have no L3 address) ===
+lo               UNKNOWN        127.0.0.1/8 
+zeek0            UNKNOWN        
+lan0@if16        UP             
+wan0@if21        UP             
+mgmt0@if25       UP             192.0.2.2/24 
+=== p3gw tc mirror counters ===
+filter protocol all pref 49152 matchall chain 0 
+filter protocol all pref 49152 matchall chain 0 handle 0x1 
+  not_in_hw (rule hit 0)
+	action order 1: mirred (Egress Mirror to device zeek0) pipe
+	index 1 ref 1 bind 1 installed 0 sec used 0 sec
+	Action statistics:
+	Sent 0 bytes 0 pkt (dropped 0, overlimits 0 requeues 0) 
+	backlog 0b 0p requeues 0
+
+filter protocol all pref 49152 matchall chain 0 
+filter protocol all pref 49152 matchall chain 0 handle 0x1 
+  not_in_hw (rule hit 0)
+	action order 1: mirred (Egress Mirror to device zeek0) pipe
+	index 2 ref 1 bind 1 installed 0 sec used 0 sec
+	Action statistics:
+	Sent 0 bytes 0 pkt (dropped 0, overlimits 0 requeues 0) 
+	backlog 0b 0p requeues 0
+
+=== p3cli routes ===
+default via 10.10.1.1 dev veth-cli 
+10.10.1.0/24 dev veth-cli proto kernel scope link src 10.10.1.2 
+=== p3lan routes ===
+default via 10.10.1.1 dev veth-srv 
+10.10.1.0/24 dev veth-srv proto kernel scope link src 10.10.1.10 
+=== p3wan routes/NAT ===
+10.10.1.0/24 dev veth-wan-gw proto kernel scope link src 10.10.1.1 
+203.0.113.0/24 dev veth-wan-inet proto kernel scope link src 203.0.113.1 
+table ip p3nat {
+	chain prerouting {
+		type nat hook prerouting priority dstnat; policy accept;
+		iifname "veth-wan-inet" ip daddr 203.0.113.1 tcp dport 80 dnat to 10.10.1.10:80
+	}
+
+	chain postrouting {
+		type nat hook postrouting priority srcnat; policy accept;
+		oifname "veth-wan-inet" ip saddr 10.10.1.0/24 masquerade
+	}
+}
+table ip p3filter {
+	chain forward {
+		type filter hook forward priority filter; policy accept;
+	}
+}
+=== p3inet routes ===
+default via 203.0.113.1 dev veth-inet 
+203.0.113.0/24 dev veth-inet proto kernel scope link src 203.0.113.10 
+=== host management route ===
+192.0.2.0/24 dev veth-mgmt-host proto kernel scope link src 192.0.2.1 

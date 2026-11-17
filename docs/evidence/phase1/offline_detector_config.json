@@ -1,0 +1,27 @@
+{
+  "zeek_log_dir": "/mnt/d/Code_WorkSpace/llm-powered-firewall/docs/evidence/phase1/zeek/mixed",
+  "state_file": "/tmp/phase1-detector-state.json",
+  "status_file": "/tmp/phase1-detector-status.json",
+  "audit_spool": "/tmp/phase1-detector-audit.jsonl",
+  "ingress_interface": "offline-pcap",
+  "local_networks": ["10.20.30.0/24"],
+  "whitelist": ["127.0.0.0/8"],
+  "default_ttl_seconds": 300,
+  "dedupe_cooldown_seconds": 60,
+  "poll_interval_seconds": 0.5,
+  "suricata_socket": "/var/run/suricata/suricata-command.socket",
+  "dataset": "phase3_blocked",
+  "set_type": "ip",
+  "scan": {
+    "enabled": true,
+    "window_seconds": 10,
+    "min_unique_ports": 20,
+    "states": ["S0", "REJ", "RSTO", "RSTR"]
+  },
+  "dns": {
+    "enabled": true,
+    "window_seconds": 10,
+    "min_suspicious_queries": 30,
+    "min_query_length": 60
+  }
+}

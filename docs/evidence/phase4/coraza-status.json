@@ -1,0 +1,29 @@
+{
+    "results":  [
+                    {
+                        "case":  "normal",
+                        "task_id":  "2e71c485-e4cc-4fed-b1d1-3d71b1bdcf4b",
+                        "status":  "succeeded",
+                        "http_status":  200,
+                        "alert_count":  0,
+                        "error":  null
+                    },
+                    {
+                        "case":  "sqli",
+                        "task_id":  "50b7b5a5-155a-4596-ad0e-3673e1ef76d1",
+                        "status":  "succeeded",
+                        "http_status":  403,
+                        "alert_count":  1,
+                        "error":  null
+                    },
+                    {
+                        "case":  "xss",
+                        "task_id":  "6eaf03ba-accd-46b5-9c6b-ed8b30a220d5",
+                        "status":  "succeeded",
+                        "http_status":  403,
+                        "alert_count":  1,
+                        "error":  null
+                    }
+                ],
+    "expected":  true
+}

@@ -1,0 +1,22 @@
+[Unit]
+Description=Phase-3 Zeek realtime analyser (mirror interface)
+Documentation=file:/opt/llm-powered-firewall/gateway/README.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/var/log/zeek/live
+ExecStart=/opt/zeek/bin/zeek -i zeek0 /opt/llm-powered-firewall/gateway/zeek/realtime.zeek
+Restart=always
+RestartSec=2
+LimitNOFILE=65535
+CapabilityBoundingSet=CAP_NET_RAW CAP_NET_ADMIN
+AmbientCapabilities=CAP_NET_RAW CAP_NET_ADMIN
+NoNewPrivileges=true
+ProtectSystem=full
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,26 @@
+  source  | decision_route | analysis_status | count 
+----------+----------------+-----------------+-------
+ policy   |                | not_required    |     1
+ suricata | auto_block     | not_required    |     1
+ suricata | llm_review     | queued          |     1
+ suricata | record         | not_required    |     6
+ zeek     | auto_block     | not_required    |     1
+ zeek     | record         | not_required    |    31
+(6 rows)
+
+                    event_id                    |  source  | confidence | decision_route | analysis_status | action | verdict |  attack_type  
+------------------------------------------------+----------+------------+----------------+-----------------+--------+---------+---------------
+ zeek:behavior:f7c8a4e945fc9835c085781ae6da2ea0 | zeek     |        0.9 | auto_block     | not_required    | alert  | unknown | port_scan
+ rt:suricata:3b10bd3a8a242da825781d6bf7d53aa9   | suricata |       0.95 | auto_block     | not_required    | block  | dropped | sql_injection
+(2 rows)
+
+                   event_id                   |  source  | confidence | decision_route | analysis_status | attack_type 
+----------------------------------------------+----------+------------+----------------+-----------------+-------------
+ rt:suricata:43fe7b5160aedca9313d60200f6af440 | suricata |        0.6 | llm_review     | queued          | port_scan
+(1 row)
+
+ duplicate_event_ids 
+---------------------
+                   0
+(1 row)
+

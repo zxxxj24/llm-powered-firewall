@@ -1,0 +1,564 @@
+{
+  "generated_at": "2026-11-16T08:23:58.981486+00:00",
+  "read_only": true,
+  "files": [
+    {
+      "path": "data\\test_samples\\phase2_mixed.pcap",
+      "size_bytes": 616694,
+      "sha256": "2f1e3b47d3fe42ff7b5a656fb404730a78eba17e409abbea2201a1f0e2ccd856",
+      "packet_count": 2798,
+      "exact_duplicate_packet_groups": 0,
+      "exact_duplicate_packet_count": 0,
+      "time_range": {
+        "start": "2026-11-15T01:00:02.245694+00:00",
+        "end": "2026-11-15T02:12:00.212769+00:00"
+      },
+      "protocol_counts": {
+        "IPv4": 2798,
+        "TCP": 2678,
+        "UDP": 120,
+        "DNS": 120
+      },
+      "tcp_unidirectional_flows": 700,
+      "tcp_bidirectional_sessions": 350,
+      "udp_unidirectional_flows": 120,
+      "http_request_count": 200,
+      "http_response_count": 200,
+      "http_methods": {
+        "GET": 121,
+        "POST": 75,
+        "HEAD": 4
+      },
+      "http_hosts": {
+        "shop.example.com": 156,
+        "cdn-sync.example.net": 25,
+        "api.example.com": 10,
+        "static.example.com": 8,
+        "admin.example.com": 1
+      },
+      "http_sample_requests": [
+        {
+          "method": "GET",
+          "target": "/healthz",
+          "host": "shop.example.com",
+          "src_ip": "10.20.30.10",
+          "src_port": 51369,
+          "dst_ip": "203.0.113.80",
+          "dst_port": 80,
+          "time": "2026-11-15T01:00:02.250794+00:00"
+        },
+        {
+          "method": "GET",
+          "target": "/category/shoes?page=2&sort=price_asc",
+          "host": "shop.example.com",
+          "src_ip": "10.20.30.34",
+          "src_port": 49370,
+          "dst_ip": "203.0.113.80",
+          "dst_port": 80,
+          "time": "2026-11-15T01:00:38.415628+00:00"
+        },
+        {
+          "method": "GET",
+          "target": "/product/10231",
+          "host": "shop.example.com",
+          "src_ip": "10.20.30.52",
+          "src_port": 54062,
+          "dst_ip": "203.0.113.80",
+          "dst_port": 80,
+          "time": "2026-11-15T01:01:10.700525+00:00"
+        },
+        {
+          "method": "GET",
+          "target": "/search?q=%E8%BF%90%E5%8A%A8%E9%9E%8B&page=1",
+          "host": "shop.example.com",
+          "src_ip": "10.20.30.66",
+          "src_port": 53755,
+          "dst_ip": "203.0.113.80",
+          "dst_port": 80,
+          "time": "2026-11-15T01:01:43.319168+00:00"
+        },
+        {
+          "method": "GET",
+          "target": "/cart",
+          "host": "shop.example.com",
+          "src_ip": "10.20.30.21",
+          "src_port": 49300,
+          "dst_ip": "203.0.113.80",
+          "dst_port": 80,
+          "time": "2026-11-15T01:02:16.947595+00:00"
+        },
+        {
+          "method": "GET",
+          "target": "/api/v1/products?page=1&size=20",
+          "host": "shop.example.com",
+          "src_ip": "10.20.30.34",
+          "src_port": 49371,
+          "dst_ip": "203.0.113.80",
+          "dst_port": 80,
+          "time": "2026-11-15T01:02:50.505103+00:00"
+        },
+        {
+          "method": "POST",
+          "target": "/api/v1/orders",
+          "host": "api.example.com",
+          "src_ip": "10.20.30.52",
+          "src_port": 54063,
+          "dst_ip": "203.0.113.80",
+          "dst_port": 8080,
+          "time": "2026-11-15T01:03:21.280642+00:00"
+        },
+        {
+          "method": "GET",
+          "target": "/static/css/app.7f3c2a.css",
+          "host": "static.example.com",
+          "src_ip": "10.20.30.66",
+          "src_port": 53756,
+          "dst_ip": "203.0.113.80",
+          "dst_port": 80,
+          "time": "2026-11-15T01:03:52.513128+00:00"
+        }
+      ],
+      "dns_query_count": 60,
+      "dns_response_count": 60,
+      "tls_records": {},
+      "tls_sni_samples": [],
+      "suspicious_payload_patterns": {
+        "path_traversal": 1,
+        "sql_injection": 2,
+        "xss": 7
+      },
+      "parse_errors": []
+    },
+    {
+      "path": "data\\test_samples\\phase2_tls.pcap",
+      "size_bytes": 2272,
+      "sha256": "ba9fa48f5f783cc8ad810764ed97232a6948ad0120e91dd61733613fe30ed734",
+      "packet_count": 6,
+      "exact_duplicate_packet_groups": 0,
+      "exact_duplicate_packet_count": 0,
+      "time_range": {
+        "start": "2026-11-15T09:52:04.873526+00:00",
+        "end": "2026-11-15T09:52:04.878526+00:00"
+      },
+      "protocol_counts": {
+        "IPv4": 6,
+        "TCP": 6
+      },
+      "tcp_unidirectional_flows": 2,
+      "tcp_bidirectional_sessions": 1,
+      "udp_unidirectional_flows": 0,
+      "http_request_count": 0,
+      "http_response_count": 0,
+      "http_methods": {},
+      "http_hosts": {},
+      "http_sample_requests": [],
+      "dns_query_count": 0,
+      "dns_response_count": 0,
+      "tls_records": {
+        "TLS record": 2,
+        "ClientHello": 1,
+        "ServerHello": 1
+      },
+      "tls_sni_samples": [],
+      "suspicious_payload_patterns": {},
+      "parse_errors": []
+    },
+    {
+      "path": ".staging_dataset\\pcap\\http_mixed_200.pcap",
+      "size_bytes": 616694,
+      "sha256": "2f1e3b47d3fe42ff7b5a656fb404730a78eba17e409abbea2201a1f0e2ccd856",
+      "packet_count": 2798,
+      "exact_duplicate_packet_groups": 0,
+      "exact_duplicate_packet_count": 0,
+      "time_range": {
+        "start": "2026-11-15T01:00:02.245694+00:00",
+        "end": "2026-11-15T02:12:00.212769+00:00"
+      },
+      "protocol_counts": {
+        "IPv4": 2798,
+        "TCP": 2678,
+        "UDP": 120,
+        "DNS": 120
+      },
+      "tcp_unidirectional_flows": 700,
+      "tcp_bidirectional_sessions": 350,
+      "udp_unidirectional_flows": 120,
+      "http_request_count": 200,
+      "http_response_count": 200,
+      "http_methods": {
+        "GET": 121,
+        "POST": 75,
+        "HEAD": 4
+      },
+      "http_hosts": {
+        "shop.example.com": 156,
+        "cdn-sync.example.net": 25,
+        "api.example.com": 10,
+        "static.example.com": 8,
+        "admin.example.com": 1
+      },
+      "http_sample_requests": [
+        {
+          "method": "GET",
+          "target": "/healthz",
+          "host": "shop.example.com",
+          "src_ip": "10.20.30.10",
+          "src_port": 51369,
+          "dst_ip": "203.0.113.80",
+          "dst_port": 80,
+          "time": "2026-11-15T01:00:02.250794+00:00"
+        },
+        {
+          "method": "GET",
+          "target": "/category/shoes?page=2&sort=price_asc",
+          "host": "shop.example.com",
+          "src_ip": "10.20.30.34",
+          "src_port": 49370,
+          "dst_ip": "203.0.113.80",
+          "dst_port": 80,
+          "time": "2026-11-15T01:00:38.415628+00:00"
+        },
+        {
+          "method": "GET",
+          "target": "/product/10231",
+          "host": "shop.example.com",
+          "src_ip": "10.20.30.52",
+          "src_port": 54062,
+          "dst_ip": "203.0.113.80",
+          "dst_port": 80,
+          "time": "2026-11-15T01:01:10.700525+00:00"
+        },
+        {
+          "method": "GET",
+          "target": "/search?q=%E8%BF%90%E5%8A%A8%E9%9E%8B&page=1",
+          "host": "shop.example.com",
+          "src_ip": "10.20.30.66",
+          "src_port": 53755,
+          "dst_ip": "203.0.113.80",
+          "dst_port": 80,
+          "time": "2026-11-15T01:01:43.319168+00:00"
+        },
+        {
+          "method": "GET",
+          "target": "/cart",
+          "host": "shop.example.com",
+          "src_ip": "10.20.30.21",
+          "src_port": 49300,
+          "dst_ip": "203.0.113.80",
+          "dst_port": 80,
+          "time": "2026-11-15T01:02:16.947595+00:00"
+        },
+        {
+          "method": "GET",
+          "target": "/api/v1/products?page=1&size=20",
+          "host": "shop.example.com",
+          "src_ip": "10.20.30.34",
+          "src_port": 49371,
+          "dst_ip": "203.0.113.80",
+          "dst_port": 80,
+          "time": "2026-11-15T01:02:50.505103+00:00"
+        },
+        {
+          "method": "POST",
+          "target": "/api/v1/orders",
+          "host": "api.example.com",
+          "src_ip": "10.20.30.52",
+          "src_port": 54063,
+          "dst_ip": "203.0.113.80",
+          "dst_port": 8080,
+          "time": "2026-11-15T01:03:21.280642+00:00"
+        },
+        {
+          "method": "GET",
+          "target": "/static/css/app.7f3c2a.css",
+          "host": "static.example.com",
+          "src_ip": "10.20.30.66",
+          "src_port": 53756,
+          "dst_ip": "203.0.113.80",
+          "dst_port": 80,
+          "time": "2026-11-15T01:03:52.513128+00:00"
+        }
+      ],
+      "dns_query_count": 60,
+      "dns_response_count": 60,
+      "tls_records": {},
+      "tls_sni_samples": [],
+      "suspicious_payload_patterns": {
+        "path_traversal": 1,
+        "sql_injection": 2,
+        "xss": 7
+      },
+      "parse_errors": []
+    }
+  ],
+  "duplicate_by_sha256": {
+    "2f1e3b47d3fe42ff7b5a656fb404730a78eba17e409abbea2201a1f0e2ccd856": [
+      "data\\test_samples\\phase2_mixed.pcap",
+      ".staging_dataset\\pcap\\http_mixed_200.pcap"
+    ]
+  },
+  "labels": {
+    "http_label_count": 200,
+    "http_scenarios": {
+      "benign": 80,
+      "port_scan": 20,
+      "brute_force": 30,
+      "sql_injection": 25,
+      "xss": 20,
+      "abnormal_outbound": 25
+    },
+    "http_attack_types": {
+      "none": 80,
+      "scan": 20,
+      "brute_force": 30,
+      "sql_injection": 25,
+      "xss": 20,
+      "c2": 20,
+      "exfiltration": 5
+    },
+    "http_sources": {
+      "10.20.30.10": 5,
+      "10.20.30.34": 18,
+      "10.20.30.52": 18,
+      "10.20.30.66": 18,
+      "10.20.30.21": 18,
+      "198.51.100.23": 20,
+      "192.0.2.200": 3,
+      "198.51.100.45": 10,
+      "198.51.100.46": 10,
+      "198.51.100.47": 10,
+      "198.51.100.77": 10,
+      "203.0.113.45": 8,
+      "192.0.2.88": 7,
+      "198.51.100.90": 7,
+      "198.51.100.91": 7,
+      "203.0.113.60": 6,
+      "10.20.30.77": 25
+    },
+    "http_attack_samples": [
+      {
+        "http_id": "HTTP-0020",
+        "scenario": "port_scan",
+        "attack_type": "scan",
+        "src_ip": "198.51.100.23",
+        "dst_ip": "203.0.113.80",
+        "method": "GET",
+        "uri": "/",
+        "status": 200,
+        "attack_succeeded": "yes"
+      },
+      {
+        "http_id": "HTTP-0021",
+        "scenario": "port_scan",
+        "attack_type": "scan",
+        "src_ip": "198.51.100.23",
+        "dst_ip": "203.0.113.80",
+        "method": "GET",
+        "uri": "/admin",
+        "status": 403,
+        "attack_succeeded": "no"
+      },
+      {
+        "http_id": "HTTP-0022",
+        "scenario": "port_scan",
+        "attack_type": "scan",
+        "src_ip": "198.51.100.23",
+        "dst_ip": "203.0.113.80",
+        "method": "GET",
+        "uri": "/.env",
+        "status": 403,
+        "attack_succeeded": "no"
+      },
+      {
+        "http_id": "HTTP-0023",
+        "scenario": "port_scan",
+        "attack_type": "scan",
+        "src_ip": "198.51.100.23",
+        "dst_ip": "203.0.113.80",
+        "method": "GET",
+        "uri": "/nginx_status",
+        "status": 403,
+        "attack_succeeded": "no"
+      },
+      {
+        "http_id": "HTTP-0024",
+        "scenario": "port_scan",
+        "attack_type": "scan",
+        "src_ip": "198.51.100.23",
+        "dst_ip": "203.0.113.80",
+        "method": "GET",
+        "uri": "/phpmyadmin/",
+        "status": 404,
+        "attack_succeeded": "no"
+      },
+      {
+        "http_id": "HTTP-0025",
+        "scenario": "port_scan",
+        "attack_type": "scan",
+        "src_ip": "198.51.100.23",
+        "dst_ip": "203.0.113.80",
+        "method": "GET",
+        "uri": "/actuator/env",
+        "status": 404,
+        "attack_succeeded": "no"
+      },
+      {
+        "http_id": "HTTP-0026",
+        "scenario": "port_scan",
+        "attack_type": "scan",
+        "src_ip": "198.51.100.23",
+        "dst_ip": "203.0.113.80",
+        "method": "GET",
+        "uri": "/.git/config",
+        "status": 403,
+        "attack_succeeded": "no"
+      },
+      {
+        "http_id": "HTTP-0027",
+        "scenario": "port_scan",
+        "attack_type": "scan",
+        "src_ip": "198.51.100.23",
+        "dst_ip": "203.0.113.80",
+        "method": "GET",
+        "uri": "/backup.zip",
+        "status": 404,
+        "attack_succeeded": "no"
+      },
+      {
+        "http_id": "HTTP-0028",
+        "scenario": "port_scan",
+        "attack_type": "scan",
+        "src_ip": "198.51.100.23",
+        "dst_ip": "203.0.113.80",
+        "method": "GET",
+        "uri": "/config.php.bak",
+        "status": 404,
+        "attack_succeeded": "no"
+      },
+      {
+        "http_id": "HTTP-0029",
+        "scenario": "port_scan",
+        "attack_type": "scan",
+        "src_ip": "198.51.100.23",
+        "dst_ip": "203.0.113.80",
+        "method": "GET",
+        "uri": "/wp-login.php",
+        "status": 404,
+        "attack_succeeded": "no"
+      },
+      {
+        "http_id": "HTTP-0030",
+        "scenario": "port_scan",
+        "attack_type": "scan",
+        "src_ip": "198.51.100.23",
+        "dst_ip": "203.0.113.80",
+        "method": "GET",
+        "uri": "/api/v1/users",
+        "status": 401,
+        "attack_succeeded": "no"
+      },
+      {
+        "http_id": "HTTP-0032",
+        "scenario": "port_scan",
+        "attack_type": "scan",
+        "src_ip": "198.51.100.23",
+        "dst_ip": "203.0.113.80",
+        "method": "GET",
+        "uri": "/api/v1/orders?limit=1000",
+        "status": 403,
+        "attack_succeeded": "no"
+      }
+    ],
+    "dns_label_count": 60,
+    "dns_scenarios": {
+      "benign_dns": 5,
+      "dns_dga": 30,
+      "dns_tunneling": 20,
+      "c2_resolution": 5
+    },
+    "dns_attack_types": {
+      "none": 5,
+      "c2": 35,
+      "exfiltration": 20
+    },
+    "dns_attack_samples": [
+      {
+        "dns_id": "DNS-0004",
+        "scenario": "dns_dga",
+        "attack_type": "c2",
+        "src_ip": "10.20.30.66",
+        "query": "jr71993z6rku.info",
+        "qtype": "A",
+        "rcode": "NXDOMAIN"
+      },
+      {
+        "dns_id": "DNS-0005",
+        "scenario": "dns_dga",
+        "attack_type": "c2",
+        "src_ip": "10.20.30.66",
+        "query": "phmep0dnb6isp.biz",
+        "qtype": "A",
+        "rcode": "NXDOMAIN"
+      },
+      {
+        "dns_id": "DNS-0006",
+        "scenario": "dns_dga",
+        "attack_type": "c2",
+        "src_ip": "10.20.30.66",
+        "query": "8dhjj3kqk3ibyl.click",
+        "qtype": "A",
+        "rcode": "NXDOMAIN"
+      },
+      {
+        "dns_id": "DNS-0007",
+        "scenario": "dns_dga",
+        "attack_type": "c2",
+        "src_ip": "10.20.30.66",
+        "query": "tgj3gv118iz3pfk.xyz",
+        "qtype": "A",
+        "rcode": "NXDOMAIN"
+      },
+      {
+        "dns_id": "DNS-0008",
+        "scenario": "dns_dga",
+        "attack_type": "c2",
+        "src_ip": "10.20.30.66",
+        "query": "qiuhoxtrbybadkyt.info",
+        "qtype": "A",
+        "rcode": "NXDOMAIN"
+      },
+      {
+        "dns_id": "DNS-0009",
+        "scenario": "dns_dga",
+        "attack_type": "c2",
+        "src_ip": "10.20.30.66",
+        "query": "1hjh6g5fcd5uf5hez.top",
+        "qtype": "A",
+        "rcode": "NXDOMAIN"
+      },
+      {
+        "dns_id": "DNS-0010",
+        "scenario": "dns_dga",
+        "attack_type": "c2",
+        "src_ip": "10.20.30.66",
+        "query": "2v3ssxweasxwpummdl.xyz",
+        "qtype": "A",
+        "rcode": "NXDOMAIN"
+      },
+      {
+        "dns_id": "DNS-0011",
+        "scenario": "dns_dga",
+        "attack_type": "c2",
+        "src_ip": "10.20.30.66",
+        "query": "6hbll8rg2w8x.live",
+        "qtype": "A",
+        "rcode": "NXDOMAIN"
+      }
+    ]
+  },
+  "notes": [
+    "phase2_mixed.pcap and .staging_dataset/pcap/http_mixed_200.pcap share the same SHA256; they are duplicate copies, not independent scenarios.",
+    "phase2_tls.pcap has no independent generation record and is classified as an unknown-provenance artificial TLS fixture.",
+    "No PCAP was generated, downloaded, modified, or replaced by this inventory."
+  ]
+}

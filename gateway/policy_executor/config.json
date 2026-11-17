@@ -1,0 +1,8 @@
+{
+  "suricata_socket": "/var/run/suricata/suricata-command.socket",
+  "dataset": "phase3_blocked",
+  "set_type": "ip",
+  "active_state_file": "/var/lib/phase3/policy-active.json",
+  "poll_interval_seconds": 1.0,
+  "status_file": "/var/lib/phase3/policy-executor-status.json"
+}

@@ -1,0 +1,11 @@
+normal_http=200
+sqli_http=FAIL
+target_log_lines_before=0
+target_log_lines_after=1
+target_sqli_hits=0
+=== Suricata rules loaded ===
+[17227 - Suricata-Main] 2026-11-16 19:16:31 Info: detect: 3 rule files processed. 15 rules successfully loaded, 0 rules failed, 0
+=== EVE SQLi alerts ===
+2026-11-16T19:16:39.807982+0800 9000102 PHASE2 SQLi UNION SELECT action=blocked flow=2061155105770952
+=== ips stats ===
+{"ips": {"accepted": 2, "blocked": 1, "rejected": 0, "replaced": 0, "drop_reason": {"decode_error": 0, "defrag_error": 0, "defrag_memcap": 0, "flow_memcap": 0, "flow_drop": 0, "applayer_error": 0, "applayer_memcap": 0, "rules": 0, "threshold_detection_filter": 0, "stream_error": 0, "stream_memcap": 0, "stream_midstream": 1, "stream_reassembly": 0, "stream_urgent": 0, "nfq_error": 0, "tunnel_packet_drop": 0}}}

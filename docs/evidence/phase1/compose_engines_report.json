@@ -1,0 +1,111 @@
+{
+  "generated_at": "2026-11-16T13:49:10.021012+00:00",
+  "api_health": {
+    "status": "ok",
+    "service": "LLM-Intelligent-Firewall API",
+    "version": "0.3.0",
+    "environment": "production",
+    "timestamp": "2026-11-16T13:49:07.705835Z",
+    "uptime_seconds": 39.09
+  },
+  "engines": [
+    {
+      "engine": "suricata",
+      "status": "down",
+      "version": null,
+      "rules_loaded": null,
+      "detail": "[Errno -2] Name or service not known",
+      "checked_at": "2026-11-16T13:49:07.709886Z"
+    },
+    {
+      "engine": "zeek",
+      "status": "down",
+      "version": null,
+      "rules_loaded": null,
+      "detail": "[Errno -2] Name or service not known",
+      "checked_at": "2026-11-16T13:49:07.709886Z"
+    },
+    {
+      "engine": "coraza",
+      "status": "down",
+      "version": null,
+      "rules_loaded": null,
+      "detail": "[Errno -2] Name or service not known",
+      "checked_at": "2026-11-16T13:49:07.709886Z"
+    }
+  ],
+  "results": [
+    {
+      "label": "mixed",
+      "engine": "suricata",
+      "pcap_file": "phase2_mixed.pcap",
+      "task_id": "1cdd9137-5ba1-4cc2-b091-2aa11bcc7673",
+      "status": "failed",
+      "engine_version": null,
+      "parsed_event_count": 0,
+      "alert_count": 0,
+      "run_metadata": {
+        "sample": "phase2_mixed.pcap",
+        "sample_size": 616694
+      },
+      "events_total": 0,
+      "events": [],
+      "raw_dir": null,
+      "raw_files": []
+    },
+    {
+      "label": "tls",
+      "engine": "suricata",
+      "pcap_file": "phase2_tls.pcap",
+      "task_id": "58a09b2d-448c-4efd-b520-9b73f2b403df",
+      "status": "failed",
+      "engine_version": null,
+      "parsed_event_count": 0,
+      "alert_count": 0,
+      "run_metadata": {
+        "sample": "phase2_tls.pcap",
+        "sample_size": 2272
+      },
+      "events_total": 0,
+      "events": [],
+      "raw_dir": null,
+      "raw_files": []
+    },
+    {
+      "label": "mixed",
+      "engine": "zeek",
+      "pcap_file": "phase2_mixed.pcap",
+      "task_id": "afdfb359-d891-4fa9-bfce-84bd3b82e414",
+      "status": "failed",
+      "engine_version": null,
+      "parsed_event_count": 0,
+      "alert_count": 0,
+      "run_metadata": {
+        "sample": "phase2_mixed.pcap",
+        "sample_size": 616694
+      },
+      "events_total": 0,
+      "events": [],
+      "raw_dir": null,
+      "raw_files": []
+    },
+    {
+      "label": "tls",
+      "engine": "zeek",
+      "pcap_file": "phase2_tls.pcap",
+      "task_id": "038e083c-d76c-491d-a813-c7436154c0c4",
+      "status": "failed",
+      "engine_version": null,
+      "parsed_event_count": 0,
+      "alert_count": 0,
+      "run_metadata": {
+        "sample": "phase2_tls.pcap",
+        "sample_size": 2272
+      },
+      "events_total": 0,
+      "events": [],
+      "raw_dir": null,
+      "raw_files": []
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "label": "tls",
+  "engine": "zeek",
+  "pcap_file": "phase2_tls.pcap",
+  "task_id": "038e083c-d76c-491d-a813-c7436154c0c4",
+  "status": "failed",
+  "engine_version": null,
+  "parsed_event_count": 0,
+  "alert_count": 0,
+  "run_metadata": {
+    "sample": "phase2_tls.pcap",
+    "sample_size": 2272
+  },
+  "events_total": 0,
+  "events": [],
+  "raw_dir": null,
+  "raw_files": []
+}

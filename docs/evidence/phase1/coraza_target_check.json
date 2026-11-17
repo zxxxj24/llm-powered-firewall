@@ -1,0 +1,161 @@
+{
+  "checks": [
+    {
+      "id": "normal-root",
+      "category": "normal",
+      "expected": "allowed",
+      "http_status": 200,
+      "outcome": "allowed",
+      "echo_seen": true,
+      "target_check": "PASS"
+    },
+    {
+      "id": "normal-health",
+      "category": "normal",
+      "expected": "allowed",
+      "http_status": 200,
+      "outcome": "allowed",
+      "echo_seen": true,
+      "target_check": "PASS"
+    },
+    {
+      "id": "normal-products",
+      "category": "normal",
+      "expected": "allowed",
+      "http_status": 200,
+      "outcome": "allowed",
+      "echo_seen": true,
+      "target_check": "PASS"
+    },
+    {
+      "id": "normal-login",
+      "category": "normal",
+      "expected": "allowed",
+      "http_status": 200,
+      "outcome": "allowed",
+      "echo_seen": true,
+      "target_check": "PASS"
+    },
+    {
+      "id": "normal-static",
+      "category": "normal",
+      "expected": "allowed",
+      "http_status": 200,
+      "outcome": "allowed",
+      "echo_seen": true,
+      "target_check": "PASS"
+    },
+    {
+      "id": "sqli-bool",
+      "category": "sql_injection",
+      "expected": "blocked",
+      "http_status": 403,
+      "outcome": "blocked",
+      "echo_seen": false,
+      "target_check": "PASS"
+    },
+    {
+      "id": "sqli-union",
+      "category": "sql_injection",
+      "expected": "blocked",
+      "http_status": 403,
+      "outcome": "blocked",
+      "echo_seen": false,
+      "target_check": "PASS"
+    },
+    {
+      "id": "sqli-drop",
+      "category": "sql_injection",
+      "expected": "blocked",
+      "http_status": 403,
+      "outcome": "blocked",
+      "echo_seen": false,
+      "target_check": "PASS"
+    },
+    {
+      "id": "xss-script",
+      "category": "xss",
+      "expected": "blocked",
+      "http_status": 403,
+      "outcome": "blocked",
+      "echo_seen": false,
+      "target_check": "PASS"
+    },
+    {
+      "id": "xss-img",
+      "category": "xss",
+      "expected": "blocked",
+      "http_status": 403,
+      "outcome": "blocked",
+      "echo_seen": false,
+      "target_check": "PASS"
+    },
+    {
+      "id": "xss-svg",
+      "category": "xss",
+      "expected": "blocked",
+      "http_status": 403,
+      "outcome": "blocked",
+      "echo_seen": false,
+      "target_check": "PASS"
+    },
+    {
+      "id": "cmdi-cat",
+      "category": "command_injection",
+      "expected": "blocked",
+      "http_status": 403,
+      "outcome": "blocked",
+      "echo_seen": false,
+      "target_check": "PASS"
+    },
+    {
+      "id": "cmdi-whoami",
+      "category": "command_injection",
+      "expected": "blocked",
+      "http_status": 403,
+      "outcome": "blocked",
+      "echo_seen": false,
+      "target_check": "PASS"
+    },
+    {
+      "id": "cmdi-id",
+      "category": "command_injection",
+      "expected": "blocked",
+      "http_status": 403,
+      "outcome": "blocked",
+      "echo_seen": false,
+      "target_check": "PASS"
+    },
+    {
+      "id": "traversal-backslash",
+      "category": "path_traversal",
+      "expected": "blocked",
+      "http_status": 403,
+      "outcome": "blocked",
+      "echo_seen": false,
+      "target_check": "PASS"
+    },
+    {
+      "id": "traversal-encoded",
+      "category": "path_traversal",
+      "expected": "blocked",
+      "http_status": 403,
+      "outcome": "blocked",
+      "echo_seen": false,
+      "target_check": "PASS"
+    },
+    {
+      "id": "traversal-slash",
+      "category": "path_traversal",
+      "expected": "blocked",
+      "http_status": 403,
+      "outcome": "blocked",
+      "echo_seen": false,
+      "target_check": "PASS"
+    }
+  ],
+  "normal_seen": 5,
+  "blocked_seen": 0,
+  "target_check_passed": 17,
+  "target_check_failed": 0
+}

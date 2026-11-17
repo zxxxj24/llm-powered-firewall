@@ -1,0 +1,27 @@
+lan_to_wan_http=200
+wan_to_lan_http=200
+=== p3cli route ===
+default via 10.10.1.1 dev veth-cli 
+10.10.1.0/24 dev veth-cli proto kernel scope link src 10.10.1.2 
+=== p3lan route ===
+default via 10.10.1.1 dev veth-srv 
+10.10.1.0/24 dev veth-srv proto kernel scope link src 10.10.1.10 
+=== p3wan route/nat ===
+10.10.1.0/24 dev veth-wan-gw proto kernel scope link src 10.10.1.1 
+203.0.113.0/24 dev veth-wan-inet proto kernel scope link src 203.0.113.1 
+table ip p3nat {
+	chain prerouting {
+		type nat hook prerouting priority dstnat; policy accept;
+		iifname "veth-wan-inet" ip daddr 203.0.113.1 tcp dport 80 dnat to 10.10.1.10:80
+	}
+
+	chain postrouting {
+		type nat hook postrouting priority srcnat; policy accept;
+		oifname "veth-wan-inet" ip saddr 10.10.1.0/24 masquerade
+	}
+}
+table ip p3filter {
+	chain forward {
+		type filter hook forward priority filter; policy accept;
+	}
+}

@@ -1,0 +1,11 @@
+# Phase-3 inline verification rules.  This file is loaded ONLY by the isolated
+# laboratory acceptance run (suricata -s inline-test.rules); it is not part of
+# the production rule-files list.  It does not replace or expand the phase-2
+# detection rules.
+#
+# PASS: a normal request with this marker must reach the target.
+pass http any any -> any any (msg:"PHASE3 INLINE PASS TEST"; flow:to_server,established; content:"/phase3-pass-test"; http_uri; sid:9000203; rev:1;)
+#
+# DROP: traffic carrying this marker must not reach the target.
+drop http any any -> any any (msg:"PHASE3 INLINE DROP TEST http uri"; flow:to_server,established; content:"/phase3-drop-test"; http_uri; sid:9000202; rev:1;)
+drop tcp any any -> any any (msg:"PHASE3 INLINE DROP TEST payload marker"; content:"PHASE3_DROP_MARKER"; nocase; sid:9000201; rev:1;)

@@ -1,0 +1,23 @@
+[Unit]
+Description=Phase-3 policy executor (Suricata dataset)
+Documentation=file:/opt/llm-powered-firewall/gateway/README.md
+After=phase3-suricata.service
+Requires=phase3-suricata.service
+PartOf=phase3-suricata.service
+
+[Service]
+Type=simple
+User=root
+EnvironmentFile=/etc/phase3/gateway.env
+Environment=PYTHONPATH=/opt/llm-powered-firewall
+WorkingDirectory=/opt/llm-powered-firewall
+ExecStart=/opt/phase3-venv/bin/python gateway/policy_executor/executor.py \
+  --config /opt/llm-powered-firewall/gateway/policy_executor/config.json
+Restart=always
+RestartSec=2
+NoNewPrivileges=true
+ProtectSystem=full
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

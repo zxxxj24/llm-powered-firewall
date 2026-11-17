@@ -1,0 +1,12 @@
+# Phase-3 dynamic enforcement primitive.
+#
+# nftables netdev ingress/egress hooks run outside the AF_PACKET IPS send path
+# in this kernel; a counter can increment while Suricata still forwards the
+# frame (proved by the lab).  The inline enforcement point must therefore be
+# Suricata itself.  The policy executor adds/removes source IPs in this dataset
+# through the Suricata unix socket; the two rules below turn membership into a
+# real inline DROP verdict.
+#
+# This is an enforcement primitive, not a new detection rule set.
+drop ip any any -> any any (msg:"PHASE3 dynamic blocked source"; ip.src; dataset:isset,phase3_blocked, type ip; sid:9000301; rev:1;)
+drop ip any any -> any any (msg:"PHASE3 dynamic blocked destination"; ip.dst; dataset:isset,phase3_blocked, type ip; sid:9000302; rev:1;)

@@ -1,0 +1,55 @@
+{
+  "spool_dir": "/var/lib/phase3-lab/event-spool",
+  "state_file": "/var/lib/phase3-lab/event-collector-state.json",
+  "status_file": "/var/lib/phase3-lab/event-collector-status.json",
+  "poll_interval_seconds": 0.5,
+  "batch_size": 200,
+  "local_networks": ["10.10.1.0/24"],
+  "sources": [
+    {
+      "name": "suricata",
+      "path": "/var/log/phase3-lab/suricata/eve.json",
+      "parser": "suricata",
+      "ingest_flow": true,
+      "interface_direction": {
+        "wan0": "wan_to_lan",
+        "lan0": "lan_to_wan"
+      }
+    },
+    {
+      "name": "zeek-conn",
+      "path": "/var/log/phase3-lab/zeek/conn.log",
+      "parser": "zeek",
+      "filename": "conn.log",
+      "ingress_interface": "zeek0"
+    },
+    {
+      "name": "zeek-dns",
+      "path": "/var/log/phase3-lab/zeek/dns.log",
+      "parser": "zeek",
+      "filename": "dns.log",
+      "ingress_interface": "zeek0"
+    },
+    {
+      "name": "zeek-ssl",
+      "path": "/var/log/phase3-lab/zeek/ssl.log",
+      "parser": "zeek",
+      "filename": "ssl.log",
+      "ingress_interface": "zeek0"
+    },
+    {
+      "name": "zeek-http",
+      "path": "/var/log/phase3-lab/zeek/http.log",
+      "parser": "zeek",
+      "filename": "http.log",
+      "ingress_interface": "zeek0"
+    },
+    {
+      "name": "coraza",
+      "path": "/var/log/phase3-lab/coraza/audit.log",
+      "parser": "coraza",
+      "ingress_interface": "coraza",
+      "traffic_direction": "wan_to_lan"
+    }
+  ]
+}

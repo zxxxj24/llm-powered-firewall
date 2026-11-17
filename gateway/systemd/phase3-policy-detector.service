@@ -1,0 +1,22 @@
+[Unit]
+Description=Phase-3 Zeek behaviour detector and policy centre
+Documentation=file:/opt/llm-powered-firewall/gateway/README.md
+After=phase3-zeek.service
+Wants=phase3-zeek.service
+
+[Service]
+Type=simple
+User=root
+EnvironmentFile=/etc/phase3/gateway.env
+Environment=PYTHONPATH=/opt/llm-powered-firewall
+WorkingDirectory=/opt/llm-powered-firewall
+ExecStart=/opt/phase3-venv/bin/python gateway/policy_detector/detector.py \
+  --config /opt/llm-powered-firewall/gateway/policy_detector/config.json
+Restart=always
+RestartSec=2
+NoNewPrivileges=true
+ProtectSystem=full
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

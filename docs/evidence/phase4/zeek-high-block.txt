@@ -1,0 +1,16 @@
+active_policy_id=3eeed759-a68a-40b6-a82b-c239e37129ff
+post_policy_curl=FAIL
+=== policy ===
+              policy_id               | source | action | state  | confidence |               evidence_event_id                | ttl_seconds 
+--------------------------------------+--------+--------+--------+------------+------------------------------------------------+-------------
+ 3eeed759-a68a-40b6-a82b-c239e37129ff | zeek   | block  | active |        0.9 | zeek:behavior:f7c8a4e945fc9835c085781ae6da2ea0 |          30
+(1 row)
+
+=== zeek event ===
+                    event_id                    | source | confidence | decision_route | analysis_status | attack_type 
+------------------------------------------------+--------+------------+----------------+-----------------+-------------
+ zeek:behavior:f7c8a4e945fc9835c085781ae6da2ea0 | zeek   |        0.9 | auto_block     | not_required    | port_scan
+(1 row)
+
+=== dataset ===
+{"message": "item found in set", "return": "OK"}

@@ -1,0 +1,7 @@
+=== stop Suricata (IPS fails closed) ===
+=== forwarding while Suricata is down (expected FAIL) ===
+suricata_down_curl=FAIL
+=== restart Suricata ===
+suricata pid: 3043
+=== forwarding after restart ===
+suricata_up_curl=200

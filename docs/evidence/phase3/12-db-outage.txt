@@ -1,0 +1,15 @@
+events_before=81
+=== stop PostgreSQL ===
+127.0.0.1:5432 - no response
+=== forwarding while DB is down ===
+db_down_curl=404
+=== spool files ===
+10
+pending-1794912861995-2648-75f9e44e.jsonl
+pending-1794912863008-2648-78199fef.jsonl
+pending-1794912863018-2648-95944b52.jsonl
+=== restart PostgreSQL ===
+events_after=118
+spool_after=0
+=== forwarding after DB restart ===
+db_up_curl=200

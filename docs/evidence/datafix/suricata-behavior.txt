@@ -1,0 +1,22 @@
+Suricata network-behavior persistence evidence (2026-11-16)
+
+Offline parser on data/raw/suricata/c02d15a5-214b-4201-809d-3cf0ed8ce0e0:
+  total events: 744
+  alerts: 14
+  counts: flow=410, http=200, dns=120, alert=14, fileinfo=262, stats=1
+  normalized event types: network_flow=410, http_request=200, dns_query=120, ids_alert=14
+  parse_errors: 0
+
+Compose task 555c8811-6d7d-4e90-88a2-ec22141cc68c (phase2_mixed.pcap):
+  status: succeeded
+  parsed_event_count: 744
+  alert_count: 14
+  sample flow event: suricata:555c8811-6d7d-4e90-88a2-ec22141cc68c:1005
+    suricata_flow_id=562953252175748, flow_id=562953252175748
+  sample alert event: suricata:555c8811-6d7d-4e90-88a2-ec22141cc68c:656
+    suricata_flow_id=969279536555885, raw_ref=raw/suricata/555c.../eve.json#L657
+  DNS event: dns_type=answer, query=cdn-sync.example.net, qtype=A, answers present
+
+Live lab acceptance database after full run:
+  suricata network_flow=49, http_request=12, dns_query=1, tls_session=1, ids_alert=16
+  all 79 Suricata rows have suricata_flow_id; no Zeek/Coraza ID mixed into Suricata rows.

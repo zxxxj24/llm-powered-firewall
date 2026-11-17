@@ -1,0 +1,78 @@
+{
+  "clean_normal_count": 15,
+  "alert_only_count": 1,
+  "attack_count": 28,
+  "normal_record": true,
+  "alert_only_review": true,
+  "attack_auto_block_and_403": true,
+  "samples": [
+    {
+      "task_id": "04f041b4-cc0b-42b8-8fb0-fd925f36cc1c",
+      "uri": "/?id=1+AND+1%3D1&phase1_case=sqli-bool",
+      "interrupted": true,
+      "http_status": 403,
+      "action": "block",
+      "confidence": 0.95,
+      "decision_route": "auto_block",
+      "rule_ids": [
+        "942100",
+        "949110"
+      ]
+    },
+    {
+      "task_id": "0b0081fb-5e94-4714-b583-e320075dba55",
+      "uri": "/health?phase1_case=normal-health",
+      "interrupted": false,
+      "http_status": 200,
+      "action": "allow",
+      "confidence": 0.05,
+      "decision_route": "record",
+      "rule_ids": []
+    },
+    {
+      "task_id": "0f4e9b14-003c-4c88-b5a7-c000c60b85f1",
+      "uri": "/?q=%3Cimg+src%3Dx+onerror%3Dalert%281%29%3E&phase1_case=xss-img",
+      "interrupted": true,
+      "http_status": 403,
+      "action": "block",
+      "confidence": 0.95,
+      "decision_route": "auto_block",
+      "rule_ids": [
+        "941100",
+        "941120",
+        "941160",
+        "941390",
+        "949110"
+      ]
+    },
+    {
+      "task_id": "04f041b4-cc0b-42b8-8fb0-fd925f36cc1c",
+      "uri": "/?id=1+AND+1%3D1&phase1_case=sqli-bool",
+      "interrupted": true,
+      "http_status": 403,
+      "action": "block",
+      "confidence": 0.95,
+      "decision_route": "auto_block",
+      "rule_ids": [
+        "942100",
+        "949110"
+      ]
+    },
+    {
+      "task_id": "0f4e9b14-003c-4c88-b5a7-c000c60b85f1",
+      "uri": "/?q=%3Cimg+src%3Dx+onerror%3Dalert%281%29%3E&phase1_case=xss-img",
+      "interrupted": true,
+      "http_status": 403,
+      "action": "block",
+      "confidence": 0.95,
+      "decision_route": "auto_block",
+      "rule_ids": [
+        "941100",
+        "941120",
+        "941160",
+        "941390",
+        "949110"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+=== offline Suricata ===
+suricata_rc=0
+eve_lines=1007
+alert_lines=14
+=== offline Zeek ===
+zeek_rc=0
+conn.log=410
+dns.log=60
+http.log=200
+ssl.log=missing
+=== backend adapters ===
+offline_suricata_alerts=14 raw=1007 errors=0
+offline_suricata=PASS
+offline_zeek_events=670 raw=670 errors=0
+offline_zeek=PASS

@@ -1,0 +1,22 @@
+[Unit]
+Description=Phase-3 realtime event collector (spool + PostgreSQL)
+Documentation=file:/opt/llm-powered-firewall/gateway/README.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=root
+EnvironmentFile=/etc/phase3/gateway.env
+Environment=PYTHONPATH=/opt/llm-powered-firewall
+WorkingDirectory=/opt/llm-powered-firewall
+ExecStart=/opt/phase3-venv/bin/python backend/realtime/collector.py \
+  --config /opt/llm-powered-firewall/gateway/event_collector/config.json
+Restart=always
+RestartSec=2
+NoNewPrivileges=true
+ProtectSystem=full
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

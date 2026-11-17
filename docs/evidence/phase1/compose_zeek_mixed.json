@@ -1,0 +1,18 @@
+{
+  "label": "mixed",
+  "engine": "zeek",
+  "pcap_file": "phase2_mixed.pcap",
+  "task_id": "afdfb359-d891-4fa9-bfce-84bd3b82e414",
+  "status": "failed",
+  "engine_version": null,
+  "parsed_event_count": 0,
+  "alert_count": 0,
+  "run_metadata": {
+    "sample": "phase2_mixed.pcap",
+    "sample_size": 616694
+  },
+  "events_total": 0,
+  "events": [],
+  "raw_dir": null,
+  "raw_files": []
+}

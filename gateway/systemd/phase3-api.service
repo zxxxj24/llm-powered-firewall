@@ -1,0 +1,21 @@
+[Unit]
+Description=Phase-3 management API (FastAPI)
+Documentation=file:/opt/llm-powered-firewall/README.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=root
+EnvironmentFile=/etc/phase3/gateway.env
+Environment=PYTHONPATH=/opt/llm-powered-firewall
+WorkingDirectory=/opt/llm-powered-firewall
+ExecStart=/opt/phase3-venv/bin/uvicorn backend.main:app --host 127.0.0.1 --port 8000
+Restart=always
+RestartSec=2
+NoNewPrivileges=true
+ProtectSystem=full
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

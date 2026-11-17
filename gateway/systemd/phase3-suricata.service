@@ -1,0 +1,25 @@
+[Unit]
+Description=Phase-3 Suricata AF_PACKET IPS (wan0 <-> lan0)
+Documentation=file:/opt/llm-powered-firewall/gateway/README.md
+After=network-online.target
+Wants=network-online.target
+# The distribution suricata.service must not run at the same time.
+Conflicts=suricata.service
+
+[Service]
+Type=simple
+ExecStartPre=/usr/bin/suricata -T -c /etc/suricata/phase3-ips.yaml
+ExecStart=/usr/bin/suricata -c /etc/suricata/phase3-ips.yaml --af-packet \
+  --pidfile /run/phase3-suricata.pid
+Restart=always
+RestartSec=2
+LimitNOFILE=65535
+CapabilityBoundingSet=CAP_NET_RAW CAP_NET_ADMIN CAP_SYS_NICE
+AmbientCapabilities=CAP_NET_RAW CAP_NET_ADMIN CAP_SYS_NICE
+NoNewPrivileges=true
+ProtectSystem=full
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

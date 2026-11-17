@@ -1,0 +1,16 @@
+﻿{
+    "zeek_uid":  "CiFtHM1rinnxamIerb",
+    "zeek_uid_total":  2,
+    "suricata_flow_id":  "71302486110467",
+    "suricata_flow_total":  2,
+    "dst_ip":  "198.51.100.66",
+    "dst_ip_total":  200,
+    "src_port":  51960,
+    "src_port_total":  8,
+    "dst_port":  8080,
+    "dst_port_total":  351,
+    "protocol_tcp_total":  2301,
+    "unknown_status":  422,
+    "unknown_code":  "unsupported_query_parameter",
+    "combined_total":  1
+}

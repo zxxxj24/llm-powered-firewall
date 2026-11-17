@@ -1,0 +1,94 @@
+=== counts by source/type ===
+  source  |     event_type     | count 
+----------+--------------------+-------
+ suricata | dns_query          |     1
+ suricata | http_request       |     4
+ suricata | ids_alert          |     3
+ suricata | tls_session        |     1
+ zeek     | dns_query          |     1
+ zeek     | http_request       |     4
+ zeek     | network_connection |     6
+ zeek     | tls_session        |     1
+(8 rows)
+
+=== direction counts ===
+  source  | traffic_direction | count 
+----------+-------------------+-------
+ suricata | lan_to_wan        |     4
+ suricata | wan_to_lan        |     5
+ zeek     | lan_to_wan        |    10
+ zeek     | wan_to_lan        |     2
+(4 rows)
+
+=== metadata sample ===
+  source  |     event_type     | collector | ingress_interface | traffic_direction | action  | verdict 
+----------+--------------------+-----------+-------------------+-------------------+---------+---------
+ suricata | tls_session        | realtime  | wan0              | wan_to_lan        | observe | unknown
+ zeek     | tls_session        | realtime  | zeek0             | lan_to_wan        | observe | unknown
+ zeek     | network_connection | realtime  | zeek0             | lan_to_wan        | observe | unknown
+ zeek     | network_connection | realtime  | zeek0             | lan_to_wan        | observe | unknown
+ zeek     | dns_query          | realtime  | zeek0             | lan_to_wan        | observe | unknown
+ suricata | dns_query          | realtime  | lan0              | lan_to_wan        | observe | unknown
+ suricata | ids_alert          | realtime  | wan0              | wan_to_lan        | block   | dropped
+ suricata | ids_alert          | realtime  | lan0              | lan_to_wan        | block   | dropped
+ suricata | ids_alert          | realtime  | lan0              | lan_to_wan        | block   | dropped
+ suricata | http_request       | realtime  | wan0              | wan_to_lan        | observe | unknown
+ zeek     | http_request       | realtime  | zeek0             | lan_to_wan        | observe | unknown
+ zeek     | network_connection | realtime  | zeek0             | lan_to_wan        | observe | unknown
+(12 rows)
+
+=== collector status ===
+{
+  "events_ingested": 21,
+  "events_spooled": 0,
+  "parse_errors": 0,
+  "last_error": null,
+  "batches": 95,
+  "replayed_files": 0,
+  "updated_at": "2026-11-17T10:53:16.389718+00:00",
+  "spool_pending_files": 0,
+  "sources": {
+    "suricata": {
+      "path": "/var/log/phase3-lab/suricata/eve.json",
+      "inode": 33561479,
+      "offset": 56347,
+      "line_number": 19,
+      "exists": true
+    },
+    "zeek-conn": {
+      "path": "/var/log/phase3-lab/zeek/conn.log",
+      "inode": 33561486,
+      "offset": 2357,
+      "line_number": 6,
+      "exists": true
+    },
+    "zeek-dns": {
+      "path": "/var/log/phase3-lab/zeek/dns.log",
+      "inode": 33561488,
+      "offset": 354,
+      "line_number": 1,
+      "exists": true
+    },
+    "zeek-ssl": {
+      "path": "/var/log/phase3-lab/zeek/ssl.log",
+      "inode": 33561044,
+      "offset": 294,
+      "line_number": 1,
+      "exists": true
+    },
+    "zeek-http": {
+      "path": "/var/log/phase3-lab/zeek/http.log",
+      "inode": 33561495,
+      "offset": 1612,
+      "line_number": 4,
+      "exists": true
+    },
+    "coraza": {
+      "path": "/var/log/phase3-lab/coraza/audit.log",
+      "inode": 0,
+      "offset": 0,
+      "line_number": 0,
+      "exists": false
+    }
+  }
+}

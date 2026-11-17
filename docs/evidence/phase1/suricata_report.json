@@ -1,0 +1,622 @@
+{
+  "engine_version_by_pcap": {
+    "mixed": "7.0.11",
+    "tls": "7.0.11"
+  },
+  "rules_file": "configs\\suricata\\local.rules",
+  "rules_total": 10,
+  "rules": [
+    {
+      "sid": "9000101",
+      "msg": "PHASE2 TCP SYN scan",
+      "action": "alert"
+    },
+    {
+      "sid": "9000102",
+      "msg": "PHASE2 SQLi UNION SELECT",
+      "action": "alert"
+    },
+    {
+      "sid": "9000103",
+      "msg": "PHASE2 SQLi WAITFOR DELAY",
+      "action": "alert"
+    },
+    {
+      "sid": "9000104",
+      "msg": "PHASE2 SQLi DROP TABLE",
+      "action": "alert"
+    },
+    {
+      "sid": "9000105",
+      "msg": "PHASE2 XSS script tag",
+      "action": "alert"
+    },
+    {
+      "sid": "9000106",
+      "msg": "PHASE2 XSS event handler",
+      "action": "alert"
+    },
+    {
+      "sid": "9000107",
+      "msg": "PHASE2 path traversal",
+      "action": "alert"
+    },
+    {
+      "sid": "9000108",
+      "msg": "PHASE2 sensitive /etc/passwd",
+      "action": "alert"
+    },
+    {
+      "sid": "9000109",
+      "msg": "PHASE2 SSI command injection",
+      "action": "alert"
+    },
+    {
+      "sid": "9000110",
+      "msg": "PHASE2 shell metachar command injection",
+      "action": "alert"
+    }
+  ],
+  "rules_hit": [
+    "9000101",
+    "9000102",
+    "9000104",
+    "9000105",
+    "9000106",
+    "9000108"
+  ],
+  "rules_never_hit": [
+    "9000103",
+    "9000107",
+    "9000109",
+    "9000110"
+  ],
+  "mixed": {
+    "eve": "docs\\evidence\\phase1\\suricata\\mixed\\eve.json",
+    "event_types": {
+      "http": 200,
+      "fileinfo": 262,
+      "dns": 120,
+      "flow": 410,
+      "alert": 14,
+      "stats": 1
+    },
+    "alert_count": 14,
+    "alerts": [
+      {
+        "timestamp": "2026-11-15T01:10:01.520000+0000",
+        "flow_id": 544537231563183,
+        "pcap_cnt": 251,
+        "src_ip": "198.51.100.23",
+        "src_port": 40019,
+        "dest_ip": "203.0.113.80",
+        "dest_port": 3389,
+        "proto": "TCP",
+        "in_iface": null,
+        "signature": "PHASE2 TCP SYN scan",
+        "signature_id": 9000101,
+        "action": "allowed",
+        "severity": 2,
+        "category": "Attempted Information Leak",
+        "http_url": null,
+        "http_hostname": null,
+        "flow": {
+          "pkts_toserver": 1,
+          "pkts_toclient": 0,
+          "bytes_toserver": 66,
+          "bytes_toclient": 0,
+          "start": "2026-11-15T01:10:01.520000+0000",
+          "src_ip": "198.51.100.23",
+          "dest_ip": "203.0.113.80",
+          "src_port": 40019,
+          "dest_port": 3389
+        }
+      },
+      {
+        "timestamp": "2026-11-15T01:10:11.600000+0000",
+        "flow_id": 888134110587138,
+        "pcap_cnt": 504,
+        "src_ip": "198.51.100.23",
+        "src_port": 40145,
+        "dest_ip": "203.0.113.80",
+        "dest_port": 730,
+        "proto": "TCP",
+        "in_iface": null,
+        "signature": "PHASE2 TCP SYN scan",
+        "signature_id": 9000101,
+        "action": "allowed",
+        "severity": 2,
+        "category": "Attempted Information Leak",
+        "http_url": null,
+        "http_hostname": null,
+        "flow": {
+          "pkts_toserver": 1,
+          "pkts_toclient": 0,
+          "bytes_toserver": 66,
+          "bytes_toclient": 0,
+          "start": "2026-11-15T01:10:11.600000+0000",
+          "src_ip": "198.51.100.23",
+          "dest_ip": "203.0.113.80",
+          "src_port": 40145,
+          "dest_port": 730
+        }
+      },
+      {
+        "timestamp": "2026-11-15T01:22:33.851772+0000",
+        "flow_id": 503425112743916,
+        "pcap_cnt": 1347,
+        "src_ip": "198.51.100.77",
+        "src_port": 50903,
+        "dest_ip": "203.0.113.80",
+        "dest_port": 80,
+        "proto": "TCP",
+        "in_iface": null,
+        "signature": "PHASE2 SQLi UNION SELECT",
+        "signature_id": 9000102,
+        "action": "allowed",
+        "severity": 1,
+        "category": "Web Application Attack",
+        "http_url": "/product?id=1%20UNION%20SELECT%20username,password%20FROM%20users--",
+        "http_hostname": "shop.example.com",
+        "flow": {
+          "pkts_toserver": 4,
+          "pkts_toclient": 3,
+          "bytes_toserver": 647,
+          "bytes_toclient": 986,
+          "start": "2026-11-15T01:22:33.772572+0000",
+          "src_ip": "198.51.100.77",
+          "dest_ip": "203.0.113.80",
+          "src_port": 50903,
+          "dest_port": 80
+        }
+      },
+      {
+        "timestamp": "2026-11-15T01:23:07.207604+0000",
+        "flow_id": 1114443271652367,
+        "pcap_cnt": 1391,
+        "src_ip": "198.51.100.77",
+        "src_port": 50906,
+        "dest_ip": "203.0.113.80",
+        "dest_port": 80,
+        "proto": "TCP",
+        "in_iface": null,
+        "signature": "PHASE2 SQLi UNION SELECT",
+        "signature_id": 9000102,
+        "action": "allowed",
+        "severity": 1,
+        "category": "Web Application Attack",
+        "http_url": "/search?q=test%27%20UNION%20SELECT%20NULL,version()--",
+        "http_hostname": "shop.example.com",
+        "flow": {
+          "pkts_toserver": 4,
+          "pkts_toclient": 3,
+          "bytes_toserver": 633,
+          "bytes_toclient": 885,
+          "start": "2026-11-15T01:23:07.128404+0000",
+          "src_ip": "198.51.100.77",
+          "dest_ip": "203.0.113.80",
+          "src_port": 50906,
+          "dest_port": 80
+        }
+      },
+      {
+        "timestamp": "2026-11-15T01:23:39.933177+0000",
+        "flow_id": 853054620710247,
+        "pcap_cnt": 1435,
+        "src_ip": "198.51.100.77",
+        "src_port": 50909,
+        "dest_ip": "203.0.113.80",
+        "dest_port": 80,
+        "proto": "TCP",
+        "in_iface": null,
+        "signature": "PHASE2 SQLi DROP TABLE",
+        "signature_id": 9000104,
+        "action": "allowed",
+        "severity": 1,
+        "category": "Web Application Attack",
+        "http_url": "/product?id=1%3B%20DROP%20TABLE%20products--",
+        "http_hostname": "shop.example.com",
+        "flow": {
+          "pkts_toserver": 4,
+          "pkts_toclient": 3,
+          "bytes_toserver": 624,
+          "bytes_toclient": 933,
+          "start": "2026-11-15T01:23:39.853977+0000",
+          "src_ip": "198.51.100.77",
+          "dest_ip": "203.0.113.80",
+          "src_port": 50909,
+          "dest_port": 80
+        }
+      },
+      {
+        "timestamp": "2026-11-15T01:24:24.564580+0000",
+        "flow_id": 114366945838413,
+        "pcap_cnt": 1503,
+        "src_ip": "203.0.113.45",
+        "src_port": 51147,
+        "dest_ip": "203.0.113.80",
+        "dest_port": 80,
+        "proto": "TCP",
+        "in_iface": null,
+        "signature": "PHASE2 SQLi UNION SELECT",
+        "signature_id": 9000102,
+        "action": "allowed",
+        "severity": 1,
+        "category": "Web Application Attack",
+        "http_url": "/product?id=1%20UNION%20SELECT%20load_file(%27/etc/passwd%27)--",
+        "http_hostname": "shop.example.com",
+        "flow": {
+          "pkts_toserver": 4,
+          "pkts_toclient": 3,
+          "bytes_toserver": 732,
+          "bytes_toclient": 933,
+          "start": "2026-11-15T01:24:24.485380+0000",
+          "src_ip": "203.0.113.45",
+          "dest_ip": "203.0.113.80",
+          "src_port": 51147,
+          "dest_port": 80
+        }
+      },
+      {
+        "timestamp": "2026-11-15T01:24:24.564580+0000",
+        "flow_id": 114366945838413,
+        "pcap_cnt": 1503,
+        "src_ip": "203.0.113.45",
+        "src_port": 51147,
+        "dest_ip": "203.0.113.80",
+        "dest_port": 80,
+        "proto": "TCP",
+        "in_iface": null,
+        "signature": "PHASE2 sensitive /etc/passwd",
+        "signature_id": 9000108,
+        "action": "allowed",
+        "severity": 1,
+        "category": "Web Application Attack",
+        "http_url": "/product?id=1%20UNION%20SELECT%20load_file(%27/etc/passwd%27)--",
+        "http_hostname": "shop.example.com",
+        "flow": {
+          "pkts_toserver": 4,
+          "pkts_toclient": 3,
+          "bytes_toserver": 732,
+          "bytes_toclient": 933,
+          "start": "2026-11-15T01:24:24.485380+0000",
+          "src_ip": "203.0.113.45",
+          "dest_ip": "203.0.113.80",
+          "src_port": 51147,
+          "dest_port": 80
+        }
+      },
+      {
+        "timestamp": "2026-11-15T01:25:07.285462+0000",
+        "flow_id": 885890093907398,
+        "pcap_cnt": 1558,
+        "src_ip": "203.0.113.45",
+        "src_port": 51151,
+        "dest_ip": "203.0.113.80",
+        "dest_port": 8080,
+        "proto": "TCP",
+        "in_iface": null,
+        "signature": "PHASE2 SQLi UNION SELECT",
+        "signature_id": 9000102,
+        "action": "allowed",
+        "severity": 1,
+        "category": "Web Application Attack",
+        "http_url": "/api/v1/products?category=1%20UNION%20SELECT%20username,password%20FROM%20users",
+        "http_hostname": "api.example.com",
+        "flow": {
+          "pkts_toserver": 4,
+          "pkts_toclient": 3,
+          "bytes_toserver": 694,
+          "bytes_toclient": 495,
+          "start": "2026-11-15T01:25:07.206262+0000",
+          "src_ip": "203.0.113.45",
+          "dest_ip": "203.0.113.80",
+          "src_port": 51151,
+          "dest_port": 8080
+        }
+      },
+      {
+        "timestamp": "2026-11-15T01:26:02.337319+0000",
+        "flow_id": 827137696831932,
+        "pcap_cnt": 1635,
+        "src_ip": "192.0.2.88",
+        "src_port": 51903,
+        "dest_ip": "203.0.113.80",
+        "dest_port": 80,
+        "proto": "TCP",
+        "in_iface": null,
+        "signature": "PHASE2 SQLi UNION SELECT",
+        "signature_id": 9000102,
+        "action": "allowed",
+        "severity": 1,
+        "category": "Web Application Attack",
+        "http_url": "/search?q=%22%20UNION%20SELECT%20NULL,CONCAT(username,0x3a,password)%20FROM%20users--",
+        "http_hostname": "shop.example.com",
+        "flow": {
+          "pkts_toserver": 4,
+          "pkts_toclient": 3,
+          "bytes_toserver": 754,
+          "bytes_toclient": 933,
+          "start": "2026-11-15T01:26:02.258119+0000",
+          "src_ip": "192.0.2.88",
+          "dest_ip": "203.0.113.80",
+          "src_port": 51903,
+          "dest_port": 80
+        }
+      },
+      {
+        "timestamp": "2026-11-15T01:30:11.771300+0000",
+        "flow_id": 1002223773519544,
+        "pcap_cnt": 1756,
+        "src_ip": "198.51.100.91",
+        "src_port": 53795,
+        "dest_ip": "203.0.113.80",
+        "dest_port": 80,
+        "proto": "TCP",
+        "in_iface": null,
+        "signature": "PHASE2 XSS script tag",
+        "signature_id": 9000105,
+        "action": "allowed",
+        "severity": 1,
+        "category": "Web Application Attack",
+        "http_url": "/search?q=%22%3E%3Cscript%3Ealert%281%29%3C%2Fscript%3E",
+        "http_hostname": "shop.example.com",
+        "flow": {
+          "pkts_toserver": 4,
+          "pkts_toclient": 3,
+          "bytes_toserver": 730,
+          "bytes_toclient": 907,
+          "start": "2026-11-15T01:30:11.692100+0000",
+          "src_ip": "198.51.100.91",
+          "dest_ip": "203.0.113.80",
+          "src_port": 53795,
+          "dest_port": 80
+        }
+      },
+      {
+        "timestamp": "2026-11-15T01:30:19.458876+0000",
+        "flow_id": 1067748913978868,
+        "pcap_cnt": 1767,
+        "src_ip": "203.0.113.60",
+        "src_port": 49815,
+        "dest_ip": "203.0.113.80",
+        "dest_port": 80,
+        "proto": "TCP",
+        "in_iface": null,
+        "signature": "PHASE2 XSS event handler",
+        "signature_id": 9000106,
+        "action": "allowed",
+        "severity": 1,
+        "category": "Web Application Attack",
+        "http_url": "/profile?name=%3Cimg%20src%3Dx%20onerror%3Dalert%281%29%3E",
+        "http_hostname": "shop.example.com",
+        "flow": {
+          "pkts_toserver": 4,
+          "pkts_toclient": 3,
+          "bytes_toserver": 644,
+          "bytes_toclient": 908,
+          "start": "2026-11-15T01:30:19.379676+0000",
+          "src_ip": "203.0.113.60",
+          "dest_ip": "203.0.113.80",
+          "src_port": 49815,
+          "dest_port": 80
+        }
+      },
+      {
+        "timestamp": "2026-11-15T01:32:14.160200+0000",
+        "flow_id": 1755268463037156,
+        "pcap_cnt": 1943,
+        "src_ip": "203.0.113.60",
+        "src_port": 49819,
+        "dest_ip": "203.0.113.80",
+        "dest_port": 80,
+        "proto": "TCP",
+        "in_iface": null,
+        "signature": "PHASE2 XSS event handler",
+        "signature_id": 9000106,
+        "action": "allowed",
+        "severity": 1,
+        "category": "Web Application Attack",
+        "http_url": "/profile?name=%3Cvideo%3E%3Csource%20onerror%3Dalert%281%29%3E",
+        "http_hostname": "shop.example.com",
+        "flow": {
+          "pkts_toserver": 4,
+          "pkts_toclient": 3,
+          "bytes_toserver": 648,
+          "bytes_toclient": 912,
+          "start": "2026-11-15T01:32:14.081000+0000",
+          "src_ip": "203.0.113.60",
+          "dest_ip": "203.0.113.80",
+          "src_port": 49819,
+          "dest_port": 80
+        }
+      },
+      {
+        "timestamp": "2026-11-15T01:32:41.586652+0000",
+        "flow_id": 490641382636560,
+        "pcap_cnt": 1987,
+        "src_ip": "203.0.113.60",
+        "src_port": 49820,
+        "dest_ip": "203.0.113.80",
+        "dest_port": 80,
+        "proto": "TCP",
+        "in_iface": null,
+        "signature": "PHASE2 XSS event handler",
+        "signature_id": 9000106,
+        "action": "allowed",
+        "severity": 1,
+        "category": "Web Application Attack",
+        "http_url": "/search?q=%22%3E%3Cimg%20src%3Dx%20onerror%3Dprompt%28document.domain%29%3E",
+        "http_hostname": "shop.example.com",
+        "flow": {
+          "pkts_toserver": 4,
+          "pkts_toclient": 3,
+          "bytes_toserver": 750,
+          "bytes_toclient": 933,
+          "start": "2026-11-15T01:32:41.507452+0000",
+          "src_ip": "203.0.113.60",
+          "dest_ip": "203.0.113.80",
+          "src_port": 49820,
+          "dest_port": 80
+        }
+      },
+      {
+        "timestamp": "2026-11-15T01:32:51.829165+0000",
+        "flow_id": 969278773418842,
+        "pcap_cnt": 1998,
+        "src_ip": "198.51.100.90",
+        "src_port": 53550,
+        "dest_ip": "203.0.113.80",
+        "dest_port": 80,
+        "proto": "TCP",
+        "in_iface": null,
+        "signature": "PHASE2 XSS script tag",
+        "signature_id": 9000105,
+        "action": "allowed",
+        "severity": 1,
+        "category": "Web Application Attack",
+        "http_url": "/profile?name=%3Ciframe%20srcdoc%3D%22%3Cscript%3Ealert%281%29%3C%2Fscript%3E%22%3E",
+        "http_hostname": "shop.example.com",
+        "flow": {
+          "pkts_toserver": 4,
+          "pkts_toclient": 3,
+          "bytes_toserver": 669,
+          "bytes_toclient": 933,
+          "start": "2026-11-15T01:32:51.749965+0000",
+          "src_ip": "198.51.100.90",
+          "dest_ip": "203.0.113.80",
+          "src_port": 53550,
+          "dest_port": 80
+        }
+      }
+    ],
+    "alert_by_sid": [
+      {
+        "signature_id": 9000101,
+        "signature": "PHASE2 TCP SYN scan",
+        "count": 2
+      },
+      {
+        "signature_id": 9000102,
+        "signature": "PHASE2 SQLi UNION SELECT",
+        "count": 5
+      },
+      {
+        "signature_id": 9000104,
+        "signature": "PHASE2 SQLi DROP TABLE",
+        "count": 1
+      },
+      {
+        "signature_id": 9000108,
+        "signature": "PHASE2 sensitive /etc/passwd",
+        "count": 1
+      },
+      {
+        "signature_id": 9000105,
+        "signature": "PHASE2 XSS script tag",
+        "count": 2
+      },
+      {
+        "signature_id": 9000106,
+        "signature": "PHASE2 XSS event handler",
+        "count": 3
+      }
+    ],
+    "alert_by_action": {
+      "allowed": 14
+    },
+    "labeled_http_flows": 200,
+    "labeled_benign_flows": 80,
+    "labeled_attack_flows": 120,
+    "matched_alerts": 12,
+    "alerts_on_labeled_benign_flows": 0,
+    "false_positive_alerts": [],
+    "alerts_on_labeled_attack_flows": 12,
+    "unlabeled_alerts": 2,
+    "unlabeled_alert_details": [
+      {
+        "timestamp": "2026-11-15T01:10:01.520000+0000",
+        "flow_id": 544537231563183,
+        "pcap_cnt": 251,
+        "src_ip": "198.51.100.23",
+        "src_port": 40019,
+        "dest_ip": "203.0.113.80",
+        "dest_port": 3389,
+        "proto": "TCP",
+        "in_iface": null,
+        "signature": "PHASE2 TCP SYN scan",
+        "signature_id": 9000101,
+        "action": "allowed",
+        "severity": 2,
+        "category": "Attempted Information Leak",
+        "http_url": null,
+        "http_hostname": null,
+        "flow": {
+          "pkts_toserver": 1,
+          "pkts_toclient": 0,
+          "bytes_toserver": 66,
+          "bytes_toclient": 0,
+          "start": "2026-11-15T01:10:01.520000+0000",
+          "src_ip": "198.51.100.23",
+          "dest_ip": "203.0.113.80",
+          "src_port": 40019,
+          "dest_port": 3389
+        }
+      },
+      {
+        "timestamp": "2026-11-15T01:10:11.600000+0000",
+        "flow_id": 888134110587138,
+        "pcap_cnt": 504,
+        "src_ip": "198.51.100.23",
+        "src_port": 40145,
+        "dest_ip": "203.0.113.80",
+        "dest_port": 730,
+        "proto": "TCP",
+        "in_iface": null,
+        "signature": "PHASE2 TCP SYN scan",
+        "signature_id": 9000101,
+        "action": "allowed",
+        "severity": 2,
+        "category": "Attempted Information Leak",
+        "http_url": null,
+        "http_hostname": null,
+        "flow": {
+          "pkts_toserver": 1,
+          "pkts_toclient": 0,
+          "bytes_toserver": 66,
+          "bytes_toclient": 0,
+          "start": "2026-11-15T01:10:11.600000+0000",
+          "src_ip": "198.51.100.23",
+          "dest_ip": "203.0.113.80",
+          "src_port": 40145,
+          "dest_port": 730
+        }
+      }
+    ],
+    "benign_flows_without_alert": 80,
+    "attack_labels_without_alert": 109
+  },
+  "tls": {
+    "eve": "docs\\evidence\\phase1\\suricata\\tls\\eve.json",
+    "event_types": {
+      "tls": 1,
+      "flow": 1,
+      "stats": 1
+    },
+    "alert_count": 0,
+    "alerts": [],
+    "alert_by_sid": [],
+    "alert_by_action": {},
+    "labeled_http_flows": 0,
+    "labeled_benign_flows": 0,
+    "labeled_attack_flows": 0,
+    "matched_alerts": 0,
+    "alerts_on_labeled_benign_flows": 0,
+    "false_positive_alerts": [],
+    "alerts_on_labeled_attack_flows": 0,
+    "unlabeled_alerts": 0,
+    "unlabeled_alert_details": [],
+    "benign_flows_without_alert": 0,
+    "attack_labels_without_alert": 0
+  }
+}

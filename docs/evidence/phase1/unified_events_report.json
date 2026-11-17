@@ -1,0 +1,47 @@
+{
+  "adapter_event_count": 689,
+  "inserted_first": 689,
+  "inserted_second": 0,
+  "total_events_in_db": 689,
+  "duplicate_event_ids": [],
+  "by_source": {
+    "coraza": 3,
+    "suricata": 14,
+    "zeek": 672
+  },
+  "by_label": {
+    "attack": 16,
+    "normal": 1,
+    "unknown": 672
+  },
+  "by_event_type": {
+    "dns_query": 60,
+    "http_request": 203,
+    "ids_alert": 14,
+    "network_connection": 411,
+    "tls_session": 1
+  },
+  "events_missing_raw_data": 0,
+  "adapter_source_counts": {
+    "suricata": 14,
+    "zeek": 672,
+    "coraza": 3
+  },
+  "adapter_label_counts": {
+    "attack": 16,
+    "unknown": 672,
+    "normal": 1
+  },
+  "api": {
+    "status": 200,
+    "total_suricata": 14,
+    "returned": 5,
+    "one_status": 200,
+    "one_event_id": "suricata:9621d247-84d8-42a2-89fe-cda1a5f9515f:654"
+  },
+  "notes": [
+    "The second insert is an idempotency check: duplicate event_id rows are ignored.",
+    "Coraza events come from an existing fixture; no new Coraza request was made by this script.",
+    "This validates adapter/API/database mapping, not real network forwarding."
+  ]
+}

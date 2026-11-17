@@ -1,0 +1,17 @@
+PASS             | 数据库迁移到 0005                    | 见 02-migration.log
+PASS             | Suricata AF_PACKET IPS 双接口配对     | wan0->lan0 / lan0->wan0
+PASS             | 双向流量经过网关                   | LAN->WAN=200, WAN->LAN=200
+PASS             | Suricata PASS 正常转发                 | normal=200, pass_rule=200
+PASS             | Suricata DROP 真实丢弃                 | client fail, target log hits=0
+PASS             | Suricata 双向检测事件                | LAN->WAN 与 WAN->LAN 均有 SQLi 告警
+PASS             | Zeek 实时 conn/dns/ssl/http              | 四个日志均有内容
+PASS             | 实时事件进入 PostgreSQL              | Suricata/Zeek 双向事件与采集元数据入库
+PASS             | Zeek 异常事件触发动态阻断        | dataset 命中，阻断后 curl 失败
+PASS             | 策略 TTL 自动过期                    | dataset 移除，流量恢复
+PASS             | 策略 API / 白名单 / 撤销            | 见 11-api-policy.txt
+PASS             | 数据库故障不影响转发并补写    | 见 12-db-outage.txt
+PASS             | Zeek 退出不影响 Suricata 转发       | 见 13-zeek-failure.txt
+PASS             | Suricata 退出为 fail-closed，重启恢复 | 见 14-suricata-failure.txt
+PASS             | 原有离线 PCAP 检测                   | 见 15-offline.txt
+PASS             | Coraza 适配器/同步拒绝语义回归  | pytest 1 passed；未重启 Caddy 容器
+NOTE             | 证据目录                               | /mnt/d/Code_WorkSpace/llm-powered-firewall/docs/evidence/phase3

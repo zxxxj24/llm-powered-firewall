@@ -1,0 +1,71 @@
+%YAML 1.1
+---
+# Phase-3 AF_PACKET IPS overlay.
+#
+# This file is intentionally an overlay: it includes the distribution's
+# /etc/suricata/suricata.yaml and replaces only the capture, rule and inline
+# settings.  Install the distribution Suricata package first, copy
+# configs/suricata/local.rules to /etc/suricata/rules/local.rules, then copy
+# this file to /etc/suricata/phase3-ips.yaml.
+include: /etc/suricata/suricata.yaml
+
+runmode: autofp
+
+# Two capture threads feed a single detect thread.  This keeps one flow/stream
+# context for both bridge directions, which the lab requires for correct
+# inline verdicts on NAT'ed connections.
+threading:
+  detect-thread-ratio: 0.1
+max-pending-packets: 2048
+
+default-rule-path: /etc/suricata/rules
+rule-files:
+  - local.rules
+  - phase3-enforcement.rules
+
+# HOME_NET/EXTERNAL_NET are inherited from the distribution config.  Set
+# HOME_NET to the protected LAN in /etc/suricata/suricata.yaml (or with
+# `suricata --set vars.address-groups.HOME_NET=...`) before production use.
+
+stream:
+  # AF_PACKET IPS is an inline path; make the inline semantics explicit rather
+  # than relying on autodetection.
+  inline: yes
+  # The laboratory uses veth pairs.  Checksum offload is disabled on every
+  # veth in lab.sh, but keep validation off here as a second safety net; set
+  # this back to yes on physical NICs with offload disabled.
+  checksum-validation: yes
+  # Do not silently discard a SYN-ACK that arrives after a capture restart.
+  midstream: no
+  async-oneside: no
+
+af-packet:
+  - interface: wan0
+    threads: 1
+    cluster-id: 98
+    cluster-type: cluster_flow
+    # AF_PACKET IPS must not reassemble in-kernel: the copied frame can exceed
+    # the peer MTU.  Suricata's own defragmentation remains enabled.
+    defrag: no
+    use-mmap: yes
+    ring-size: 2048
+    buffer-size: 64535
+    # The ingress direction of wan0 is copied to lan0.  A DROP verdict on a
+    # packet is not copied, so the frame never reaches the protected side.
+    copy-mode: ips
+    copy-iface: lan0
+
+  - interface: lan0
+    threads: 1
+    cluster-id: 97
+    cluster-type: cluster_flow
+    defrag: no
+    use-mmap: yes
+    ring-size: 2048
+    buffer-size: 64535
+    copy-mode: ips
+    copy-iface: wan0
+
+  - interface: default
+    # Never capture a management interface by accident.
+    disable-promisc: no

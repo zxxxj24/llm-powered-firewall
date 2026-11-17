@@ -1,0 +1,48 @@
+=== tc mirror counters ===
+filter protocol all pref 49152 matchall chain 0 handle 0x1 
+  not_in_hw (rule hit 46)
+	action order 1: mirred (Egress Mirror to device zeek0) pipe
+	index 1 ref 1 bind 1 installed 47 sec used 5 sec firstused 37 sec
+	Action statistics:
+	Sent 5718 bytes 46 pkt (dropped 0, overlimits 0 requeues 0) 
+	backlog 0b 0p requeues 0
+
+=== zeek files ===
+total 36
+drwxr-xr-x 2 root root 4096 Nov 17 18:53 .
+drwxr-xr-x 5 root root 4096 Nov 17 18:52 ..
+-rw-r--r-- 1 root root 2357 Nov 17 18:53 conn.log
+-rw-r--r-- 1 root root  354 Nov 17 18:53 dns.log
+-rw-r--r-- 1 root root 1461 Nov 17 18:52 files.log
+-rw-r--r-- 1 root root 1612 Nov 17 18:52 http.log
+-rw-r--r-- 1 root root   90 Nov 17 18:52 packet_filter.log
+-rw-r--r-- 1 root root  294 Nov 17 18:53 ssl.log
+-rw-r--r-- 1 root root   20 Nov 17 18:52 zeek.stdout.log
+=== conn.log tail ===
+{"ts":1794912761.391091,"uid":"CeXqzQ7yDnTxSUria","id.orig_h":"10.10.1.2","id.orig_p":48354,"id.resp_h":"203.0.113.10","id.resp_p":80,"proto":"tcp","service":"http","duration":0.0015268325805664063,"orig_bytes":75,"resp_bytes":202,"conn_state":"SF","local_orig":true,"local_resp":true,"missed_bytes":0,"history":"ShADadfF","orig_pkts":5,"orig_ip_bytes":343,"resp_pkts":5,"resp_ip_bytes":470,"ip_proto":6}
+{"ts":1794912761.402378,"uid":"CyJ5sGRqiMqZjZtH8","id.orig_h":"10.10.1.2","id.orig_p":48362,"id.resp_h":"203.0.113.10","id.resp_p":80,"proto":"tcp","service":"http","duration":0.0011589527130126953,"orig_bytes":91,"resp_bytes":219,"conn_state":"SF","local_orig":true,"local_resp":true,"missed_bytes":0,"history":"ShADadfF","orig_pkts":5,"orig_ip_bytes":359,"resp_pkts":5,"resp_ip_bytes":487,"ip_proto":6}
+{"ts":1794912781.5534,"uid":"CB9uah3N6Ir0IJgnR9","id.orig_h":"10.10.1.2","id.orig_p":41400,"id.resp_h":"203.0.113.10","id.resp_p":443,"proto":"tcp","service":"ssl","duration":0.0036039352416992188,"orig_bytes":420,"resp_bytes":1881,"conn_state":"SF","local_orig":true,"local_resp":true,"missed_bytes":0,"history":"ShADadFf","orig_pkts":9,"orig_ip_bytes":896,"resp_pkts":7,"resp_ip_bytes":2253,"ip_proto":6}
+{"ts":1794912781.53254,"uid":"Cnls9b36hxvIOzdHba","id.orig_h":"10.10.1.2","id.orig_p":52990,"id.resp_h":"203.0.113.10","id.resp_p":53,"proto":"udp","service":"dns","conn_state":"S0","local_orig":true,"local_resp":true,"missed_bytes":0,"history":"D","orig_pkts":1,"orig_ip_bytes":60,"resp_pkts":0,"resp_ip_bytes":0,"ip_proto":17}
+=== dns.log tail ===
+{"ts":1794912781.53254,"uid":"Cnls9b36hxvIOzdHba","id.orig_h":"10.10.1.2","id.orig_p":52990,"id.resp_h":"203.0.113.10","id.resp_p":53,"proto":"udp","trans_id":4660,"query":"phase3.example","qclass":1,"qclass_name":"C_INTERNET","qtype":1,"qtype_name":"A","AA":false,"TC":false,"RD":true,"RA":false,"Z":0,"rejected":false,"opcode":0,"opcode_name":"query"}
+=== ssl.log tail ===
+{"ts":1794912781.554194,"uid":"CB9uah3N6Ir0IJgnR9","id.orig_h":"10.10.1.2","id.orig_p":41400,"id.resp_h":"203.0.113.10","id.resp_p":443,"version":"TLSv13","cipher":"TLS_AES_256_GCM_SHA384","curve":"x25519","server_name":"phase3.example","resumed":false,"established":true,"ssl_history":"CsiI"}
+=== http.log tail ===
+{"ts":1794912761.391336,"uid":"CeXqzQ7yDnTxSUria","id.orig_h":"10.10.1.2","id.orig_p":48354,"id.resp_h":"203.0.113.10","id.resp_p":80,"trans_depth":1,"method":"GET","host":"203.0.113.10","uri":"/","version":"1.0","user_agent":"curl/8.5.0","request_body_len":0,"response_body_len":17,"status_code":200,"status_msg":"OK","tags":[],"resp_fuids":["FlcwJ32r0l9zKGE3oi"],"resp_mime_types":["text/plain"]}
+{"ts":1794912761.402619,"uid":"CyJ5sGRqiMqZjZtH8","id.orig_h":"10.10.1.2","id.orig_p":48362,"id.resp_h":"203.0.113.10","id.resp_p":80,"trans_depth":1,"method":"GET","host":"203.0.113.10","uri":"/phase3-pass-test","version":"1.0","user_agent":"curl/8.5.0","request_body_len":0,"response_body_len":19,"status_code":200,"status_msg":"OK","tags":[],"resp_fuids":["F3GGGJ2Cxp5R3ICE3"],"resp_mime_types":["text/plain"]}
+=== tls client ===
+depth=0 CN = phase3.example
+verify error:num=18:self-signed certificate
+depth=0 CN = phase3.example
+verify error:num=10:certificate has expired
+notAfter=Nov 17 07:07:08 2026 GMT
+notAfter=Nov 17 07:07:08 2026 GMT
+CONNECTION ESTABLISHED
+Protocol version: TLSv1.3
+Ciphersuite: TLS_AES_256_GCM_SHA384
+Peer certificate: CN = phase3.example
+Hash used: SHA256
+Signature type: RSA-PSS
+Verification error: certificate has expired
+Server Temp Key: X25519, 253 bits
+DONE

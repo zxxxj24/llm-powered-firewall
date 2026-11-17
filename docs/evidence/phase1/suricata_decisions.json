@@ -1,0 +1,467 @@
+{
+  "scope": "offline decision mapping only; no packet was dropped",
+  "rule_hits": 14,
+  "decisions": [
+    {
+      "rule_signature": "PHASE2 TCP SYN scan",
+      "rule_sid": "9000101",
+      "rule_action": "allowed",
+      "src_ip": "198.51.100.23",
+      "src_port": 40019,
+      "dst_ip": "203.0.113.80",
+      "dst_port": 3389,
+      "protocol": "TCP",
+      "timestamp": "2026-11-15T09:10:01.520000+0800",
+      "flow_id": 544536217368394,
+      "decision": "REVIEW",
+      "confidence": 0.55,
+      "reason": "TCP SYN scan; threshold rule, require context before blocking",
+      "proposed_policy": {
+        "source": "suricata",
+        "action": "alert",
+        "selector": {
+          "src_ip": "198.51.100.23",
+          "direction": "both",
+          "protocol": "any"
+        },
+        "ttl_seconds": 300,
+        "evidence": {
+          "flow_id": 544536217368394,
+          "signature": "PHASE2 TCP SYN scan",
+          "signature_id": "9000101",
+          "timestamp": "2026-11-15T09:10:01.520000+0800"
+        }
+      },
+      "executed": false
+    },
+    {
+      "rule_signature": "PHASE2 TCP SYN scan",
+      "rule_sid": "9000101",
+      "rule_action": "allowed",
+      "src_ip": "198.51.100.23",
+      "src_port": 40145,
+      "dst_ip": "203.0.113.80",
+      "dst_port": 730,
+      "protocol": "TCP",
+      "timestamp": "2026-11-15T09:10:11.600000+0800",
+      "flow_id": 888131259154417,
+      "decision": "REVIEW",
+      "confidence": 0.55,
+      "reason": "TCP SYN scan; threshold rule, require context before blocking",
+      "proposed_policy": {
+        "source": "suricata",
+        "action": "alert",
+        "selector": {
+          "src_ip": "198.51.100.23",
+          "direction": "both",
+          "protocol": "any"
+        },
+        "ttl_seconds": 300,
+        "evidence": {
+          "flow_id": 888131259154417,
+          "signature": "PHASE2 TCP SYN scan",
+          "signature_id": "9000101",
+          "timestamp": "2026-11-15T09:10:11.600000+0800"
+        }
+      },
+      "executed": false
+    },
+    {
+      "rule_signature": "PHASE2 SQLi UNION SELECT",
+      "rule_sid": "9000102",
+      "rule_action": "allowed",
+      "src_ip": "198.51.100.77",
+      "src_port": 50903,
+      "dst_ip": "203.0.113.80",
+      "dst_port": 80,
+      "protocol": "TCP",
+      "timestamp": "2026-11-15T09:22:33.851772+0800",
+      "flow_id": 503424695250816,
+      "decision": "DROP_CANDIDATE",
+      "confidence": 0.9,
+      "reason": "high-confidence existing rule: SQL injection (UNION SELECT)",
+      "proposed_policy": {
+        "source": "suricata",
+        "action": "block",
+        "selector": {
+          "src_ip": "198.51.100.77",
+          "direction": "both",
+          "protocol": "any"
+        },
+        "ttl_seconds": 300,
+        "evidence": {
+          "flow_id": 503424695250816,
+          "signature": "PHASE2 SQLi UNION SELECT",
+          "signature_id": "9000102",
+          "timestamp": "2026-11-15T09:22:33.851772+0800"
+        }
+      },
+      "executed": false
+    },
+    {
+      "rule_signature": "PHASE2 SQLi UNION SELECT",
+      "rule_sid": "9000102",
+      "rule_action": "allowed",
+      "src_ip": "198.51.100.77",
+      "src_port": 50906,
+      "dst_ip": "203.0.113.80",
+      "dst_port": 80,
+      "protocol": "TCP",
+      "timestamp": "2026-11-15T09:23:07.207604+0800",
+      "flow_id": 1114442692429948,
+      "decision": "DROP_CANDIDATE",
+      "confidence": 0.9,
+      "reason": "high-confidence existing rule: SQL injection (UNION SELECT)",
+      "proposed_policy": {
+        "source": "suricata",
+        "action": "block",
+        "selector": {
+          "src_ip": "198.51.100.77",
+          "direction": "both",
+          "protocol": "any"
+        },
+        "ttl_seconds": 300,
+        "evidence": {
+          "flow_id": 1114442692429948,
+          "signature": "PHASE2 SQLi UNION SELECT",
+          "signature_id": "9000102",
+          "timestamp": "2026-11-15T09:23:07.207604+0800"
+        }
+      },
+      "executed": false
+    },
+    {
+      "rule_signature": "PHASE2 SQLi DROP TABLE",
+      "rule_sid": "9000104",
+      "rule_action": "allowed",
+      "src_ip": "198.51.100.77",
+      "src_port": 50909,
+      "dst_ip": "203.0.113.80",
+      "dst_port": 80,
+      "protocol": "TCP",
+      "timestamp": "2026-11-15T09:23:39.933177+0800",
+      "flow_id": 853057020012894,
+      "decision": "DROP_CANDIDATE",
+      "confidence": 0.9,
+      "reason": "high-confidence existing rule: SQL injection (DROP TABLE)",
+      "proposed_policy": {
+        "source": "suricata",
+        "action": "block",
+        "selector": {
+          "src_ip": "198.51.100.77",
+          "direction": "both",
+          "protocol": "any"
+        },
+        "ttl_seconds": 300,
+        "evidence": {
+          "flow_id": 853057020012894,
+          "signature": "PHASE2 SQLi DROP TABLE",
+          "signature_id": "9000104",
+          "timestamp": "2026-11-15T09:23:39.933177+0800"
+        }
+      },
+      "executed": false
+    },
+    {
+      "rule_signature": "PHASE2 SQLi UNION SELECT",
+      "rule_sid": "9000102",
+      "rule_action": "allowed",
+      "src_ip": "203.0.113.45",
+      "src_port": 51147,
+      "dst_ip": "203.0.113.80",
+      "dst_port": 80,
+      "protocol": "TCP",
+      "timestamp": "2026-11-15T09:24:24.564580+0800",
+      "flow_id": 114368408474507,
+      "decision": "DROP_CANDIDATE",
+      "confidence": 0.9,
+      "reason": "high-confidence existing rule: SQL injection (UNION SELECT)",
+      "proposed_policy": {
+        "source": "suricata",
+        "action": "block",
+        "selector": {
+          "src_ip": "203.0.113.45",
+          "direction": "both",
+          "protocol": "any"
+        },
+        "ttl_seconds": 300,
+        "evidence": {
+          "flow_id": 114368408474507,
+          "signature": "PHASE2 SQLi UNION SELECT",
+          "signature_id": "9000102",
+          "timestamp": "2026-11-15T09:24:24.564580+0800"
+        }
+      },
+      "executed": false
+    },
+    {
+      "rule_signature": "PHASE2 sensitive /etc/passwd",
+      "rule_sid": "9000108",
+      "rule_action": "allowed",
+      "src_ip": "203.0.113.45",
+      "src_port": 51147,
+      "dst_ip": "203.0.113.80",
+      "dst_port": 80,
+      "protocol": "TCP",
+      "timestamp": "2026-11-15T09:24:24.564580+0800",
+      "flow_id": 114368408474507,
+      "decision": "DROP_CANDIDATE",
+      "confidence": 0.9,
+      "reason": "high-confidence existing rule: sensitive file access (/etc/passwd)",
+      "proposed_policy": {
+        "source": "suricata",
+        "action": "block",
+        "selector": {
+          "src_ip": "203.0.113.45",
+          "direction": "both",
+          "protocol": "any"
+        },
+        "ttl_seconds": 300,
+        "evidence": {
+          "flow_id": 114368408474507,
+          "signature": "PHASE2 sensitive /etc/passwd",
+          "signature_id": "9000108",
+          "timestamp": "2026-11-15T09:24:24.564580+0800"
+        }
+      },
+      "executed": false
+    },
+    {
+      "rule_signature": "PHASE2 SQLi UNION SELECT",
+      "rule_sid": "9000102",
+      "rule_action": "allowed",
+      "src_ip": "203.0.113.45",
+      "src_port": 51151,
+      "dst_ip": "203.0.113.80",
+      "dst_port": 8080,
+      "protocol": "TCP",
+      "timestamp": "2026-11-15T09:25:07.285462+0800",
+      "flow_id": 885891682246857,
+      "decision": "DROP_CANDIDATE",
+      "confidence": 0.9,
+      "reason": "high-confidence existing rule: SQL injection (UNION SELECT)",
+      "proposed_policy": {
+        "source": "suricata",
+        "action": "block",
+        "selector": {
+          "src_ip": "203.0.113.45",
+          "direction": "both",
+          "protocol": "any"
+        },
+        "ttl_seconds": 300,
+        "evidence": {
+          "flow_id": 885891682246857,
+          "signature": "PHASE2 SQLi UNION SELECT",
+          "signature_id": "9000102",
+          "timestamp": "2026-11-15T09:25:07.285462+0800"
+        }
+      },
+      "executed": false
+    },
+    {
+      "rule_signature": "PHASE2 SQLi UNION SELECT",
+      "rule_sid": "9000102",
+      "rule_action": "allowed",
+      "src_ip": "192.0.2.88",
+      "src_port": 51903,
+      "dst_ip": "203.0.113.80",
+      "dst_port": 80,
+      "protocol": "TCP",
+      "timestamp": "2026-11-15T09:26:02.337319+0800",
+      "flow_id": 827139678491683,
+      "decision": "DROP_CANDIDATE",
+      "confidence": 0.9,
+      "reason": "high-confidence existing rule: SQL injection (UNION SELECT)",
+      "proposed_policy": {
+        "source": "suricata",
+        "action": "block",
+        "selector": {
+          "src_ip": "192.0.2.88",
+          "direction": "both",
+          "protocol": "any"
+        },
+        "ttl_seconds": 300,
+        "evidence": {
+          "flow_id": 827139678491683,
+          "signature": "PHASE2 SQLi UNION SELECT",
+          "signature_id": "9000102",
+          "timestamp": "2026-11-15T09:26:02.337319+0800"
+        }
+      },
+      "executed": false
+    },
+    {
+      "rule_signature": "PHASE2 XSS script tag",
+      "rule_sid": "9000105",
+      "rule_action": "allowed",
+      "src_ip": "198.51.100.91",
+      "src_port": 53795,
+      "dst_ip": "203.0.113.80",
+      "dst_port": 80,
+      "protocol": "TCP",
+      "timestamp": "2026-11-15T09:30:11.771300+0800",
+      "flow_id": 1002222339648756,
+      "decision": "DROP_CANDIDATE",
+      "confidence": 0.9,
+      "reason": "high-confidence existing rule: XSS script tag",
+      "proposed_policy": {
+        "source": "suricata",
+        "action": "block",
+        "selector": {
+          "src_ip": "198.51.100.91",
+          "direction": "both",
+          "protocol": "any"
+        },
+        "ttl_seconds": 300,
+        "evidence": {
+          "flow_id": 1002222339648756,
+          "signature": "PHASE2 XSS script tag",
+          "signature_id": "9000105",
+          "timestamp": "2026-11-15T09:30:11.771300+0800"
+        }
+      },
+      "executed": false
+    },
+    {
+      "rule_signature": "PHASE2 XSS event handler",
+      "rule_sid": "9000106",
+      "rule_action": "allowed",
+      "src_ip": "203.0.113.60",
+      "src_port": 49815,
+      "dst_ip": "203.0.113.80",
+      "dst_port": 80,
+      "protocol": "TCP",
+      "timestamp": "2026-11-15T09:30:19.458876+0800",
+      "flow_id": 1067746893999797,
+      "decision": "DROP_CANDIDATE",
+      "confidence": 0.9,
+      "reason": "high-confidence existing rule: XSS event handler",
+      "proposed_policy": {
+        "source": "suricata",
+        "action": "block",
+        "selector": {
+          "src_ip": "203.0.113.60",
+          "direction": "both",
+          "protocol": "any"
+        },
+        "ttl_seconds": 300,
+        "evidence": {
+          "flow_id": 1067746893999797,
+          "signature": "PHASE2 XSS event handler",
+          "signature_id": "9000106",
+          "timestamp": "2026-11-15T09:30:19.458876+0800"
+        }
+      },
+      "executed": false
+    },
+    {
+      "rule_signature": "PHASE2 XSS event handler",
+      "rule_sid": "9000106",
+      "rule_action": "allowed",
+      "src_ip": "203.0.113.60",
+      "src_port": 49819,
+      "dst_ip": "203.0.113.80",
+      "dst_port": 80,
+      "protocol": "TCP",
+      "timestamp": "2026-11-15T09:32:14.160200+0800",
+      "flow_id": 1755268749469944,
+      "decision": "DROP_CANDIDATE",
+      "confidence": 0.9,
+      "reason": "high-confidence existing rule: XSS event handler",
+      "proposed_policy": {
+        "source": "suricata",
+        "action": "block",
+        "selector": {
+          "src_ip": "203.0.113.60",
+          "direction": "both",
+          "protocol": "any"
+        },
+        "ttl_seconds": 300,
+        "evidence": {
+          "flow_id": 1755268749469944,
+          "signature": "PHASE2 XSS event handler",
+          "signature_id": "9000106",
+          "timestamp": "2026-11-15T09:32:14.160200+0800"
+        }
+      },
+      "executed": false
+    },
+    {
+      "rule_signature": "PHASE2 XSS event handler",
+      "rule_sid": "9000106",
+      "rule_action": "allowed",
+      "src_ip": "203.0.113.60",
+      "src_port": 49820,
+      "dst_ip": "203.0.113.80",
+      "dst_port": 80,
+      "protocol": "TCP",
+      "timestamp": "2026-11-15T09:32:41.586652+0800",
+      "flow_id": 490643715087234,
+      "decision": "DROP_CANDIDATE",
+      "confidence": 0.9,
+      "reason": "high-confidence existing rule: XSS event handler",
+      "proposed_policy": {
+        "source": "suricata",
+        "action": "block",
+        "selector": {
+          "src_ip": "203.0.113.60",
+          "direction": "both",
+          "protocol": "any"
+        },
+        "ttl_seconds": 300,
+        "evidence": {
+          "flow_id": 490643715087234,
+          "signature": "PHASE2 XSS event handler",
+          "signature_id": "9000106",
+          "timestamp": "2026-11-15T09:32:41.586652+0800"
+        }
+      },
+      "executed": false
+    },
+    {
+      "rule_signature": "PHASE2 XSS script tag",
+      "rule_sid": "9000105",
+      "rule_action": "allowed",
+      "src_ip": "198.51.100.90",
+      "src_port": 53550,
+      "dst_ip": "203.0.113.80",
+      "dst_port": 80,
+      "protocol": "TCP",
+      "timestamp": "2026-11-15T09:32:51.829165+0800",
+      "flow_id": 969276782197847,
+      "decision": "DROP_CANDIDATE",
+      "confidence": 0.9,
+      "reason": "high-confidence existing rule: XSS script tag",
+      "proposed_policy": {
+        "source": "suricata",
+        "action": "block",
+        "selector": {
+          "src_ip": "198.51.100.90",
+          "direction": "both",
+          "protocol": "any"
+        },
+        "ttl_seconds": 300,
+        "evidence": {
+          "flow_id": 969276782197847,
+          "signature": "PHASE2 XSS script tag",
+          "signature_id": "9000105",
+          "timestamp": "2026-11-15T09:32:51.829165+0800"
+        }
+      },
+      "executed": false
+    }
+  ],
+  "decision_counts": {
+    "REVIEW": 2,
+    "DROP_CANDIDATE": 12
+  },
+  "normal_labeled_http_flows": 80,
+  "normal_flows_without_alerts": 80,
+  "false_positive_alerts_on_labeled_benign": 0,
+  "unlabeled_alerts": 2,
+  "notes": [
+    "Suricata EVE alert.action is 'allowed' because this is offline PCAP detection; it is not an inline verdict.",
+    "DROP_CANDIDATE is a proposed policy decision, not an executed drop.",
+    "Normal labeled flows map to PASS; unmatched flows are not automatically called attacks."
+  ]
+}

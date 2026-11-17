@@ -1,0 +1,172 @@
+name: llm-intelligent-firewall
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: llm-firewall-db
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-llm_firewall}
+      POSTGRES_USER: ${POSTGRES_USER:-firewall}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env}
+    ports:
+      - "${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 5s
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: llm-firewall-backend
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-firewall}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env}@db:5432/${POSTGRES_DB:-llm_firewall}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080,http://localhost:5173}
+      ENVIRONMENT: ${ENVIRONMENT:-production}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      SQL_ECHO: ${SQL_ECHO:-false}
+      DATA_ROOT: /data
+      SAMPLE_DIR: /data/test_samples
+      SURICATA_URL: http://suricata:8090
+      ZEEK_URL: http://zeek:8090
+      CORAZA_URL: http://coraza:8080
+      CORAZA_AUDIT_LOG: /data/raw/coraza/audit.log
+      CORAZA_TRUSTED_PROXIES: ${CORAZA_TRUSTED_PROXIES:-}
+    ports:
+      - "${BACKEND_PORT:-8000}:8000"
+    volumes:
+      - ./data:/data
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health', timeout=3)",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    init: true
+    restart: unless-stopped
+
+  suricata:
+    build:
+      context: ./engines
+      dockerfile: suricata/Dockerfile
+    container_name: llm-firewall-suricata
+    environment:
+      ENGINE: suricata
+      INPUT_ROOT: /data/test_samples
+      OUTPUT_ROOT: /data/raw/suricata
+      RULES_PATH: /opt/engine/rules/local.rules
+    volumes:
+      - ./data:/data
+      - ./configs/suricata:/opt/engine/rules:ro
+    mem_limit: 768m
+    cpus: 1.0
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python3",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8090/health', timeout=3)",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+    init: true
+    restart: unless-stopped
+
+  zeek:
+    build:
+      context: ./engines
+      dockerfile: zeek/Dockerfile
+    container_name: llm-firewall-zeek
+    environment:
+      ENGINE: zeek
+      INPUT_ROOT: /data/test_samples
+      OUTPUT_ROOT: /data/raw/zeek
+      ZEEK_SCRIPT: /opt/engine/zeek/json.zeek
+    volumes:
+      - ./data:/data
+      - ./configs/zeek:/opt/engine/zeek:ro
+    mem_limit: 768m
+    cpus: 1.0
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python3",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8090/health', timeout=3)",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+    init: true
+    restart: unless-stopped
+
+  echo:
+    image: nginx:1.27-alpine
+    container_name: llm-firewall-echo
+    volumes:
+      - ./engines/echo/default.conf:/etc/nginx/conf.d/default.conf:ro
+    mem_limit: 64m
+    restart: unless-stopped
+
+  coraza:
+    image: ghcr.io/coreruleset/coraza-crs:4.25.2-caddy-alpine-lts
+    container_name: llm-firewall-coraza
+    environment:
+      BACKEND: echo:80
+      CORAZA_RULE_ENGINE: "On"
+      CORAZA_AUDIT_ENGINE: "On"
+      CORAZA_AUDIT_LOG: /var/log/coraza/audit.log
+      CORAZA_AUDIT_LOG_FORMAT: JSON
+      CORAZA_AUDIT_LOG_PARTS: ABCIJDEFHZ
+      CORAZA_AUDIT_STORAGE_DIR: /var/log/coraza/audit
+      CORAZA_REQ_BODY_ACCESS: "On"
+    volumes:
+      - ./data/raw/coraza:/var/log/coraza
+      - ./engines/coraza/rules:/opt/coraza/rules.d:ro
+    depends_on:
+      - echo
+    mem_limit: 512m
+    cpus: 1.0
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: llm-firewall-frontend
+    ports:
+      - "${FRONTEND_PORT:-8080}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1/healthz || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+    name: llm_firewall_postgres_data

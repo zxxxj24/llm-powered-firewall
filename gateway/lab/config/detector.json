@@ -1,0 +1,27 @@
+{
+  "zeek_log_dir": "/var/log/phase3-lab/zeek",
+  "state_file": "/var/lib/phase3-lab/detector-state.json",
+  "status_file": "/var/lib/phase3-lab/detector-status.json",
+  "audit_spool": "/var/lib/phase3-lab/detector-audit.jsonl",
+  "ingress_interface": "zeek0",
+  "local_networks": ["10.10.1.0/24"],
+  "whitelist": ["127.0.0.0/8", "10.10.1.1/32"],
+  "default_ttl_seconds": 30,
+  "dedupe_cooldown_seconds": 20,
+  "poll_interval_seconds": 0.5,
+  "suricata_socket": "/var/run/suricata/suricata-command.socket",
+  "dataset": "phase3_blocked",
+  "set_type": "ip",
+  "scan": {
+    "enabled": true,
+    "window_seconds": 10,
+    "min_unique_ports": 20,
+    "states": ["S0", "REJ", "RSTO", "RSTR"]
+  },
+  "dns": {
+    "enabled": true,
+    "window_seconds": 10,
+    "min_suspicious_queries": 30,
+    "min_query_length": 60
+  }
+}

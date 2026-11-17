@@ -1,0 +1,524 @@
+{
+  "engine_version_by_pcap": {
+    "mixed": "6.0.4",
+    "tls": "6.0.4"
+  },
+  "mixed": {
+    "directory": "docs/evidence/phase1/zeek/mixed",
+    "conn_count": 410,
+    "conn_unique_uid": 410,
+    "conn_protocols": {
+      "tcp": 350,
+      "udp": 60
+    },
+    "conn_services": {
+      "http": 200,
+      "dns": 60,
+      "null": 150
+    },
+    "conn_states": {
+      "SF": 260,
+      "REJ": 148,
+      "RSTO": 2
+    },
+    "conn_direction": {
+      "local_orig_true": 410,
+      "local_resp_true": 410
+    },
+    "conn_sample": [
+      {
+        "ts": 1794704402.245694,
+        "uid": "CAF3nH33nKoblFZDta",
+        "id.orig_h": "10.20.30.10",
+        "id.orig_p": 51369,
+        "id.resp_h": "203.0.113.80",
+        "id.resp_p": 80,
+        "proto": "tcp",
+        "service": "http",
+        "duration": 0.03670001029968262,
+        "orig_bytes": 374,
+        "resp_bytes": 282,
+        "conn_state": "SF",
+        "local_orig": true,
+        "local_resp": true,
+        "missed_bytes": 0,
+        "history": "ShADadFf",
+        "orig_pkts": 6,
+        "orig_ip_bytes": 626,
+        "resp_pkts": 5,
+        "resp_ip_bytes": 494
+      },
+      {
+        "ts": 1794704438.410528,
+        "uid": "C5fk6p2P7uDoEtUwX4",
+        "id.orig_h": "10.20.30.34",
+        "id.orig_p": 49370,
+        "id.resp_h": "203.0.113.80",
+        "id.resp_p": 80,
+        "proto": "tcp",
+        "service": "http",
+        "duration": 0.03670001029968262,
+        "orig_bytes": 548,
+        "resp_bytes": 710,
+        "conn_state": "SF",
+        "local_orig": true,
+        "local_resp": true,
+        "missed_bytes": 0,
+        "history": "ShADadFf",
+        "orig_pkts": 6,
+        "orig_ip_bytes": 800,
+        "resp_pkts": 5,
+        "resp_ip_bytes": 922
+      },
+      {
+        "ts": 1794704470.695425,
+        "uid": "CI34fE1yOYNr8Bxc",
+        "id.orig_h": "10.20.30.52",
+        "id.orig_p": 54062,
+        "id.resp_h": "203.0.113.80",
+        "id.resp_p": 80,
+        "proto": "tcp",
+        "service": "http",
+        "duration": 0.03670001029968262,
+        "orig_bytes": 517,
+        "resp_bytes": 753,
+        "conn_state": "SF",
+        "local_orig": true,
+        "local_resp": true,
+        "missed_bytes": 0,
+        "history": "ShADadFf",
+        "orig_pkts": 6,
+        "orig_ip_bytes": 769,
+        "resp_pkts": 5,
+        "resp_ip_bytes": 965
+      },
+      {
+        "ts": 1794704503.314068,
+        "uid": "CuTmN24nPdIYwOWWwh",
+        "id.orig_h": "10.20.30.66",
+        "id.orig_p": 53755,
+        "id.resp_h": "203.0.113.80",
+        "id.resp_p": 80,
+        "proto": "tcp",
+        "service": "http",
+        "duration": 0.03670001029968262,
+        "orig_bytes": 565,
+        "resp_bytes": 728,
+        "conn_state": "SF",
+        "local_orig": true,
+        "local_resp": true,
+        "missed_bytes": 0,
+        "history": "ShADadFf",
+        "orig_pkts": 6,
+        "orig_ip_bytes": 817,
+        "resp_pkts": 5,
+        "resp_ip_bytes": 940
+      },
+      {
+        "ts": 1794704525.0,
+        "uid": "CbkYg83yK0jct03eV",
+        "id.orig_h": "10.20.30.51",
+        "id.orig_p": 57896,
+        "id.resp_h": "10.20.30.53",
+        "id.resp_p": 53,
+        "proto": "udp",
+        "service": "dns",
+        "duration": 0.045346975326538086,
+        "orig_bytes": 34,
+        "resp_bytes": 66,
+        "conn_state": "SF",
+        "local_orig": true,
+        "local_resp": true,
+        "missed_bytes": 0,
+        "history": "Dd",
+        "orig_pkts": 1,
+        "orig_ip_bytes": 62,
+        "resp_pkts": 1,
+        "resp_ip_bytes": 94
+      }
+    ],
+    "dns_count": 60,
+    "dns_queries": 0,
+    "dns_rcodes": {
+      "0": 30,
+      "3": 30
+    },
+    "dns_qtypes": {
+      "A": 39,
+      "AAAA": 1,
+      "TXT": 20
+    },
+    "dns_sample": [
+      {
+        "ts": 1794704525.0,
+        "uid": "CbkYg83yK0jct03eV",
+        "id.orig_h": "10.20.30.51",
+        "id.orig_p": 57896,
+        "id.resp_h": "10.20.30.53",
+        "id.resp_p": 53,
+        "proto": "udp",
+        "trans_id": 49463,
+        "rtt": 0.045346975326538086,
+        "query": "shop.example.com",
+        "qclass": 1,
+        "qclass_name": "C_INTERNET",
+        "qtype": 1,
+        "qtype_name": "A",
+        "rcode": 0,
+        "rcode_name": "NOERROR",
+        "AA": false,
+        "TC": false,
+        "RD": true,
+        "RA": true,
+        "Z": 0,
+        "answers": [
+          "203.0.113.80"
+        ],
+        "TTLs": [
+          60.0
+        ],
+        "rejected": false
+      },
+      {
+        "ts": 1794705123.0,
+        "uid": "C388ve4HLYGGW4PYG1",
+        "id.orig_h": "10.20.30.52",
+        "id.orig_p": 54080,
+        "id.resp_h": "10.20.30.53",
+        "id.resp_p": 53,
+        "proto": "udp",
+        "trans_id": 54786,
+        "rtt": 0.03896188735961914,
+        "query": "api.example.com",
+        "qclass": 1,
+        "qclass_name": "C_INTERNET",
+        "qtype": 1,
+        "qtype_name": "A",
+        "rcode": 0,
+        "rcode_name": "NOERROR",
+        "AA": false,
+        "TC": false,
+        "RD": true,
+        "RA": true,
+        "Z": 0,
+        "answers": [
+          "203.0.113.80"
+        ],
+        "TTLs": [
+          60.0
+        ],
+        "rejected": false
+      },
+      {
+        "ts": 1794705849.0,
+        "uid": "CRnLQ32iC3anLmlU27",
+        "id.orig_h": "10.20.30.21",
+        "id.orig_p": 49318,
+        "id.resp_h": "10.20.30.53",
+        "id.resp_p": 53,
+        "proto": "udp",
+        "trans_id": 63246,
+        "rtt": 0.03727889060974121,
+        "query": "static.example.com",
+        "qclass": 1,
+        "qclass_name": "C_INTERNET",
+        "qtype": 1,
+        "qtype_name": "A",
+        "rcode": 0,
+        "rcode_name": "NOERROR",
+        "AA": false,
+        "TC": false,
+        "RD": true,
+        "RA": true,
+        "Z": 0,
+        "answers": [
+          "203.0.113.91"
+        ],
+        "TTLs": [
+          60.0
+        ],
+        "rejected": false
+      },
+      {
+        "ts": 1794706501.300774,
+        "uid": "CZ2AyJ25lDZNU520jf",
+        "id.orig_h": "10.20.30.66",
+        "id.orig_p": 53773,
+        "id.resp_h": "10.20.30.53",
+        "id.resp_p": 53,
+        "proto": "udp",
+        "trans_id": 3303,
+        "query": "jr71993z6rku.info",
+        "qclass": 1,
+        "qclass_name": "C_INTERNET",
+        "qtype": 1,
+        "qtype_name": "A",
+        "rcode": 3,
+        "rcode_name": "NXDOMAIN",
+        "AA": false,
+        "TC": false,
+        "RD": true,
+        "RA": false,
+        "Z": 0,
+        "rejected": true
+      },
+      {
+        "ts": 1794706511.441364,
+        "uid": "C1u8v64R0jSAlf4x11",
+        "id.orig_h": "10.20.30.66",
+        "id.orig_p": 53774,
+        "id.resp_h": "10.20.30.53",
+        "id.resp_p": 53,
+        "proto": "udp",
+        "trans_id": 27345,
+        "query": "phmep0dnb6isp.biz",
+        "qclass": 1,
+        "qclass_name": "C_INTERNET",
+        "qtype": 1,
+        "qtype_name": "A",
+        "rcode": 3,
+        "rcode_name": "NXDOMAIN",
+        "AA": false,
+        "TC": false,
+        "RD": true,
+        "RA": false,
+        "Z": 0,
+        "rejected": true
+      }
+    ],
+    "http_count": 200,
+    "http_methods": {
+      "GET": 121,
+      "POST": 75,
+      "HEAD": 4
+    },
+    "http_hosts": {
+      "shop.example.com": 156,
+      "cdn-sync.example.net": 25,
+      "api.example.com": 10,
+      "static.example.com": 8,
+      "admin.example.com": 1
+    },
+    "http_status": {
+      "200": 120,
+      "201": 13,
+      "302": 6,
+      "404": 12,
+      "403": 13,
+      "401": 28,
+      "429": 2,
+      "304": 3,
+      "500": 3
+    },
+    "http_attack_like": 12,
+    "http_attack_samples": [
+      {
+        "uri": "/product?id=1 UNION SELECT username,password FROM users--",
+        "method": "GET",
+        "host": "shop.example.com",
+        "status": 200
+      },
+      {
+        "uri": "/search?q=test' UNION SELECT NULL,version()--",
+        "method": "GET",
+        "host": "shop.example.com",
+        "status": 200
+      },
+      {
+        "uri": "/product?id=1 UNION SELECT load_file('/etc/passwd')--",
+        "method": "GET",
+        "host": "shop.example.com",
+        "status": 403
+      },
+      {
+        "uri": "/product?id=1' AND (SELECT COUNT(*) FROM users)>0--",
+        "method": "GET",
+        "host": "shop.example.com",
+        "status": 200
+      },
+      {
+        "uri": "/api/v1/products?category=1 UNION SELECT username,password FROM users",
+        "method": "GET",
+        "host": "api.example.com",
+        "status": 200
+      },
+      {
+        "uri": "/search?q=\" UNION SELECT NULL,CONCAT(username,0x3a,password) FROM users--",
+        "method": "GET",
+        "host": "shop.example.com",
+        "status": 403
+      },
+      {
+        "uri": "/product?id=1' AND UPDATEXML(1,CONCAT(0x7e,(SELECT user())),1)--",
+        "method": "GET",
+        "host": "shop.example.com",
+        "status": 500
+      },
+      {
+        "uri": "/search?q=\"><script>alert(1)</script>",
+        "method": "GET",
+        "host": "shop.example.com",
+        "status": 200
+      },
+      {
+        "uri": "/profile?name=<img src=x onerror=alert(1)>",
+        "method": "GET",
+        "host": "shop.example.com",
+        "status": 200
+      },
+      {
+        "uri": "/profile?name=<video><source onerror=alert(1)>",
+        "method": "GET",
+        "host": "shop.example.com",
+        "status": 200
+      }
+    ],
+    "ssl_count": 0,
+    "ssl_sample": [],
+    "tls_sni": [],
+    "scan_candidates": [
+      {
+        "src_ip": "198.51.100.23",
+        "unique_dst_ports": 150,
+        "ports_sample": [
+          3,
+          5,
+          21,
+          22,
+          23,
+          25,
+          31,
+          53,
+          55,
+          64,
+          73,
+          80,
+          106,
+          110,
+          115,
+          123,
+          135,
+          136,
+          137,
+          139
+        ]
+      }
+    ],
+    "adapter": {
+      "events": 670,
+      "alert_count": 0,
+      "event_counts": {
+        "conn.log": 410,
+        "dns.log": 60,
+        "http.log": 200
+      },
+      "parse_errors": [],
+      "raw_event_count": 670,
+      "labels": {
+        "unknown": 670
+      },
+      "event_types": {
+        "network_connection": 410,
+        "dns_query": 60,
+        "http_request": 200
+      }
+    }
+  },
+  "tls": {
+    "directory": "docs/evidence/phase1/zeek/tls",
+    "conn_count": 1,
+    "conn_unique_uid": 1,
+    "conn_protocols": {
+      "tcp": 1
+    },
+    "conn_services": {
+      "ssl": 1
+    },
+    "conn_states": {
+      "S2": 1
+    },
+    "conn_direction": {
+      "local_orig_true": 1,
+      "local_resp_true": 1
+    },
+    "conn_sample": [
+      {
+        "ts": 1794736324.873526,
+        "uid": "CVxj0O15wq4ZtWKQe",
+        "id.orig_h": "10.20.30.40",
+        "id.orig_p": 40123,
+        "id.resp_h": "203.0.113.50",
+        "id.resp_p": 443,
+        "proto": "tcp",
+        "service": "ssl",
+        "duration": 0.004999876022338867,
+        "orig_bytes": 517,
+        "resp_bytes": 1311,
+        "conn_state": "S2",
+        "local_orig": true,
+        "local_resp": true,
+        "missed_bytes": 0,
+        "history": "ShADdF",
+        "orig_pkts": 4,
+        "orig_ip_bytes": 677,
+        "resp_pkts": 2,
+        "resp_ip_bytes": 1391
+      }
+    ],
+    "dns_count": 0,
+    "dns_queries": 0,
+    "dns_rcodes": {},
+    "dns_qtypes": {},
+    "dns_sample": [],
+    "http_count": 0,
+    "http_methods": {},
+    "http_hosts": {},
+    "http_status": {},
+    "http_attack_like": 0,
+    "http_attack_samples": [],
+    "ssl_count": 1,
+    "ssl_sample": [
+      {
+        "ts": 1794736324.876526,
+        "uid": "CVxj0O15wq4ZtWKQe",
+        "id.orig_h": "10.20.30.40",
+        "id.orig_p": 40123,
+        "id.resp_h": "203.0.113.50",
+        "id.resp_p": 443,
+        "version": "TLSv13",
+        "cipher": "TLS_AES_256_GCM_SHA384",
+        "curve": "x25519",
+        "server_name": "phase2.example",
+        "resumed": false,
+        "established": false,
+        "ssl_history": "Csi"
+      }
+    ],
+    "tls_sni": [
+      "phase2.example"
+    ],
+    "scan_candidates": [],
+    "adapter": {
+      "events": 2,
+      "alert_count": 0,
+      "event_counts": {
+        "conn.log": 1,
+        "ssl.log": 1
+      },
+      "parse_errors": [],
+      "raw_event_count": 2,
+      "labels": {
+        "unknown": 2
+      },
+      "event_types": {
+        "network_connection": 1,
+        "tls_session": 1
+      }
+    }
+  },
+  "notes": [
+    "Zeek protocol log counts are telemetry, not attack counts.",
+    "phase2_mixed.pcap contains no TLS application flow; ssl.log is absent by design.",
+    "phase2_tls.pcap contains a TLS handshake and encrypted records; only metadata is available."
+  ]
+}

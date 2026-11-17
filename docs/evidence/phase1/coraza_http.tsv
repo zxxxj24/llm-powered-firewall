@@ -1,0 +1,18 @@
+id	category	expected	http_status	outcome	blocked	rule_ids	echo_seen
+normal-root	normal	allowed	200	allowed	False		not_captured
+normal-health	normal	allowed	200	allowed	False		not_captured
+normal-products	normal	allowed	200	allowed	False		not_captured
+normal-login	normal	allowed	200	allowed	False		not_captured
+normal-static	normal	allowed	200	allowed	False		not_captured
+sqli-bool	sql_injection	blocked	403	blocked	True	942100,949110	not_captured
+sqli-union	sql_injection	blocked	403	blocked	True	942100,942190,942270,942360,949110	not_captured
+sqli-drop	sql_injection	blocked	403	blocked	True	942100,942350,942360,942540,949110	not_captured
+xss-script	xss	blocked	403	blocked	True	941100,941110,941160,941390,949110	not_captured
+xss-img	xss	blocked	403	blocked	True	941100,941120,941160,941390,949110	not_captured
+xss-svg	xss	blocked	403	blocked	True	941100,941120,941160,941390,949110	not_captured
+cmdi-cat	command_injection	blocked	403	blocked	True	930120,932160,949110	not_captured
+cmdi-whoami	command_injection	blocked	403	blocked	True	932235,932260,932340,932380,949110	not_captured
+cmdi-id	command_injection	blocked	403	blocked	True	932130,949110	not_captured
+traversal-backslash	path_traversal	blocked	403	blocked	True	930100,930110,949110	not_captured
+traversal-encoded	path_traversal	blocked	403	blocked	True	930100,930110,949110	not_captured
+traversal-slash	path_traversal	blocked	403	blocked	True	930100,930110,949110	not_captured

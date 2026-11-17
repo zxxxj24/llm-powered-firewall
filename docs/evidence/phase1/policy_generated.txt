@@ -1,0 +1,5 @@
+              policy_id               | source | action |  state  |                                               selector                                                |               evidence_event_id                | ttl_seconds 
+--------------------------------------+--------+--------+---------+-------------------------------------------------------------------------------------------------------+------------------------------------------------+-------------
+ 4de0b6a0-912d-4e78-8748-7992806f0849 | zeek   | block  | pending | {"dst_ip": null, "src_ip": "198.51.100.23", "dst_port": null, "protocol": "any", "direction": "both"} | zeek:behavior:be8af66c1b58e79a7ed8d9f7e0023f9d |         300
+(1 row)
+

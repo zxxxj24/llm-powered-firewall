@@ -1,0 +1,126 @@
+# Project Global Memory — LLM-Powered Intelligent Firewall
+
+**Updated**: 2026-11-17  
+**Status**: target baseline + current implementation snapshot; **code/tests win over this file**.
+
+## 1. What we are building
+
+A **software-only** LLM-enhanced intelligent firewall platform:
+
+- software network detection and inline defense in Linux/VM/container/WSL/netns;
+- Suricata / Zeek / Coraza as native detection engines;
+- unified events with engine-native IDs and raw evidence;
+- confidence routing: high-confidence enforcement, ambiguous events to LLM review;
+- LLM Agent as an analyst, not a data-plane component and not an executor;
+- policy centre as the authorization point for **dynamic** policies;
+- software executors for dynamic policies.
+
+**Hardware is out of scope.** We do not design, procure, install, or validate physical NICs,
+switches, TAPs, optical modules, hardware bypass, appliance HA, drivers, or firmware.
+Physical network integration belongs to the deployment owner. Lab validation uses
+software interfaces (`veth`/`netns`/containers).
+
+## 2. Non-negotiable invariants
+
+1. **L2 software data plane**: current baseline is Linux L2 transparent bridging with
+   Suricata AF_PACKET IPS. Do not mix it with L3 NAT/NFQUEUE.
+2. **Static vs dynamic authorization**:
+   - Suricata native `drop` rules and Coraza CRS are **pre-authorized static enforcement**;
+   - Zeek behavior policies, LLM recommendations, and manual dynamic policies go through
+     the policy centre;
+   - policy centre is the **dynamic-policy** authority, not the per-packet approver of
+     native static rules.
+3. **Native identifiers are separate**: `suricata_flow_id`, `zeek_uid`,
+   `coraza_transaction_id`. `flow_id` is legacy compatibility only. Never map one engine's
+   ID onto another.
+4. **LLM never directly** accesses the database/filesystem/shell or executes a block.
+   It may only use bounded, read-only platform tools.
+5. **No fabricated evidence or success**: no fake PCAP, no fake drops, no fake LLM verdicts,
+   no "policy created = blocked", no "alert seen = traffic dropped".
+6. **Two confidences, never merged**:
+   - `event_confidence` drives `auto_block` / `llm_review` / `record`;
+   - `llm_confidence` is the LLM verdict confidence;
+   - never write one into the other; never use LLM confidence to re-drive event routing.
+7. **Dynamic policy state machine**: `proposed → pending → validated → approved → active →
+   expired/revoked`; only `approved` may be consumed by an executor. A `pending` policy
+   must never execute. (Current code still consumes `pending`; this is a known Step-1 defect.)
+8. **Transparent-bridge dynamic enforcement uses Suricata dataset**. nftables is only an
+   optional host-stack/L3 executor; it does not prove AF_PACKET frame blocking.
+9. **No HTTPS decryption, PCAP capture, HA/bypass, auth/RBAC, or production dual-NIC
+   claims** unless actually implemented and verified.
+10. Do not expand Suricata/Zeek/Coraza rule sets silently; reuse and configure existing rules.
+
+## 3. Current implementation snapshot (2026-11-17)
+
+Implemented / lab-verified:
+
+- Suricata 7.0.11 Compose + 7.0.17 lab; 10 rules, 5 `drop`, 5 `alert`;
+- AF_PACKET IPS PASS/DROP in isolated lab; SQLi target-side check;
+- Zeek JSON conn/dns/http/ssl; custom behavior detector (Notice Framework **not** enabled);
+- Coraza 4.25.2 + CRS plaintext HTTP blocking (test proxy only);
+- unified events, raw evidence, native IDs, query, strict unknown-param rejection;
+- confidence routing (`>=0.90` auto_block, `>=0.50` llm_review, else record), with the
+  caveat that auto_block is a route, not proof of execution;
+- low-confidence `analysis_requests` queue;
+- 5 Suricata native drops, Zeek policy → dataset, Coraza native 403;
+- backend: 64 tests; full lab acceptance: 16 PASS + 1 NOTE, migration 0005.
+
+Exists but not production-ready:
+
+- LLM client/worker skeleton (`backend/llm/`) — `LLM_ENABLED=false`; no model call;
+- policy centre supports dynamic source-IP block, whitelist, TTL, revoke, enforcement audit;
+- current executor still consumes `pending` policies; this does not match the target state
+  machine and must be fixed in Step 1;
+- `security_events.confidence` is still the legacy name for event confidence;
+  `llm_confidence` is not yet a separate persisted field;
+- Compose management plane; lab data plane.
+
+Not implemented:
+
+- LLM Agent tool loop;
+- LLM verdict → policy centre → dynamic executor;
+- frontend LLM review page;
+- auth/RBAC/multi-tenancy;
+- HTTPS decryption;
+- real-time PCAP capture/rolling storage;
+- production performance/capacity validation.
+
+## 4. Next implementation phase
+
+Do **not** start with a fully autonomous Agent. Build the software closed loop first:
+
+1. `LLMVerdict` schema + schema validation;
+2. policy centre intake for LLM verdicts, with whitelist/TTL/scope/dedup checks;
+3. bounded read-only tools: get event, query events, get evidence, timeline;
+4. stub LLM client (clearly labelled test double; never called a real LLM);
+5. end-to-end test: low-confidence event → verdict → policy → dynamic executor →
+   independent target-side block; benign verdict → no block; failure → no block;
+6. real model only after the contract and regression are stable;
+7. Agent multi-turn loop and evaluation after that.
+
+## 5. Canonical documents
+
+- Requirements: `docs/requirements/SRS-LLMFW-001.md`
+- LLM implementation steps: `docs/requirements/LLM_IMPLEMENTATION_PLAN.md`
+- Data foundation audit: `docs/reports/DSH_DATA_FOUNDATION_AUDIT.md`
+- Data foundation fix: `docs/reports/DATA_FOUNDATION_FIX_REPORT.md`
+- Native rules/confidence: `docs/reports/phase4/PHASE4_NATIVE_RULES_ACCEPTANCE.md`
+- Lab acceptance: `docs/evidence/phase3/summary.txt`
+- Deployment/lab: `gateway/README.md`
+
+## 6. Verification commands
+
+```bash
+# backend tests (requires TEST_DATABASE_URL)
+pytest backend/tests -q
+
+# frontend
+cd frontend && npm run build
+
+# isolated lab (Linux/WSL root)
+sudo bash gateway/lab/lab.sh up
+sudo bash gateway/lab/run-acceptance.sh
+sudo bash gateway/lab/lab.sh down
+```
+
+If the Docker daemon or lab is not running, say so; do not invent runtime health.

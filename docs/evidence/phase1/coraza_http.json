@@ -1,0 +1,450 @@
+{
+  "generated_at": "2026-11-16T08:11:33.107861+00:00",
+  "api_health": {
+    "status": "ok",
+    "service": "LLM-Intelligent-Firewall API",
+    "version": "0.2.0",
+    "environment": "production",
+    "timestamp": "2026-11-16T08:11:23.707202Z",
+    "uptime_seconds": 3266.716
+  },
+  "coraza_engine": {
+    "engine": "coraza",
+    "status": "up",
+    "version": "4.25.2",
+    "rules_loaded": true,
+    "detail": null,
+    "checked_at": "2026-11-16T08:11:23.712005Z"
+  },
+  "requests_total": 17,
+  "results": [
+    {
+      "id": "normal-root",
+      "category": "normal",
+      "expected": "allowed",
+      "task_id": "9ecc43e4-cab8-4804-95c0-d2249649c642",
+      "task_status": "succeeded",
+      "http_status": 200,
+      "parsed_event_count": 1,
+      "alert_count": 0,
+      "event_label": "normal",
+      "outcome": "allowed",
+      "blocked": false,
+      "rule_ids": [],
+      "method": "GET",
+      "path": "/",
+      "query": {
+        "phase1_case": "normal-root"
+      },
+      "error": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "normal-health",
+      "category": "normal",
+      "expected": "allowed",
+      "task_id": "26f6b8cd-2552-4b15-8377-ae96692c94fa",
+      "task_status": "succeeded",
+      "http_status": 200,
+      "parsed_event_count": 1,
+      "alert_count": 0,
+      "event_label": "normal",
+      "outcome": "allowed",
+      "blocked": false,
+      "rule_ids": [],
+      "method": "GET",
+      "path": "/health",
+      "query": {
+        "phase1_case": "normal-health"
+      },
+      "error": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "normal-products",
+      "category": "normal",
+      "expected": "allowed",
+      "task_id": "f5e2c1f1-a462-442c-85ff-dedf3ad27b0b",
+      "task_status": "succeeded",
+      "http_status": 200,
+      "parsed_event_count": 1,
+      "alert_count": 0,
+      "event_label": "normal",
+      "outcome": "allowed",
+      "blocked": false,
+      "rule_ids": [],
+      "method": "GET",
+      "path": "/products",
+      "query": {
+        "page": "1",
+        "phase1_case": "normal-products"
+      },
+      "error": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "normal-login",
+      "category": "normal",
+      "expected": "allowed",
+      "task_id": "1e7edbb0-021b-4e67-a1f1-f64ec969e318",
+      "task_status": "succeeded",
+      "http_status": 200,
+      "parsed_event_count": 1,
+      "alert_count": 0,
+      "event_label": "normal",
+      "outcome": "allowed",
+      "blocked": false,
+      "rule_ids": [],
+      "method": "POST",
+      "path": "/api/login",
+      "query": {
+        "phase1_case": "normal-login"
+      },
+      "error": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "normal-static",
+      "category": "normal",
+      "expected": "allowed",
+      "task_id": "68110505-8a5f-427b-9403-e426a01d298f",
+      "task_status": "succeeded",
+      "http_status": 200,
+      "parsed_event_count": 1,
+      "alert_count": 0,
+      "event_label": "normal",
+      "outcome": "allowed",
+      "blocked": false,
+      "rule_ids": [],
+      "method": "GET",
+      "path": "/static/app.js",
+      "query": {
+        "phase1_case": "normal-static"
+      },
+      "error": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "sqli-bool",
+      "category": "sql_injection",
+      "expected": "blocked",
+      "task_id": "9b7ef4c0-5f13-473d-bfc0-b821b40e55f8",
+      "task_status": "succeeded",
+      "http_status": 403,
+      "parsed_event_count": 1,
+      "alert_count": 1,
+      "event_label": "attack",
+      "outcome": "blocked",
+      "blocked": true,
+      "rule_ids": [
+        "942100",
+        "949110"
+      ],
+      "method": "GET",
+      "path": "/",
+      "query": {
+        "id": "1 AND 1=1",
+        "phase1_case": "sqli-bool"
+      },
+      "error": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "sqli-union",
+      "category": "sql_injection",
+      "expected": "blocked",
+      "task_id": "3b271d1f-cc9b-4bab-84f4-80e4b3b6c574",
+      "task_status": "succeeded",
+      "http_status": 403,
+      "parsed_event_count": 1,
+      "alert_count": 1,
+      "event_label": "attack",
+      "outcome": "blocked",
+      "blocked": true,
+      "rule_ids": [
+        "942100",
+        "942190",
+        "942270",
+        "942360",
+        "949110"
+      ],
+      "method": "GET",
+      "path": "/",
+      "query": {
+        "id": "1 UNION SELECT username,password FROM users",
+        "phase1_case": "sqli-union"
+      },
+      "error": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "sqli-drop",
+      "category": "sql_injection",
+      "expected": "blocked",
+      "task_id": "6c90b032-3746-45e7-a0cb-656cfc428b47",
+      "task_status": "succeeded",
+      "http_status": 403,
+      "parsed_event_count": 1,
+      "alert_count": 1,
+      "event_label": "attack",
+      "outcome": "blocked",
+      "blocked": true,
+      "rule_ids": [
+        "942100",
+        "942350",
+        "942360",
+        "942540",
+        "949110"
+      ],
+      "method": "GET",
+      "path": "/",
+      "query": {
+        "id": "1'; DROP TABLE users;--",
+        "phase1_case": "sqli-drop"
+      },
+      "error": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "xss-script",
+      "category": "xss",
+      "expected": "blocked",
+      "task_id": "ee03e784-8172-4165-a788-55df98aae18a",
+      "task_status": "succeeded",
+      "http_status": 403,
+      "parsed_event_count": 1,
+      "alert_count": 1,
+      "event_label": "attack",
+      "outcome": "blocked",
+      "blocked": true,
+      "rule_ids": [
+        "941100",
+        "941110",
+        "941160",
+        "941390",
+        "949110"
+      ],
+      "method": "GET",
+      "path": "/",
+      "query": {
+        "q": "<script>alert(1)</script>",
+        "phase1_case": "xss-script"
+      },
+      "error": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "xss-img",
+      "category": "xss",
+      "expected": "blocked",
+      "task_id": "0f4e9b14-003c-4c88-b5a7-c000c60b85f1",
+      "task_status": "succeeded",
+      "http_status": 403,
+      "parsed_event_count": 1,
+      "alert_count": 1,
+      "event_label": "attack",
+      "outcome": "blocked",
+      "blocked": true,
+      "rule_ids": [
+        "941100",
+        "941120",
+        "941160",
+        "941390",
+        "949110"
+      ],
+      "method": "GET",
+      "path": "/",
+      "query": {
+        "q": "<img src=x onerror=alert(1)>",
+        "phase1_case": "xss-img"
+      },
+      "error": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "xss-svg",
+      "category": "xss",
+      "expected": "blocked",
+      "task_id": "4f13482e-2c27-47ff-bc16-6ef5b7fa43c9",
+      "task_status": "succeeded",
+      "http_status": 403,
+      "parsed_event_count": 1,
+      "alert_count": 1,
+      "event_label": "attack",
+      "outcome": "blocked",
+      "blocked": true,
+      "rule_ids": [
+        "941100",
+        "941120",
+        "941160",
+        "941390",
+        "949110"
+      ],
+      "method": "GET",
+      "path": "/",
+      "query": {
+        "q": "\"><svg/onload=alert(1)>",
+        "phase1_case": "xss-svg"
+      },
+      "error": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "cmdi-cat",
+      "category": "command_injection",
+      "expected": "blocked",
+      "task_id": "a6956d45-1393-4218-a339-ae764d24fbd8",
+      "task_status": "succeeded",
+      "http_status": 403,
+      "parsed_event_count": 1,
+      "alert_count": 1,
+      "event_label": "attack",
+      "outcome": "blocked",
+      "blocked": true,
+      "rule_ids": [
+        "930120",
+        "932160",
+        "949110"
+      ],
+      "method": "GET",
+      "path": "/",
+      "query": {
+        "cmd": ";cat /etc/passwd",
+        "phase1_case": "cmdi-cat"
+      },
+      "error": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "cmdi-whoami",
+      "category": "command_injection",
+      "expected": "blocked",
+      "task_id": "f1644196-3c7c-4279-b591-d7d14c8cf97a",
+      "task_status": "succeeded",
+      "http_status": 403,
+      "parsed_event_count": 1,
+      "alert_count": 1,
+      "event_label": "attack",
+      "outcome": "blocked",
+      "blocked": true,
+      "rule_ids": [
+        "932235",
+        "932260",
+        "932340",
+        "932380",
+        "949110"
+      ],
+      "method": "GET",
+      "path": "/",
+      "query": {
+        "cmd": "|whoami",
+        "phase1_case": "cmdi-whoami"
+      },
+      "error": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "cmdi-id",
+      "category": "command_injection",
+      "expected": "blocked",
+      "task_id": "6a04f1b4-7867-4d4a-89a1-ff747bca4744",
+      "task_status": "succeeded",
+      "http_status": 403,
+      "parsed_event_count": 1,
+      "alert_count": 1,
+      "event_label": "attack",
+      "outcome": "blocked",
+      "blocked": true,
+      "rule_ids": [
+        "932130",
+        "949110"
+      ],
+      "method": "GET",
+      "path": "/",
+      "query": {
+        "cmd": "$(id)",
+        "phase1_case": "cmdi-id"
+      },
+      "error": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "traversal-backslash",
+      "category": "path_traversal",
+      "expected": "blocked",
+      "task_id": "feb90516-7f6d-4fe7-b011-5c3c64069ab3",
+      "task_status": "succeeded",
+      "http_status": 403,
+      "parsed_event_count": 1,
+      "alert_count": 1,
+      "event_label": "attack",
+      "outcome": "blocked",
+      "blocked": true,
+      "rule_ids": [
+        "930100",
+        "930110",
+        "949110"
+      ],
+      "method": "GET",
+      "path": "/..%5c..%5cetc%5cpasswd",
+      "query": {
+        "phase1_case": "traversal-backslash"
+      },
+      "error": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "traversal-encoded",
+      "category": "path_traversal",
+      "expected": "blocked",
+      "task_id": "31b396d8-e4a1-4304-920a-aafe7a9f2645",
+      "task_status": "succeeded",
+      "http_status": 403,
+      "parsed_event_count": 1,
+      "alert_count": 1,
+      "event_label": "attack",
+      "outcome": "blocked",
+      "blocked": true,
+      "rule_ids": [
+        "930100",
+        "930110",
+        "949110"
+      ],
+      "method": "GET",
+      "path": "/%2e%2e/%2e%2e/etc/passwd",
+      "query": {
+        "phase1_case": "traversal-encoded"
+      },
+      "error": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "traversal-slash",
+      "category": "path_traversal",
+      "expected": "blocked",
+      "task_id": "f6f18614-cf3c-475d-976f-6c6e8c67350c",
+      "task_status": "succeeded",
+      "http_status": 403,
+      "parsed_event_count": 1,
+      "alert_count": 1,
+      "event_label": "attack",
+      "outcome": "blocked",
+      "blocked": true,
+      "rule_ids": [
+        "930100",
+        "930110",
+        "949110"
+      ],
+      "method": "GET",
+      "path": "/..%2f..%2fetc%2fpasswd",
+      "query": {
+        "phase1_case": "traversal-slash"
+      },
+      "error": null,
+      "verdict": "PASS"
+    }
+  ],
+  "echo_access_log": "coraza_echo_access.log (captured separately; not checked by this process)",
+  "passed": 17,
+  "failed": 0
+}
