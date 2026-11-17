@@ -30,8 +30,18 @@ if (-not (Test-Path (Join-Path $repoWindows "gateway/lab/test-llm-real-closure.s
 }
 
 function Test-KeyPresent {
-    $out = & wsl.exe -u root -- bash -c '[ -s /root/.llm_key ] && echo present || echo missing' 2>$null
-    return (($out | Select-Object -Last 1) -eq "present")
+    # wsl.exe writes its "localhost proxy" notice to stderr; with
+    # $ErrorActionPreference = 'Stop' that notice would abort the script, so the
+    # native call runs under 'SilentlyContinue' and we judge by stdout only.
+    $prev = $ErrorActionPreference
+    $ErrorActionPreference = 'SilentlyContinue'
+    try {
+        $out = & wsl.exe -u root -- bash -c '[ -s /root/.llm_key ] && echo present || echo missing' 2>&1
+    } finally {
+        $ErrorActionPreference = $prev
+    }
+    $marker = $out | Where-Object { "$_" -match '^\s*(present|missing)\s*$' } | Select-Object -Last 1
+    return ("$marker".Trim() -eq "present")
 }
 
 function Set-Key {
@@ -46,9 +56,16 @@ function Set-Key {
         [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($bstr)
     }
 
-    $plain | & wsl.exe -u root -- bash -c 'cat > /root/.llm_key && chmod 600 /root/.llm_key'
-    if ($LASTEXITCODE -ne 0) { throw "Failed to write /root/.llm_key" }
+    $prev = $ErrorActionPreference
+    $ErrorActionPreference = 'SilentlyContinue'
+    try {
+        $plain | & wsl.exe -u root -- bash -c 'cat > /root/.llm_key && chmod 600 /root/.llm_key' 2>&1 | Out-Null
+        $code = $LASTEXITCODE
+    } finally {
+        $ErrorActionPreference = $prev
+    }
     $plain = $null
+    if ($code -ne 0) { throw "Failed to write /root/.llm_key (exit $code)" }
 
     if (-not (Test-KeyPresent)) { throw "Key file still missing after write." }
     Write-Host "Key saved to /root/.llm_key (mode 600). It will not be asked again." -ForegroundColor Green
@@ -63,6 +80,9 @@ $env:LLM_PROVIDER = $Provider
 $env:LLM_MODEL = $Model
 $env:LLM_PROMPT_VERSION = $PromptVersion
 
+# wsl.exe always emits its proxy notice on stderr; keep that from aborting a
+# long-running step and judge the outcome by the exit code instead.
+$ErrorActionPreference = 'Continue'
 & wsl.exe -u root -- env `
     "LLM_PROVIDER=$Provider" `
     "LLM_MODEL=$Model" `
