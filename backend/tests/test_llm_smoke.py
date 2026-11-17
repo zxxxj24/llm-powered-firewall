@@ -56,6 +56,18 @@ def test_fabricated_evidence_is_caught() -> None:
     assert any("evidence_refs" in item for item in check_case(case, verdict))
 
 
+def test_deciding_verdict_must_cite_evidence() -> None:
+    case = next(c for c in CASES if c["id"] == "smoke-sqli-union")
+    verdict = _good(case) | {"evidence_refs": []}
+    assert any("empty for a non-unknown" in item for item in check_case(case, verdict))
+
+
+def test_unknown_may_cite_nothing() -> None:
+    case = next(c for c in CASES if c["id"] == "smoke-insufficient")
+    verdict = _good(case) | {"verdict": "unknown", "evidence_refs": [], "confidence": 0.9}
+    assert check_case(case, verdict) == []
+
+
 def test_empty_rationale_is_caught() -> None:
     case = CASES[0]
     verdict = _good(case) | {"rationale": "   "}

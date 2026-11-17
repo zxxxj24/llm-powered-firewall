@@ -71,6 +71,10 @@ def check_case(case: dict[str, Any], verdict: dict[str, Any]) -> list[str]:
     refs = verdict.get("evidence_refs") or []
     if payload_event and any(ref != payload_event for ref in refs):
         problems.append(f"evidence_refs cites something other than {payload_event!r}")
+    # A deciding verdict must show the evidence it used.  `unknown` is allowed to
+    # cite nothing, because there is nothing to point at.
+    if payload_event and value != "unknown" and not refs:
+        problems.append("evidence_refs is empty for a non-unknown verdict")
 
     if not str(verdict.get("rationale") or "").strip():
         problems.append("rationale is empty")
