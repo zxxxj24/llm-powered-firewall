@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import statistics
 import sys
 from datetime import datetime, timezone
@@ -37,8 +38,20 @@ if str(REPO_ROOT) not in sys.path:
 from backend.core.config import get_settings  # noqa: E402
 from backend.llm.client import LLMClient, LLMError, LLMNotConfigured  # noqa: E402
 
-LABELS = REPO_ROOT / ".staging_dataset" / "labels" / "http_labels.jsonl"
 EVID = REPO_ROOT / "docs" / "evidence" / "step4"
+
+
+def default_labels_path() -> Path:
+    """The labelled dataset is test data, not source, so it lives outside the repo."""
+    override = os.environ.get("LLM_EVAL_LABELS")
+    if override:
+        return Path(override)
+    return (
+        REPO_ROOT.parent
+        / "llm-powered-firewall_data"
+        / "labels"
+        / "http_labels.jsonl"
+    )
 
 
 def load_labels(path: Path) -> list[dict[str, Any]]:
@@ -238,11 +251,19 @@ def render(result: dict[str, Any]) -> str:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Evaluate the review model on labelled requests")
     parser.add_argument("--limit", type=int, default=None, help="use only the first N labels")
+    parser.add_argument("--labels", default=None, help="path to http_labels.jsonl")
     parser.add_argument("--dry-run", action="store_true", help="print payloads, call nothing")
     parser.add_argument("--out", default=None, help="output basename under docs/evidence/step4")
     args = parser.parse_args()
 
-    cases = load_labels(LABELS)
+    labels_path = Path(args.labels) if args.labels else default_labels_path()
+    if not labels_path.is_file():
+        print(f"labels not found: {labels_path}")
+        print("set --labels or LLM_EVAL_LABELS to the dataset's labels/http_labels.jsonl")
+        print("nothing was called and nothing was measured")
+        return 2
+
+    cases = load_labels(labels_path)
 
     if args.dry_run:
         print(json.dumps([build_payload(row) for row in cases[:2]], ensure_ascii=False, indent=2))

@@ -4,9 +4,17 @@ from __future__ import annotations
 
 import json
 
-from tools.llm_eval import build_payload, classify, load_labels, metrics, render, run
+from tools.llm_eval import (
+    build_payload,
+    classify,
+    default_labels_path,
+    load_labels,
+    metrics,
+    render,
+    run,
+)
 
-LABELS_PATH = __import__("pathlib").Path("D:/Code_WorkSpace/llm-powered-firewall/.staging_dataset/labels/http_labels.jsonl")
+LABELS_PATH = default_labels_path()
 
 CASES = [
     {"http_id": "H1", "label": "malicious", "attack_type": "sql_injection"},

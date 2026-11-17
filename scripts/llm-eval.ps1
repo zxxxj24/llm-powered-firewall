@@ -19,6 +19,7 @@ param(
     [string]$Provider = "deepseek",
     [string]$Model = "deepseek-flash",
     [string]$PromptVersion = "policy-v1",
+    [string]$Labels = "",
     [switch]$DryRun
 )
 
@@ -49,6 +50,7 @@ if (-not $DryRun) {
 $args = @("tools/llm_eval.py")
 if ($DryRun) { $args += "--dry-run" }
 if ($Limit -gt 0) { $args += @("--limit", "$Limit") }
+if ($Labels) { $args += @("--labels", $Labels) }
 
 Push-Location $repo
 try {

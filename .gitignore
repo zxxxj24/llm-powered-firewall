@@ -45,6 +45,9 @@ pytest-of-*/
 # Vendored third-party dependencies and dataset staging (not source)
 .deps/
 .staging_dataset/
+# The evaluation dataset is test data, not source: keep it outside the repo.
+llm-powered-firewall_data*/
+llm-powered-firewall_data_v*/
 
 # Logs / editor / OS
 *.log
