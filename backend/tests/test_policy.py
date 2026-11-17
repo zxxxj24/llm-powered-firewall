@@ -70,3 +70,27 @@ def test_policy_whitelist_helper() -> None:
     assert is_whitelisted("10.0.0.1")
     assert not is_whitelisted("10.0.0.2")
     assert not is_whitelisted("not-an-ip")
+
+
+def test_default_whitelist_protects_loopback() -> None:
+    """A fresh deployment must not be able to block its own management path."""
+    from backend.core.config import Settings
+
+    default = Settings.model_fields["policy_whitelist"].default
+    assert "127.0.0.0/8" in default
+    assert "::1/128" in default
+
+
+def test_empty_whitelist_protects_nothing(monkeypatch) -> None:
+    """Pins the failure mode that the startup warning exists to surface."""
+    from backend.core.config import Settings
+    from backend.policy import service
+
+    settings = Settings(
+        database_url="postgresql+psycopg://unused/unused",
+        policy_whitelist="",
+    )
+    monkeypatch.setattr(service, "get_settings", lambda: settings)
+
+    assert service.whitelist_networks() == []
+    assert service.is_whitelisted("127.0.0.1") is False

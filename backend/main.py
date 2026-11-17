@@ -11,6 +11,7 @@ from backend.core.config import get_settings
 from backend.core.exceptions import register_exception_handlers
 from backend.core.logging import configure_logging, get_logger
 from backend.core.middleware import RequestContextMiddleware
+from backend.policy.service import whitelist_networks
 
 settings = get_settings()
 configure_logging(settings.log_level)
@@ -26,6 +27,10 @@ async def lifespan(app: FastAPI):
         settings.app_version,
         settings.environment,
     )
+    if not whitelist_networks():
+        logger.warning(
+            "POLICY_WHITELIST is empty: no address is protected from dynamic blocking"
+        )
     yield
     logger.info("Stopping %s", settings.app_name)
 

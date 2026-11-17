@@ -55,7 +55,12 @@ class Settings(BaseSettings):
     # Phase-3 policy safety defaults.  These are deliberately conservative:
     # block decisions require a non-empty reason, a bounded TTL and are refused
     # for every network in this whitelist.
-    policy_whitelist: str = ""
+    #
+    # The default protects loopback, because blocking 127.0.0.0/8 or ::1 can only
+    # break the platform's own management path and is never a legitimate dynamic
+    # block.  Deployments should add their management networks.  An empty value is
+    # still accepted but protects nothing; the API logs a warning at startup.
+    policy_whitelist: str = "127.0.0.0/8,::1/128"
     policy_default_ttl_seconds: int = 300
     policy_max_ttl_seconds: int = 86400
     policy_min_ttl_seconds: int = 30

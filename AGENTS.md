@@ -65,7 +65,7 @@ Implemented / lab-verified:
   caveat that auto_block is a route, not proof of execution;
 - low-confidence `analysis_requests` queue;
 - 5 Suricata native drops, Zeek policy → dataset, Coraza native 403;
-- backend: 88 tests; full lab acceptance: 17 PASS + 1 NOTE, migration 0006;
+- backend: 90 tests; full lab acceptance: 17 PASS + 1 NOTE, migration 0006;
 - Step 1 decision contract: `pending → validated → approved → active` state machine,
   `approved_policies()` executor feed, `POST /api/v1/internal/llm/verdicts`,
   `security_events.event_confidence`, `analysis_requests.llm_confidence` / `llm_verdict`;
@@ -78,7 +78,10 @@ Implemented / lab-verified:
 Exists but not production-ready:
 
 - LLM client/worker skeleton (`backend/llm/`) — `LLM_ENABLED=false`; no model call;
-- policy centre supports dynamic source-IP block, whitelist, TTL, revoke, enforcement audit;
+- policy centre supports dynamic source-IP block, whitelist, TTL, revoke, enforcement audit.
+  `POLICY_WHITELIST` now defaults to loopback (`127.0.0.0/8,::1/128`) in both the
+  application and Compose, and the API logs a warning when the parsed list is empty
+  (an empty list protects nothing);
 - `security_events.confidence` remains as a legacy compatibility column; new writes also
   set `event_confidence`, and the two always carry the *event* confidence, never the LLM's;
 - `POST /internal/llm/verdicts` is implemented and tested, but no real client drives it:

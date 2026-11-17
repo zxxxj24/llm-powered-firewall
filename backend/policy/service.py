@@ -54,6 +54,15 @@ def _networks() -> list[ipaddress.IPv4Network | ipaddress.IPv6Network]:
     return result
 
 
+def whitelist_networks() -> list[ipaddress.IPv4Network | ipaddress.IPv6Network]:
+    """Parsed ``POLICY_WHITELIST`` networks.
+
+    An empty list means *no address is protected*: every block would be allowed.
+    Callers that start the service should treat that as a misconfiguration.
+    """
+    return _networks()
+
+
 def is_whitelisted(value: str, extra_networks: list[str] | None = None) -> bool:
     try:
         address = ipaddress.ip_address(value)

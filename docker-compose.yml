@@ -38,6 +38,8 @@ services:
       CORAZA_URL: http://coraza:8080
       CORAZA_AUDIT_LOG: /data/raw/coraza/audit.log
       CORAZA_TRUSTED_PROXIES: ${CORAZA_TRUSTED_PROXIES:-}
+      # Never allow a dynamic block on the management/loopback addresses.
+      POLICY_WHITELIST: ${POLICY_WHITELIST:-127.0.0.0/8,::1/128}
     ports:
       - "${BACKEND_PORT:-8000}:8000"
     volumes:
