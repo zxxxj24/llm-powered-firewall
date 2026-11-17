@@ -15,10 +15,10 @@
 
 === service pids ===
 your 131072x1 screen size is bogus. expect trouble
-root         295       1  0 18:45 ?        00:00:13 /usr/bin/suricata -c /etc/suricata/suricata.yaml --pidfile /var/run/suricata.pid --af-packet -D -vvv
-root        4622    4294  0 19:09 pts/4    00:00:01 /opt/phase3-venv/bin/python3 /opt/phase3-venv/bin/uvicorn backend.main:app --host 127.0.0.1 --port 8100
-root        4623    4294  1 19:09 pts/4    00:00:01 /opt/phase3-venv/bin/python /mnt/d/Code_WorkSpace/llm-powered-firewall/backend/realtime/collector.py --config /mnt/d/Code_WorkSpace/llm-powered-firewall/gateway/lab/config/collector.json
-root        4624    4294  1 19:09 pts/4    00:00:01 /opt/phase3-venv/bin/python /mnt/d/Code_WorkSpace/llm-powered-firewall/gateway/policy_executor/executor.py --config /mnt/d/Code_WorkSpace/llm-powered-firewall/gateway/lab/config/executor.json
-root        4625    4294  0 19:09 pts/4    00:00:01 /opt/phase3-venv/bin/python /mnt/d/Code_WorkSpace/llm-powered-firewall/gateway/policy_detector/detector.py --config /mnt/d/Code_WorkSpace/llm-powered-firewall/gateway/lab/config/detector.json
-root        4966    4294  2 19:11 pts/4    00:00:00 /opt/zeek/bin/zeek -i zeek0 -C /mnt/d/Code_WorkSpace/llm-powered-firewall/gateway/zeek/realtime.zeek
-root        5013    4294  0 19:12 ?        00:00:00 suricata -c /etc/suricata/phase3-lab.yaml -s /etc/suricata/rules/inline-test.rules -l /var/log/phase3-lab/suricata --pidfile /var/run/phase3-lab/suricata.pid -k none --af-packet -D
+root         295       1  0 18:45 ?        00:00:16 /usr/bin/suricata -c /etc/suricata/suricata.yaml --pidfile /var/run/suricata.pid --af-packet -D -vvv
+root        5542    5148  0 19:16 pts/5    00:00:01 /opt/phase3-venv/bin/python3 /opt/phase3-venv/bin/uvicorn backend.main:app --host 127.0.0.1 --port 8100
+root        5543    5148  1 19:16 pts/5    00:00:01 /opt/phase3-venv/bin/python /mnt/d/Code_WorkSpace/llm-powered-firewall/backend/realtime/collector.py --config /mnt/d/Code_WorkSpace/llm-powered-firewall/gateway/lab/config/collector.json
+root        5544    5148  1 19:16 pts/5    00:00:01 /opt/phase3-venv/bin/python /mnt/d/Code_WorkSpace/llm-powered-firewall/gateway/policy_executor/executor.py --config /mnt/d/Code_WorkSpace/llm-powered-firewall/gateway/lab/config/executor.json
+root        5545    5148  0 19:16 pts/5    00:00:01 /opt/phase3-venv/bin/python /mnt/d/Code_WorkSpace/llm-powered-firewall/gateway/policy_detector/detector.py --config /mnt/d/Code_WorkSpace/llm-powered-firewall/gateway/lab/config/detector.json
+root        5896    5148  2 19:19 pts/5    00:00:00 /opt/zeek/bin/zeek -i zeek0 -C /mnt/d/Code_WorkSpace/llm-powered-firewall/gateway/zeek/realtime.zeek
+root        5943    5148  1 19:19 ?        00:00:00 suricata -c /etc/suricata/phase3-lab.yaml -s /etc/suricata/rules/inline-test.rules -l /var/log/phase3-lab/suricata --pidfile /var/run/phase3-lab/suricata.pid -k none --af-packet -D

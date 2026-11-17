@@ -26,6 +26,10 @@ def _analysis_payload(event: SecurityEvent) -> dict[str, Any]:
         "label": event.label,
         "attack_type": event.attack_type,
         "severity": event.severity,
+        # The engine's own action/verdict is part of the evidence: an analyst
+        # needs to know whether the engine already enforced something.
+        "action": event.action,
+        "verdict": event.verdict,
         "confidence": event.confidence,
         "event_confidence": (
             event.event_confidence if event.event_confidence is not None else event.confidence

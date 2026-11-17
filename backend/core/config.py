@@ -63,6 +63,9 @@ class Settings(BaseSettings):
     # Low-confidence LLM review.  Disabled by default: no key, no network call.
     # Only events routed to `llm_review` are queued; normal telemetry never is.
     llm_enabled: bool = False
+    # disabled | stub | openai.  "stub" selects the explicitly-labelled test
+    # double in backend/llm/stub.py and never performs inference.
+    llm_provider: str = "disabled"
     llm_base_url: str = ""
     llm_api_key: str = ""
     llm_model: str = ""

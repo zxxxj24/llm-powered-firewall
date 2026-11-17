@@ -1,4 +1,4 @@
-PASS             | 数据库迁移到 0005                    | 见 02-migration.log
+PASS             | 数据库迁移到 0006                    | 见 02-migration.log
 PASS             | Suricata AF_PACKET IPS 双接口配对     | wan0->lan0 / lan0->wan0
 PASS             | 双向流量经过网关                   | LAN->WAN=200, WAN->LAN=200
 PASS             | Suricata PASS 正常转发                 | normal=200, pass_rule=200
