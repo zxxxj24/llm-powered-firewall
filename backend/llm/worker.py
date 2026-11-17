@@ -63,6 +63,10 @@ def run_once(limit: int = 20) -> dict:
                 row.response = verdict
                 row.model = verdict.get("model")
                 row.prompt_version = verdict.get("prompt_version")
+                # The verdict's confidence is stored on its own column and never
+                # written into event_confidence.
+                row.llm_verdict = verdict.get("verdict")
+                row.llm_confidence = verdict.get("confidence")
                 processed += 1
             except LLMNotConfigured as exc:
                 row.status = "queued"

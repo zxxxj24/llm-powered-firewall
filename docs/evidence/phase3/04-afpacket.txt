@@ -3,14 +3,14 @@ Linux DESKTOP-GHHCRTL 6.6.87.2-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Th
 === p3gw ===
 lo               UNKNOWN        127.0.0.1/8 
 zeek0            UNKNOWN        
-lan0@if28        UP             
-wan0@if33        UP             
-mgmt0@if37       UP             192.0.2.2/24 
+lan0@if40        UP             
+wan0@if45        UP             
+mgmt0@if49       UP             192.0.2.2/24 
 lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
-zeek0            UNKNOWN        d6:91:f6:9e:ea:2c <BROADCAST,NOARP,UP,LOWER_UP> 
-lan0@if28        UP             4a:bc:39:17:22:f1 <BROADCAST,MULTICAST,UP,LOWER_UP> 
-wan0@if33        UP             e6:ce:7e:53:5c:f5 <BROADCAST,MULTICAST,UP,LOWER_UP> 
-mgmt0@if37       UP             72:27:69:cb:ef:c4 <BROADCAST,MULTICAST,UP,LOWER_UP> 
+zeek0            UNKNOWN        22:91:48:3d:da:b3 <BROADCAST,NOARP,UP,LOWER_UP> 
+lan0@if40        UP             4a:bc:39:17:22:f1 <BROADCAST,MULTICAST,UP,LOWER_UP> 
+wan0@if45        UP             e6:ce:7e:53:5c:f5 <BROADCAST,MULTICAST,UP,LOWER_UP> 
+mgmt0@if49       UP             7a:87:3a:ba:1b:3d <BROADCAST,MULTICAST,UP,LOWER_UP> 
 === tc mirror ===
 filter protocol all pref 49152 matchall chain 0 
 filter protocol all pref 49152 matchall chain 0 handle 0x1 
@@ -23,17 +23,17 @@ filter protocol all pref 49152 matchall chain 0 handle 0x1
 
 filter protocol all pref 49152 matchall chain 0 
 filter protocol all pref 49152 matchall chain 0 handle 0x1 
-  not_in_hw (rule hit 1)
+  not_in_hw (rule hit 0)
 	action order 1: mirred (Egress Mirror to device zeek0) pipe
-	index 2 ref 1 bind 1 installed 9 sec used 9 sec firstused 9 sec
+	index 2 ref 1 bind 1 installed 9 sec used 9 sec
 	Action statistics:
-	Sent 40 bytes 1 pkt (dropped 0, overlimits 0 requeues 0) 
+	Sent 0 bytes 0 pkt (dropped 0, overlimits 0 requeues 0) 
 	backlog 0b 0p requeues 0
 
 === Suricata AF_PACKET IPS startup ===
-[3567 - Suricata-Main] 2026-11-17 18:59:13 Info: af-packet: wan0: AF_PACKET IPS mode activated wan0->lan0
-[3567 - Suricata-Main] 2026-11-17 18:59:13 Info: af-packet: lan0: AF_PACKET IPS mode activated lan0->wan0
-[3567 - Suricata-Main] 2026-11-17 18:59:13 Notice: threads: Threads created -> RX: 2 W: 1 FM: 1 FR: 1   Engine started.
+[4588 - Suricata-Main] 2026-11-17 19:09:48 Info: af-packet: wan0: AF_PACKET IPS mode activated wan0->lan0
+[4588 - Suricata-Main] 2026-11-17 19:09:48 Info: af-packet: lan0: AF_PACKET IPS mode activated lan0->wan0
+[4588 - Suricata-Main] 2026-11-17 19:09:49 Notice: threads: Threads created -> RX: 2 W: 1 FM: 1 FR: 1   Engine started.
 === Suricata version/build ===
 This is Suricata version 7.0.17 RELEASE
 This is Suricata version 7.0.17 RELEASE

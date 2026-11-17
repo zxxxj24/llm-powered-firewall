@@ -32,6 +32,9 @@ data/processed/*
 .tmp/
 *.tmp
 
+# pytest tmp_path sandboxes (created when TMPDIR points at the repo)
+pytest-of-*/
+
 # Vendored third-party dependencies and dataset staging (not source)
 .deps/
 .staging_dataset/

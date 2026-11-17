@@ -1,7 +1,7 @@
 {
   "result": "PASS",
   "whitelist_http": 409,
-  "created_state": "pending",
+  "created_state": "approved",
   "active_state": "active",
   "blocked_curl": "FAIL",
   "revoke_http": 200,

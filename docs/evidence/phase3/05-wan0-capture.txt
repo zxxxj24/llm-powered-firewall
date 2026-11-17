@@ -1,29 +1,29 @@
 tcpdump: verbose output suppressed, use -v[v]... for full protocol decode
 listening on wan0, link-type EN10MB (Ethernet), snapshot length 262144 bytes
-18:59:21.972436 ARP, Request who-has 10.10.1.1 tell 10.10.1.2, length 28
-18:59:21.972476 ARP, Reply 10.10.1.1 is-at 56:e4:18:b5:28:d9, length 28
-18:59:21.972670 IP 10.10.1.2.40584 > 203.0.113.10.80: Flags [S], seq 1711456825, win 64240, options [mss 1460,sackOK,TS val 1041867892 ecr 0,nop,wscale 7], length 0
-18:59:21.972767 IP 203.0.113.10.80 > 10.10.1.2.40584: Flags [S.], seq 3346042013, ack 1711456826, win 65160, options [mss 1460,sackOK,TS val 934063952 ecr 1041867892,nop,wscale 7], length 0
-18:59:21.972935 IP 10.10.1.2.40584 > 203.0.113.10.80: Flags [.], ack 1, win 502, options [nop,nop,TS val 1041867893 ecr 934063952], length 0
-18:59:21.973134 IP 10.10.1.2.40584 > 203.0.113.10.80: Flags [P.], seq 1:76, ack 1, win 502, options [nop,nop,TS val 1041867893 ecr 934063952], length 75: HTTP: GET / HTTP/1.1
-18:59:21.973150 IP 203.0.113.10.80 > 10.10.1.2.40584: Flags [.], ack 76, win 509, options [nop,nop,TS val 934063952 ecr 1041867893], length 0
-18:59:21.976370 IP 203.0.113.10.80 > 10.10.1.2.40584: Flags [P.], seq 1:186, ack 76, win 509, options [nop,nop,TS val 934063956 ecr 1041867893], length 185: HTTP: HTTP/1.0 200 OK
-18:59:21.976479 IP 203.0.113.10.80 > 10.10.1.2.40584: Flags [FP.], seq 186:203, ack 76, win 509, options [nop,nop,TS val 934063956 ecr 1041867893], length 17: HTTP
-18:59:21.976816 IP 10.10.1.2.40584 > 203.0.113.10.80: Flags [.], ack 186, win 501, options [nop,nop,TS val 1041867897 ecr 934063956], length 0
-18:59:21.976934 IP 10.10.1.2.40584 > 203.0.113.10.80: Flags [F.], seq 76, ack 204, win 501, options [nop,nop,TS val 1041867897 ecr 934063956], length 0
-18:59:21.976960 IP 203.0.113.10.80 > 10.10.1.2.40584: Flags [.], ack 77, win 509, options [nop,nop,TS val 934063956 ecr 1041867897], length 0
-18:59:21.989497 ARP, Request who-has 10.10.1.10 tell 10.10.1.1, length 28
-18:59:21.989718 ARP, Reply 10.10.1.10 is-at 6a:71:b5:98:04:c9, length 28
-18:59:21.989726 IP 203.0.113.10.36622 > 10.10.1.10.80: Flags [S], seq 2092504447, win 64240, options [mss 1460,sackOK,TS val 934063969 ecr 0,nop,wscale 7], length 0
-18:59:21.989895 IP 10.10.1.10.80 > 203.0.113.10.36622: Flags [S.], seq 119784373, ack 2092504448, win 65160, options [mss 1460,sackOK,TS val 2137946067 ecr 934063969,nop,wscale 7], length 0
-18:59:21.989938 IP 203.0.113.10.36622 > 10.10.1.10.80: Flags [.], ack 1, win 502, options [nop,nop,TS val 934063969 ecr 2137946067], length 0
-18:59:21.989986 IP 203.0.113.10.36622 > 10.10.1.10.80: Flags [P.], seq 1:75, ack 1, win 502, options [nop,nop,TS val 934063969 ecr 2137946067], length 74: HTTP: GET / HTTP/1.1
-18:59:21.990258 IP 10.10.1.10.80 > 203.0.113.10.36622: Flags [.], ack 75, win 509, options [nop,nop,TS val 2137946067 ecr 934063969], length 0
-18:59:21.995146 IP 10.10.1.10.80 > 203.0.113.10.36622: Flags [P.], seq 1:186, ack 75, win 509, options [nop,nop,TS val 2137946072 ecr 934063969], length 185: HTTP: HTTP/1.0 200 OK
-18:59:21.995219 IP 203.0.113.10.36622 > 10.10.1.10.80: Flags [.], ack 186, win 501, options [nop,nop,TS val 934063974 ecr 2137946072], length 0
-18:59:21.995382 IP 10.10.1.10.80 > 203.0.113.10.36622: Flags [FP.], seq 186:203, ack 75, win 509, options [nop,nop,TS val 2137946072 ecr 934063969], length 17: HTTP
-18:59:21.995521 IP 203.0.113.10.36622 > 10.10.1.10.80: Flags [F.], seq 75, ack 204, win 501, options [nop,nop,TS val 934063975 ecr 2137946072], length 0
-18:59:21.995764 IP 10.10.1.10.80 > 203.0.113.10.36622: Flags [.], ack 76, win 509, options [nop,nop,TS val 2137946073 ecr 934063975], length 0
+19:09:57.030375 ARP, Request who-has 10.10.1.1 tell 10.10.1.2, length 28
+19:09:57.030392 ARP, Reply 10.10.1.1 is-at 56:e4:18:b5:28:d9, length 28
+19:09:57.030671 IP 10.10.1.2.44508 > 203.0.113.10.80: Flags [S], seq 2444893486, win 64240, options [mss 1460,sackOK,TS val 1042503315 ecr 0,nop,wscale 7], length 0
+19:09:57.030790 IP 203.0.113.10.80 > 10.10.1.2.44508: Flags [S.], seq 342601172, ack 2444893487, win 65160, options [mss 1460,sackOK,TS val 934699376 ecr 1042503315,nop,wscale 7], length 0
+19:09:57.031059 IP 10.10.1.2.44508 > 203.0.113.10.80: Flags [.], ack 1, win 502, options [nop,nop,TS val 1042503317 ecr 934699376], length 0
+19:09:57.031495 IP 10.10.1.2.44508 > 203.0.113.10.80: Flags [P.], seq 1:76, ack 1, win 502, options [nop,nop,TS val 1042503317 ecr 934699376], length 75: HTTP: GET / HTTP/1.1
+19:09:57.031518 IP 203.0.113.10.80 > 10.10.1.2.44508: Flags [.], ack 76, win 509, options [nop,nop,TS val 934699376 ecr 1042503317], length 0
+19:09:57.038138 IP 203.0.113.10.80 > 10.10.1.2.44508: Flags [P.], seq 1:186, ack 76, win 509, options [nop,nop,TS val 934699383 ecr 1042503317], length 185: HTTP: HTTP/1.0 200 OK
+19:09:57.038324 IP 203.0.113.10.80 > 10.10.1.2.44508: Flags [FP.], seq 186:203, ack 76, win 509, options [nop,nop,TS val 934699383 ecr 1042503317], length 17: HTTP
+19:09:57.038716 IP 10.10.1.2.44508 > 203.0.113.10.80: Flags [.], ack 186, win 501, options [nop,nop,TS val 1042503324 ecr 934699383], length 0
+19:09:57.038859 IP 10.10.1.2.44508 > 203.0.113.10.80: Flags [F.], seq 76, ack 204, win 501, options [nop,nop,TS val 1042503324 ecr 934699383], length 0
+19:09:57.038896 IP 203.0.113.10.80 > 10.10.1.2.44508: Flags [.], ack 77, win 509, options [nop,nop,TS val 934699384 ecr 1042503324], length 0
+19:09:57.050270 ARP, Request who-has 10.10.1.10 tell 10.10.1.1, length 28
+19:09:57.050503 ARP, Reply 10.10.1.10 is-at 6a:71:b5:98:04:c9, length 28
+19:09:57.050512 IP 203.0.113.10.56264 > 10.10.1.10.80: Flags [S], seq 2894686966, win 64240, options [mss 1460,sackOK,TS val 934699395 ecr 0,nop,wscale 7], length 0
+19:09:57.050729 IP 10.10.1.10.80 > 203.0.113.10.56264: Flags [S.], seq 599421594, ack 2894686967, win 65160, options [mss 1460,sackOK,TS val 2138581493 ecr 934699395,nop,wscale 7], length 0
+19:09:57.050770 IP 203.0.113.10.56264 > 10.10.1.10.80: Flags [.], ack 1, win 502, options [nop,nop,TS val 934699395 ecr 2138581493], length 0
+19:09:57.050816 IP 203.0.113.10.56264 > 10.10.1.10.80: Flags [P.], seq 1:75, ack 1, win 502, options [nop,nop,TS val 934699396 ecr 2138581493], length 74: HTTP: GET / HTTP/1.1
+19:09:57.051023 IP 10.10.1.10.80 > 203.0.113.10.56264: Flags [.], ack 75, win 509, options [nop,nop,TS val 2138581494 ecr 934699396], length 0
+19:09:57.058583 IP 10.10.1.10.80 > 203.0.113.10.56264: Flags [P.], seq 1:186, ack 75, win 509, options [nop,nop,TS val 2138581501 ecr 934699396], length 185: HTTP: HTTP/1.0 200 OK
+19:09:57.058647 IP 203.0.113.10.56264 > 10.10.1.10.80: Flags [.], ack 186, win 501, options [nop,nop,TS val 934699403 ecr 2138581501], length 0
+19:09:57.058790 IP 10.10.1.10.80 > 203.0.113.10.56264: Flags [FP.], seq 186:203, ack 75, win 509, options [nop,nop,TS val 2138581501 ecr 934699396], length 17: HTTP
+19:09:57.058897 IP 203.0.113.10.56264 > 10.10.1.10.80: Flags [F.], seq 75, ack 204, win 501, options [nop,nop,TS val 934699404 ecr 2138581501], length 0
+19:09:57.059121 IP 10.10.1.10.80 > 203.0.113.10.56264: Flags [.], ack 76, win 509, options [nop,nop,TS val 2138581502 ecr 934699404], length 0
 
 24 packets captured
 24 packets received by filter

@@ -1,13 +1,13 @@
-events_before=87
+events_before=85
 === stop PostgreSQL ===
 127.0.0.1:5432 - no response
 === forwarding while DB is down ===
 db_down_curl=404
 === spool files ===
-9
-pending-1794913268588-3603-f29629be.jsonl
-pending-1794913269096-3603-c50b6e45.jsonl
-pending-1794913269603-3603-77709f33.jsonl
+10
+pending-1794913903484-4623-0e61151e.jsonl
+pending-1794913904496-4623-fc9310b4.jsonl
+pending-1794913904501-4623-9b092856.jsonl
 === restart PostgreSQL ===
 events_after=118
 spool_after=0

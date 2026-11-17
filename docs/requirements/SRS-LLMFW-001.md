@@ -184,7 +184,7 @@
 7. 支持持久化、查询、证据追溯。
 8. event_id 唯一/幂等；不跨引擎合并事件。
 
-**当前**：已实现；64 tests；迁移 0005。
+**当前**：已实现；74 tests；迁移 0006（`0006_decision_contract`）。
 
 ### FR-006 置信度分流
 
@@ -215,7 +215,7 @@
 6. 数据库故障时低置信度不得降级为封禁。
 7. LLM 返回的 `llm_confidence` 独立保存，不与事件置信度混用。
 
-**当前**：阈值和路由已实现；`security_events.confidence` 目前是事件置信度的旧字段名，`llm_confidence` 尚未独立落库，Step 1 需修正。
+**当前**：阈值和路由已实现；`security_events.event_confidence` 已新增并与旧列 `confidence` 同值写入（旧列保留兼容），`analysis_requests.event_confidence` 在入队时冻结；`analysis_requests.llm_confidence` / `llm_verdict` 由 verdict 入口独立写入，两者不互写（迁移 0006）。
 
 ### FR-007 LLM 智能研判 Agent（目标）
 
@@ -230,7 +230,7 @@
 9. 有最大轮次、超时、token/成本限制。
 10. 输出必须 schema 校验；失败/超时降级，不影响检测/阻断。
 
-**当前**：`backend/llm/client.py`、`backend/llm/worker.py` 骨架存在；`LLM_ENABLED=false`；Agent/工具循环/verdict→策略未实现。
+**当前**：`backend/llm/client.py`、`backend/llm/worker.py` 骨架存在；`LLM_ENABLED=false`；verdict schema 与策略中心入口已实现（Step 1），Agent/工具循环尚未实现。
 
 ### FR-008 策略中心
 
@@ -255,7 +255,7 @@ proposed → pending → validated → approved → active → expired/revoked
 
 自动处置允许策略中心在满足条件时自动完成 `validated → approved`，不强制人工。
 
-**当前**：策略中心支持源 IP、白名单、TTL、撤销、执行记录；LLM verdict 入口未实现；当前 executor 直接消费 `pending`，与上述状态机不一致，Step 1 必须修复。
+**当前**：策略中心支持源 IP、白名单、TTL、撤销、执行记录；状态机已按本节实现（`pending → validated → approved → active`，迁移 0006），执行器只领取 `approved`，`mark_applied` 拒绝非 `approved` 状态；LLM verdict 入口已实现（`POST /api/v1/internal/llm/verdicts`，只接受 `source=llm`，不信任 `recommended_action`，不直接调用执行器）。
 
 ### FR-009 软件执行器
 
@@ -435,13 +435,20 @@ PostgreSQL 存事件、任务、策略、执行、分析队列；原始日志独
 - 统一事件/原生 ID/查询/证据；
 - 事件置信度分流/低置信度队列；
 - 5 条 Suricata 原生 drop；
-- 后端 64 tests；lab 16 PASS + 1 NOTE（NOTE 为证据目录说明，非缺陷）。
+- 后端 74 tests；lab 16 PASS + 1 NOTE（NOTE 为证据目录说明，非缺陷）。
 
-**已知待修**
+**已由 Step 1 解决（迁移 0006）**
 
-- `security_events.confidence` 尚未显式改名为 `event_confidence`；`llm_confidence` 尚未独立落库；
-- 当前 executor 直接消费 `pending` 策略，与 FR-008 状态机不一致；
-- 这两项属于 Step 1/Step 2 的阻塞项，不得在文档中写成已完成。
+- `security_events.event_confidence` 已落库；旧列 `confidence` 保留为兼容列，两者
+  始终承载同一个“事件置信度”，不会写入 LLM 置信度；
+- `analysis_requests.llm_confidence` / `llm_verdict` 已独立落库，与 `event_confidence` 分离；
+- 执行器只消费 `approved`；`mark_applied` 拒绝非 `approved` 状态；Lab 证据
+  `created_state` 已从 `pending` 变为 `approved`。
+
+**仍待 Step 3**
+
+- LLM verdict → approved 策略 → 动态执行器的端到端闭环尚未跑通（Stub 客户端未接入）；
+- `llm_confidence ≥ 0.90` 的自动授权阈值目前只有单元测试覆盖，缺少端到端证据。
 
 **已实现骨架、未生产**
 

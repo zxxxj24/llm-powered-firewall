@@ -4,6 +4,13 @@ The policy centre records *why* a decision was made; the executor records
 *what* was actually applied and whether it succeeded.  A policy row is never
 proof that traffic was blocked: only an applied enforcement plus an independent
 target-side observation provides that proof.
+
+Dynamic policy state machine (Step 1)::
+
+    proposed -> pending -> validated -> approved -> active -> expired/revoked
+
+Only ``approved`` may be consumed by an executor.  ``pending`` and ``validated``
+exist so that a proposal can be refused before it ever reaches the data plane.
 """
 
 from __future__ import annotations
@@ -65,7 +72,8 @@ class Policy(Base):
     __table_args__ = (
         CheckConstraint("action IN ('block', 'alert', 'allow')", name="ck_policies_action"),
         CheckConstraint(
-            "state IN ('pending', 'active', 'expired', 'revoked', 'revoke_requested', 'failed')",
+            "state IN ('proposed', 'pending', 'validated', 'approved', 'active', "
+            "'expired', 'revoked', 'revoke_requested', 'failed')",
             name="ck_policies_state",
         ),
         CheckConstraint("ttl_seconds >= 1 AND ttl_seconds <= 86400", name="ck_policies_ttl"),

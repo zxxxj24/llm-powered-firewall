@@ -12,7 +12,7 @@
 |---|---|
 | `summary.txt` | 逐项 PASS/FAIL |
 | `01-topology.txt` | netns/接口/路由/镜像/管理口 |
-| `02-migration.log` | Alembic 0001→0003 |
+| `02-migration.log` | Alembic 0001→0006（当前 head） |
 | `03-start.log` | 数据面/控制面启动 |
 | `04-afpacket.txt` | AF_PACKET IPS 双接口激活、版本 |
 | `05-baseline.txt` | 双向 200、路由、NAT |

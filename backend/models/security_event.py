@@ -60,6 +60,10 @@ class SecurityEvent(Base):
     # Platform confidence is deliberately not the engine's native priority /
     # severity.  It is computed from rule identity plus native evidence.
     confidence: Mapped[float | None] = mapped_column(Float, nullable=True)
+    # Explicit name for the event confidence that drives routing.  ``confidence``
+    # above is kept as a legacy compatibility column; the two are always written
+    # with the same value for event confidence and never receive llm_confidence.
+    event_confidence: Mapped[float | None] = mapped_column(Float, nullable=True, index=True)
     decision_route: Mapped[str | None] = mapped_column(String(16), nullable=True, index=True)
     analysis_status: Mapped[str | None] = mapped_column(
         String(16), nullable=True, default="not_required", server_default="not_required", index=True
@@ -110,6 +114,10 @@ class SecurityEvent(Base):
         CheckConstraint(
             "confidence IS NULL OR (confidence >= 0 AND confidence <= 1)",
             name="ck_security_events_confidence",
+        ),
+        CheckConstraint(
+            "event_confidence IS NULL OR (event_confidence >= 0 AND event_confidence <= 1)",
+            name="ck_security_events_event_confidence",
         ),
         CheckConstraint(
             "decision_route IS NULL OR decision_route IN ('auto_block', 'llm_review', 'record')",

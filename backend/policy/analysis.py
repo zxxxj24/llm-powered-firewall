@@ -27,6 +27,9 @@ def _analysis_payload(event: SecurityEvent) -> dict[str, Any]:
         "attack_type": event.attack_type,
         "severity": event.severity,
         "confidence": event.confidence,
+        "event_confidence": (
+            event.event_confidence if event.event_confidence is not None else event.confidence
+        ),
         "src_ip": event.src_ip,
         "src_port": event.src_port,
         "dst_ip": event.dst_ip,
@@ -73,6 +76,11 @@ def queue_pending_analysis(db, limit: int = 100) -> int:
                 event_id=event.event_id,
                 source=event.source,
                 confidence=event.confidence,
+                event_confidence=(
+                    event.event_confidence
+                    if event.event_confidence is not None
+                    else event.confidence
+                ),
                 status="queued",
                 reason=(
                     f"{event.source} {event.event_type} confidence "

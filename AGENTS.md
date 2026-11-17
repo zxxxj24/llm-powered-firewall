@@ -43,7 +43,9 @@ software interfaces (`veth`/`netns`/containers).
    - never write one into the other; never use LLM confidence to re-drive event routing.
 7. **Dynamic policy state machine**: `proposed → pending → validated → approved → active →
    expired/revoked`; only `approved` may be consumed by an executor. A `pending` policy
-   must never execute. (Current code still consumes `pending`; this is a known Step-1 defect.)
+   must never execute. (Implemented in Step 1: `approved_policies()` is the only executor
+   feed, `validate_policy`/`approve_policy` gate the transition, and `mark_applied` refuses
+   any state other than `approved`.)
 8. **Transparent-bridge dynamic enforcement uses Suricata dataset**. nftables is only an
    optional host-stack/L3 executor; it does not prove AF_PACKET frame blocking.
 9. **No HTTPS decryption, PCAP capture, HA/bypass, auth/RBAC, or production dual-NIC
@@ -63,22 +65,26 @@ Implemented / lab-verified:
   caveat that auto_block is a route, not proof of execution;
 - low-confidence `analysis_requests` queue;
 - 5 Suricata native drops, Zeek policy → dataset, Coraza native 403;
-- backend: 64 tests; full lab acceptance: 16 PASS + 1 NOTE, migration 0005.
+- backend: 74 tests; full lab acceptance: 16 PASS + 1 NOTE, migration 0006;
+- Step 1 decision contract: `pending → validated → approved → active` state machine,
+  `approved_policies()` executor feed, `POST /api/v1/internal/llm/verdicts`,
+  `security_events.event_confidence`, `analysis_requests.llm_confidence` / `llm_verdict`.
 
 Exists but not production-ready:
 
 - LLM client/worker skeleton (`backend/llm/`) — `LLM_ENABLED=false`; no model call;
 - policy centre supports dynamic source-IP block, whitelist, TTL, revoke, enforcement audit;
-- current executor still consumes `pending` policies; this does not match the target state
-  machine and must be fixed in Step 1;
-- `security_events.confidence` is still the legacy name for event confidence;
-  `llm_confidence` is not yet a separate persisted field;
+- `security_events.confidence` remains as a legacy compatibility column; new writes also
+  set `event_confidence`, and the two always carry the *event* confidence, never the LLM's;
+- `POST /internal/llm/verdicts` is implemented and tested, but no client drives it yet:
+  the worker is disabled and no stub has been run end-to-end;
 - Compose management plane; lab data plane.
 
 Not implemented:
 
 - LLM Agent tool loop;
-- LLM verdict → policy centre → dynamic executor;
+- LLM verdict → approved policy → dynamic executor as a verified end-to-end run
+  (Step 3 stub closure); the verdict→policy-centre half exists and is unit-tested;
 - frontend LLM review page;
 - auth/RBAC/multi-tenancy;
 - HTTPS decryption;
@@ -89,9 +95,10 @@ Not implemented:
 
 Do **not** start with a fully autonomous Agent. Build the software closed loop first:
 
-1. `LLMVerdict` schema + schema validation;
+1. `LLMVerdict` schema + schema validation; **done in Step 1**
 2. policy centre intake for LLM verdicts, with whitelist/TTL/scope/dedup checks;
-3. bounded read-only tools: get event, query events, get evidence, timeline;
+   **done in Step 1** (`POST /internal/llm/verdicts`)
+3. bounded read-only tools: get event, query events, get evidence, timeline; **next**
 4. stub LLM client (clearly labelled test double; never called a real LLM);
 5. end-to-end test: low-confidence event → verdict → policy → dynamic executor →
    independent target-side block; benign verdict → no block; failure → no block;

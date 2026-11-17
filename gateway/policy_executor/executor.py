@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Phase-3 policy executor.
 
-Reads pending/revocation requests from PostgreSQL, applies them through the
+Reads approved/revocation requests from PostgreSQL, applies them through the
 nftables ``netdev`` ingress sets and records an explicit enforcement result.
 A successful ``nft`` call is *not* treated as proof that a target stopped
 receiving traffic; the acceptance test must observe the target independently.
@@ -31,12 +31,12 @@ from backend.db.session import SessionLocal  # noqa: E402
 from backend.models.policy import Policy, PolicyEnforcement  # noqa: E402
 from backend.models.security_event import SecurityEvent  # noqa: E402
 from backend.policy.service import (  # noqa: E402
+    approved_policies,
     expired_active_policies,
     mark_applied,
     mark_expired,
     mark_failed,
     mark_revoked,
-    pending_policies,
     revoke_requested_policies,
 )
 from gateway.policy_executor.suricata import SuricataDatasetExecutor  # noqa: E402
@@ -256,9 +256,14 @@ class PolicyExecutor:
         )
         db.commit()
 
-    def apply_pending(self) -> None:
+    def apply_approved(self) -> None:
+        """Consume ``approved`` policies only.
+
+        ``pending``/``validated`` rows never reach this method: they are policy
+        centre internal states awaiting validation or authorisation.
+        """
         with SessionLocal() as db:
-            for policy in pending_policies(db):
+            for policy in approved_policies(db):
                 selector = policy.selector or {}
                 src = str(selector.get("src_ip") or "")
                 target = f"dataset:{self.dataset.dataset}:{src}"
@@ -363,7 +368,7 @@ class PolicyExecutor:
             return
         try:
             self._cleanup_expired_active()
-            self.apply_pending()
+            self.apply_approved()
             self.revoke_pending()
             self.expire_active()
             self.stats["last_error"] = None

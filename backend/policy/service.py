@@ -21,6 +21,21 @@ from backend.schemas.policy import PolicyCreate
 
 POLICY_SOURCES = {"api", "zeek", "suricata", "coraza", "llm", "manual", "system"}
 
+# Only ``approved`` may be handed to an executor.  ``proposed``/``pending``/
+# ``validated`` are policy-centre internal states and stay invisible to the
+# data plane, so a proposal cannot become a block merely by existing.
+EXECUTABLE_STATE = "approved"
+
+# States from which revocation may be requested.  Anything earlier than
+# ``approved`` has not reached the data plane yet.
+REVOCABLE_STATES = {"proposed", "pending", "validated", "approved", "active", "failed"}
+
+# Auto-authorisation threshold for an LLM-proposed block.  Deliberately separate
+# from the event-confidence thresholds in ``confidence.py``: this number is
+# compared against ``llm_confidence`` only, and never feeds event routing.
+LLM_AUTO_APPROVE_CONFIDENCE = 0.90
+LLM_AUTO_APPROVE_VERDICTS = {"malicious"}
+
 
 def _now() -> datetime:
     return datetime.now(timezone.utc)
@@ -119,7 +134,9 @@ def create_policy(
         existing = db.scalar(
             select(Policy).where(
                 Policy.dedupe_key == dedupe_key,
-                Policy.state.in_(["pending", "active", "revoke_requested"]),
+                Policy.state.in_(
+                    ["proposed", "pending", "validated", "approved", "active", "revoke_requested"]
+                ),
             )
         )
         if existing is not None:
@@ -144,6 +161,107 @@ def create_policy(
     db.add(policy)
     db.commit()
     db.refresh(policy)
+    return policy
+
+
+def validate_policy(db, policy: Policy, *, extra_whitelist: list[str] | None = None) -> Policy:
+    """Move ``pending -> validated`` after re-running the safety checks.
+
+    Re-validation is deliberate: a row may have been stored before a whitelist
+    or scope change, so the checks run again at promotion time instead of being
+    trusted from intake.
+    """
+    if policy.state in {"validated", "approved", "active"}:
+        return policy
+    if policy.state != "pending":
+        raise AppError(
+            f"Policy in state {policy.state!r} cannot be validated",
+            code="policy_not_validatable",
+            status_code=409,
+        )
+    settings = get_settings()
+    selector = policy.selector or {}
+    src = selector.get("src_ip")
+    if not src:
+        raise AppError("selector.src_ip is required", code="invalid_policy_selector")
+    if not 1 <= int(policy.ttl_seconds) <= settings.policy_max_ttl_seconds:
+        raise AppError(
+            f"ttl_seconds must be within 1..{settings.policy_max_ttl_seconds}",
+            code="invalid_policy_ttl",
+        )
+    if policy.action == "block":
+        if (
+            selector.get("dst_ip") is not None
+            or selector.get("dst_port") is not None
+            or selector.get("protocol") != "any"
+        ):
+            raise AppError(
+                "v1 Suricata-dataset enforcement supports source-IP blocking only; "
+                "dst_ip/dst_port/protocol-scoped policies are not implemented",
+                code="policy_scope_not_supported",
+                status_code=422,
+            )
+        if is_whitelisted(str(src), extra_whitelist):
+            raise AppError(
+                "Refusing to block a whitelisted address",
+                code="policy_whitelisted",
+                status_code=409,
+            )
+    policy.state = "validated"
+    db.commit()
+    db.refresh(policy)
+    return policy
+
+
+def approve_policy(db, policy: Policy) -> Policy:
+    """Move ``validated -> approved``.
+
+    This is the only gate an executor may consume.  ``pending`` and
+    ``validated`` are refused so a proposal cannot reach the data plane by
+    skipping the authorisation step.
+    """
+    if policy.state == "approved":
+        return policy
+    if policy.state != "validated":
+        raise AppError(
+            f"Policy in state {policy.state!r} cannot be approved; validate it first",
+            code="policy_not_approvable",
+            status_code=409,
+        )
+    policy.state = "approved"
+    db.commit()
+    db.refresh(policy)
+    return policy
+
+
+def submit_policy(
+    db,
+    payload: PolicyCreate,
+    *,
+    source: str = "api",
+    created_by: str = "api",
+    evidence_event_id: str | None = None,
+    dedupe_key: str | None = None,
+    extra_whitelist: list[str] | None = None,
+    auto_approve: bool = True,
+) -> Policy:
+    """Intake -> validate -> (maybe) approve.
+
+    Never executes anything: the executor still has to pick the row up from
+    ``approved_policies()`` and report an ``applied`` enforcement.
+    """
+    policy = create_policy(
+        db,
+        payload,
+        source=source,
+        created_by=created_by,
+        evidence_event_id=evidence_event_id,
+        dedupe_key=dedupe_key,
+        extra_whitelist=extra_whitelist,
+    )
+    policy = validate_policy(db, policy, extra_whitelist=extra_whitelist)
+    if auto_approve:
+        policy = approve_policy(db, policy)
     return policy
 
 
@@ -186,7 +304,7 @@ def request_revoke(db, policy_id: str | UUID) -> Policy:
     policy = get_policy(db, policy_id)
     if policy.state == "revoked":
         return policy
-    if policy.state not in {"pending", "active", "failed"}:
+    if policy.state not in REVOCABLE_STATES:
         raise AppError(
             f"Policy in state {policy.state!r} cannot be revoked",
             code="policy_not_revocable",
@@ -240,6 +358,13 @@ def mark_applied(
     applied_at: datetime | None = None,
     ttl_seconds: int | None = None,
 ) -> PolicyEnforcement:
+    if policy.state != EXECUTABLE_STATE:
+        raise AppError(
+            f"Policy {policy.policy_id} is {policy.state!r}; only approved policies "
+            "may be sent to an executor",
+            code="policy_not_approved",
+            status_code=409,
+        )
     now = applied_at or _now()
     ttl = int(ttl_seconds if ttl_seconds is not None else policy.ttl_seconds)
     policy.state = "active"
@@ -318,7 +443,27 @@ def mark_expired(db, policy: Policy) -> None:
     db.commit()
 
 
+def approved_policies(db, limit: int = 20) -> list[Policy]:
+    """Policies an executor is allowed to consume: ``approved`` only.
+
+    ``pending`` and ``validated`` rows are intentionally never returned here.
+    """
+    return list(
+        db.scalars(
+            select(Policy)
+            .where(Policy.state == EXECUTABLE_STATE, Policy.enabled.is_(True))
+            .order_by(Policy.created_at.asc())
+            .limit(limit)
+        ).all()
+    )
+
+
 def pending_policies(db, limit: int = 20) -> list[Policy]:
+    """Deprecated: policy-centre intake view, never an executor feed.
+
+    Kept so operators can inspect unvalidated proposals.  Executors must call
+    :func:`approved_policies` instead.
+    """
     return list(
         db.scalars(
             select(Policy)

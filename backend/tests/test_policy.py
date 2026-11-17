@@ -19,7 +19,9 @@ def test_policy_create_list_and_revoke(client) -> None:
     created = client.post("/api/v1/policies", json=_payload())
     assert created.status_code == 201
     body = created.json()
-    assert body["state"] == "pending"
+    # Intake -> validate -> approve: an explicit operator request is the
+    # authorisation, so the API never leaves a policy stuck in `pending`.
+    assert body["state"] == "approved"
     assert body["source"] == "api"
     assert body["selector"]["src_ip"] == "10.0.0.2"
     policy_id = body["policy_id"]

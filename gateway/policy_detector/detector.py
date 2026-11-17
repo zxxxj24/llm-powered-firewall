@@ -36,7 +36,7 @@ from backend.db.session import SessionLocal  # noqa: E402
 from backend.models.security_event import SecurityEvent  # noqa: E402
 from backend.policy.analysis import queue_pending_analysis  # noqa: E402
 from backend.policy.confidence import classify_zeek_behavior  # noqa: E402
-from backend.policy.service import create_policy, is_whitelisted  # noqa: E402
+from backend.policy.service import is_whitelisted, submit_policy  # noqa: E402
 from backend.realtime.tailer import TailState, read_new_lines  # noqa: E402
 from backend.schemas.policy import PolicyCreate, PolicySelector  # noqa: E402
 from gateway.policy_executor.suricata import SuricataDatasetExecutor  # noqa: E402
@@ -245,7 +245,11 @@ class BehaviourDetector:
                         selector=PolicySelector(src_ip=src, direction="both"),
                         confidence=decision.confidence,
                     )
-                    policy = create_policy(
+                    # Behaviour policies above the auto-block threshold are
+                    # authored by the policy centre itself, so intake goes all
+                    # the way to `approved`; the executor still applies them and
+                    # records the enforcement.
+                    policy = submit_policy(
                         db,
                         payload,
                         source="zeek",
@@ -253,6 +257,7 @@ class BehaviourDetector:
                         evidence_event_id=event.event_id,
                         dedupe_key=f"zeek:{kind}:{src}",
                         extra_whitelist=self.whitelist,
+                        auto_approve=True,
                     )
                     event.policy_id = policy.policy_id
                     db.execute(

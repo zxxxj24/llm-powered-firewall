@@ -37,7 +37,13 @@ class AnalysisRequest(Base):
     )
     event_id: Mapped[str] = mapped_column(String(128), nullable=False, unique=True, index=True)
     source: Mapped[str] = mapped_column(String(32), nullable=False, index=True)
+    # Legacy name, kept so old rows/clients keep working.
     confidence: Mapped[float | None] = mapped_column(Float, nullable=True)
+    # Frozen at enqueue time; never overwritten by the LLM verdict.
+    event_confidence: Mapped[float | None] = mapped_column(Float, nullable=True)
+    # Produced by the LLM verdict; never used to re-drive event routing.
+    llm_confidence: Mapped[float | None] = mapped_column(Float, nullable=True)
+    llm_verdict: Mapped[str | None] = mapped_column(String(16), nullable=True)
     status: Mapped[str] = mapped_column(
         String(16), nullable=False, default="queued", server_default="queued", index=True
     )
@@ -57,6 +63,19 @@ class AnalysisRequest(Base):
         CheckConstraint(
             "status IN ('queued', 'processing', 'completed', 'failed', 'skipped')",
             name="ck_analysis_requests_status",
+        ),
+        CheckConstraint(
+            "event_confidence IS NULL OR (event_confidence >= 0 AND event_confidence <= 1)",
+            name="ck_analysis_requests_event_confidence",
+        ),
+        CheckConstraint(
+            "llm_confidence IS NULL OR (llm_confidence >= 0 AND llm_confidence <= 1)",
+            name="ck_analysis_requests_llm_confidence",
+        ),
+        CheckConstraint(
+            "llm_verdict IS NULL OR "
+            "llm_verdict IN ('benign', 'suspicious', 'malicious', 'unknown')",
+            name="ck_analysis_requests_llm_verdict",
         ),
         Index("ix_analysis_requests_status_created_at", "status", "created_at"),
     )

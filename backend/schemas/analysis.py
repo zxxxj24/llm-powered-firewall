@@ -16,6 +16,9 @@ class AnalysisRequestRead(ApiModel):
     event_id: str
     source: str
     confidence: float | None
+    event_confidence: float | None = None
+    llm_confidence: float | None = None
+    llm_verdict: Literal["benign", "suspicious", "malicious", "unknown"] | None = None
     status: AnalysisStatus
     reason: str | None
     request_payload: dict[str, Any] | None

@@ -50,10 +50,10 @@ su - postgres -c "createdb -O firewall $DB" >/dev/null 2>&1
   cd "$REPO"
   DATABASE_URL="$DATABASE_URL" "$VENV/bin/alembic" -c backend/alembic.ini upgrade head
 ) >"$EVID/02-migration.log" 2>&1
-if grep -q "0005_native_identifiers" "$EVID/02-migration.log"; then
-  record PASS "数据库迁移到 0005" "见 02-migration.log"
+if grep -q "0006_decision_contract" "$EVID/02-migration.log"; then
+  record PASS "数据库迁移到 0006" "见 02-migration.log"
 else
-  record FAIL "数据库迁移到 0005" "见 02-migration.log"
+  record FAIL "数据库迁移到 0006" "见 02-migration.log"
 fi
 
 echo "== start data plane and control plane =="

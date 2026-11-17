@@ -6,10 +6,10 @@ from sqlalchemy import func, select
 from backend.api.deps import DbSession
 from backend.models.policy import PolicyEnforcement
 from backend.policy.service import (
-    create_policy as create_policy_record,
     get_policy,
     list_policies,
     request_revoke,
+    submit_policy,
 )
 from backend.schemas.policy import (
     PolicyCreate,
@@ -24,11 +24,14 @@ router = APIRouter(prefix="/policies", tags=["policies"])
 
 @router.post("", response_model=PolicyRead, status_code=201, summary="Create a policy")
 def create_policy(payload: PolicyCreate, db: DbSession) -> PolicyRead:
-    policy = create_policy_record(
+    # An explicit operator request is the authorisation: intake -> validate ->
+    # approve.  The executor still has to apply it and report enforcement.
+    policy = submit_policy(
         db,
         payload,
         source="api",
         created_by="api",
+        auto_approve=True,
     )
     return PolicyRead.model_validate(policy)
 

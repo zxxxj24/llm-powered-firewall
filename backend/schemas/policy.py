@@ -11,7 +11,10 @@ from backend.schemas.common import ApiModel
 
 PolicyAction = Literal["block", "alert", "allow"]
 PolicyState = Literal[
+    "proposed",
     "pending",
+    "validated",
+    "approved",
     "active",
     "expired",
     "revoked",
