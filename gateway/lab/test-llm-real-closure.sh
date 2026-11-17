@@ -49,7 +49,7 @@ fi
 
 export LLM_ENABLED=true
 export LLM_PROVIDER="${LLM_PROVIDER:-deepseek}"
-export LLM_MODEL="${LLM_MODEL:-deepseek-chat}"
+export LLM_MODEL="${LLM_MODEL:-deepseek-flash}"
 export LLM_PROMPT_VERSION="${LLM_PROMPT_VERSION:-policy-v1}"
 export LLM_API_KEY
 export PGPASSWORD=phase3-lab-password

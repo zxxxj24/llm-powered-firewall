@@ -14,7 +14,7 @@
 [CmdletBinding()]
 param(
     [string]$Provider = "deepseek",
-    [string]$Model = "deepseek-chat",
+    [string]$Model = "deepseek-flash",
     [string]$PromptVersion = "policy-v1",
     [switch]$ResetKey
 )

@@ -34,8 +34,11 @@ VALID_VERDICTS = {"benign", "suspicious", "malicious", "unknown"}
 VALID_ACTIONS = {"allow", "alert", "block", "review"}
 
 # Provider defaults: a provider name is enough, the rest is filled in.
+# DeepSeek's current catalogue is `deepseek-flash` (served by
+# DeepSeek-V4.1-Flash) and `deepseek-v4-pro`; `deepseek-chat` is a legacy V3-era
+# alias that no longer appears in GET /models.
 PROVIDER_DEFAULTS: dict[str, dict[str, str]] = {
-    "deepseek": {"base_url": "https://api.deepseek.com", "model": "deepseek-chat"},
+    "deepseek": {"base_url": "https://api.deepseek.com", "model": "deepseek-flash"},
     "openai": {"base_url": "https://api.openai.com/v1", "model": ""},
 }
 
@@ -253,12 +256,17 @@ class LLMClient:
             raise LLMError("model content is not valid JSON", code="llm_bad_json") from exc
 
         allowed = {str(payload.get("event_id"))} if payload.get("event_id") else set()
+        # Record what the provider says actually served the request, not only the
+        # name we asked for: aliases and silent upgrades make those differ, and
+        # evidence must show the model that answered.
+        served_model = data.get("model") or self.model
         verdict = parse_verdict(
             raw,
             allowed_event_ids=allowed,
-            model=self.model,
+            model=str(served_model)[:64],
             prompt_version=self.prompt_version,
         )
+        verdict["model_requested"] = self.model
         usage = data.get("usage") or {}
         verdict["usage"] = {
             "prompt_tokens": usage.get("prompt_tokens"),

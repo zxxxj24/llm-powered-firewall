@@ -16,8 +16,11 @@
 ## 供应商
 
 `LLM_PROVIDER=deepseek` 是默认值（OpenAI 兼容方言）。`LLM_BASE_URL` / `LLM_MODEL`
-留空时自动取 `https://api.deepseek.com` + `deepseek-chat`；换成 vLLM、Ollama 或
-OpenAI 只需改这两项和 key。
+留空时自动取 `https://api.deepseek.com` + `deepseek-flash`（当前由
+DeepSeek-V4.1-Flash 提供服务）；换成 vLLM、Ollama 或 OpenAI 只需改这两项和 key。
+
+**模型名必须核对官方文档。** `deepseek-chat` 是 V3 时代的旧名，已不在
+`GET /models` 列表中；用它虽然可能仍被接受，但记录下来的名字不一定是实际服务的模型。
 
 ## 提示词不是自由创作
 

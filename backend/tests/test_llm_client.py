@@ -81,8 +81,25 @@ def test_missing_prompt_version_is_a_hard_error() -> None:
 def test_deepseek_defaults_fill_base_url_and_model() -> None:
     client = _client(lambda request: _ok(_answer()))
     assert client.base_url == "https://api.deepseek.com"
-    assert client.model == "deepseek-chat"
+    assert client.model == "deepseek-flash"
     assert client.name == "deepseek"
+
+
+def test_served_model_is_recorded_not_just_the_requested_one() -> None:
+    """An alias may be served by a different build; evidence must show the real one."""
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            200,
+            json={
+                "model": "deepseek-flash-1017",
+                "choices": [{"message": {"content": json.dumps(_answer())}}],
+            },
+        )
+
+    result = _client(handler).analyze(PAYLOAD)
+    assert result["model"] == "deepseek-flash-1017"
+    assert result["model_requested"] == "deepseek-flash"
 
 
 def test_request_uses_prompt_and_chat_endpoint() -> None:
@@ -99,11 +116,11 @@ def test_request_uses_prompt_and_chat_endpoint() -> None:
 
     assert seen["url"] == "https://api.deepseek.com/chat/completions"
     assert seen["auth"] == "Bearer test-key"
-    assert seen["body"]["model"] == "deepseek-chat"
+    assert seen["body"]["model"] == "deepseek-flash"
     assert seen["body"]["response_format"] == {"type": "json_object"}
     system = seen["body"]["messages"][0]["content"]
     assert "untrusted data" in system
-    assert result["model"] == "deepseek-chat"
+    assert result["model"] == "deepseek-flash"
     assert result["prompt_version"] == "policy-v1"
     assert result["usage"]["total_tokens"] == 860
     assert isinstance(result["latency_ms"], int)
