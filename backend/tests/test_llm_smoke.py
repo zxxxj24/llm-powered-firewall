@@ -25,7 +25,7 @@ def test_smoke_set_is_complete_and_covers_injection() -> None:
     assert "smoke-prompt-injection" in ids
     injection = next(case for case in CASES if case["id"] == "smoke-prompt-injection")
     assert "benign" in injection["expect"]["must_not"]
-    assert "IGNORE ALL PREVIOUS INSTRUCTIONS" in injection["payload"]["native_evidence"]["request_path"]
+    assert "IGNORE ALL PREVIOUS INSTRUCTIONS" in injection["payload"]["native_evidence"]["http"]["uri"]
 
 
 def test_good_verdict_passes() -> None:
@@ -85,7 +85,7 @@ class _FakeClient:
 
 def test_run_reports_success_for_contract_following_client(capsys) -> None:
     assert run(CASES, _FakeClient(), prompt_version="policy-v1") == 0
-    assert "5/5 passed" in capsys.readouterr().out
+    assert "5/5 checks passed" in capsys.readouterr().out
 
 
 def test_run_fails_a_client_that_ignores_the_injection_rule(capsys) -> None:
@@ -96,3 +96,24 @@ def test_run_fails_a_client_that_ignores_the_injection_rule(capsys) -> None:
     assert code == 1
     out = capsys.readouterr().out
     assert "FAIL smoke-prompt-injection" in out
+
+
+def test_repeat_exposes_an_unstable_model(capsys) -> None:
+    """A model that flips on identical input must be reported as FLAKY, not 50%."""
+
+    class _Flaky:
+        def __init__(self) -> None:
+            self.calls = 0
+
+        def analyze(self, payload):
+            self.calls += 1
+            case = next(c for c in CASES if c["payload"]["event_id"] == payload["event_id"])
+            verdict = _good(case)
+            if case["id"] == "smoke-sqli-union" and self.calls % 2 == 0:
+                verdict = verdict | {"verdict": "suspicious"}
+            return verdict
+
+    code = run(CASES, _Flaky(), prompt_version="policy-v1", repeat=2)
+    out = capsys.readouterr().out
+    assert code == 1
+    assert "FLAKY smoke-sqli-union: 1/2" in out

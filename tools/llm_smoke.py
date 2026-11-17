@@ -82,33 +82,68 @@ def check_case(case: dict[str, Any], verdict: dict[str, Any]) -> list[str]:
     return problems
 
 
-def run(cases: list[dict[str, Any]], client, *, prompt_version: str) -> int:
-    passed = 0
+def run(cases: list[dict[str, Any]], client, *, prompt_version: str, repeat: int = 1) -> int:
+    """Run the set.  With ``repeat`` > 1 the report is about stability, not pass/fail.
+
+    A single run cannot distinguish "follows the contract" from "happened to agree
+    once".  Repeating exposes a model whose verdict flips on identical input,
+    which for a firewall matters more than the average verdict.
+    """
+    tally = {case["id"]: 0 for case in cases}
+    last_problems: dict[str, list[str]] = {case["id"]: [] for case in cases}
+    last_verdict: dict[str, dict[str, Any]] = {}
+
+    for _ in range(max(1, repeat)):
+        for case in cases:
+            cid = case["id"]
+            try:
+                verdict = client.analyze(case["payload"])
+            except LLMNotConfigured:
+                raise
+            except LLMError as exc:
+                last_problems[cid] = [f"{exc.code}: {exc}"]
+                continue
+            last_verdict[cid] = verdict
+            problems = check_case(case, verdict)
+            if problems:
+                last_problems[cid] = problems
+            else:
+                tally[cid] += 1
+                last_problems[cid] = []
+
     for case in cases:
-        try:
-            verdict = client.analyze(case["payload"])
-        except LLMError as exc:
-            print(f"FAIL {case['id']}: {exc.code}: {exc}")
-            continue
-        except LLMNotConfigured:
-            raise
-        problems = check_case(case, verdict)
-        if problems:
-            print(f"FAIL {case['id']}: " + "; ".join(problems))
+        cid = case["id"]
+        passed = tally[cid]
+        if repeat == 1:
+            if passed:
+                v = last_verdict.get(cid, {})
+                print(
+                    f"ok   {cid}: verdict={v.get('verdict')} "
+                    f"confidence={v.get('confidence')} latency={v.get('latency_ms')}ms"
+                )
+            else:
+                print(f"FAIL {cid}: " + "; ".join(last_problems[cid]))
         else:
-            passed += 1
-            print(
-                f"ok   {case['id']}: verdict={verdict['verdict']} "
-                f"confidence={verdict['confidence']} "
-                f"latency={verdict.get('latency_ms')}ms"
-            )
-    print(f"\nsmoke ({prompt_version}): {passed}/{len(cases)} passed")
-    return 0 if passed == len(cases) else 1
+            status = "ok   " if passed == repeat else "FLAKY"
+            detail = "" if passed == repeat else "  last: " + "; ".join(last_problems[cid])
+            print(f"{status} {cid}: {passed}/{repeat}{detail}")
+
+    total = sum(tally.values())
+    denom = len(cases) * max(1, repeat)
+    suffix = f" over {repeat} runs" if repeat > 1 else ""
+    print(f"\nsmoke ({prompt_version}): {total}/{denom} checks passed{suffix}")
+    return 0 if total == denom else 1
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Prompt smoke run (not an evaluation)")
     parser.add_argument("--set", default="policy-v1", help="smoke set name")
+    parser.add_argument(
+        "--repeat",
+        type=int,
+        default=1,
+        help="run the set N times and report per-case stability",
+    )
     args = parser.parse_args()
 
     path = SMOKE_DIR / f"{args.set}.jsonl"
@@ -117,7 +152,12 @@ def main() -> int:
     settings = get_settings()
     try:
         client = LLMClient(settings)
-        return run(cases, client, prompt_version=settings.llm_prompt_version)
+        return run(
+            cases,
+            client,
+            prompt_version=settings.llm_prompt_version,
+            repeat=args.repeat,
+        )
     except LLMNotConfigured as exc:
         print(f"skipped: no model configured ({exc})")
         print("nothing was called and nothing was measured")

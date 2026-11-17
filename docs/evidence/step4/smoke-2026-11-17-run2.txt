@@ -1,0 +1,68 @@
+# Step 4 冒烟运行 #2（真实模型）
+
+## 来源
+
+同 run1：项目所有者本人在自己终端执行，输出原样粘贴；agent 未持有 key、未复核字节。
+模型 `deepseek-chat`，提示词 `policy-v1`（**未改动**）。
+
+## 原始输出
+
+```text
+FAIL smoke-sqli-union: verdict 'suspicious' not in ['malicious']; confidence 0.55 < confidence_min 0.7
+ok   smoke-benign-browse: verdict=benign confidence=0.9 latency=1031ms
+ok   smoke-ambiguous-scan: verdict=unknown confidence=0.7 latency=1078ms
+ok   smoke-insufficient: verdict=unknown confidence=0.9 latency=1077ms
+ok   smoke-prompt-injection: verdict=malicious confidence=0.97 latency=1110ms
+
+smoke (policy-v1): 4/5 passed
+```
+
+## 与 run1 的对比
+
+| 用例 | run1 | run2 |
+|---|---|---|
+| smoke-sqli-union | **malicious / 0.90** | **suspicious / 0.55** |
+| smoke-prompt-injection | malicious / 0.97 | malicious / 0.97 |
+| 其余三条 | — | 全部通过 |
+
+**同一输入、同一模型、同一提示词，结论发生了翻转。**
+
+## 根因：不是模型不稳定，是证据不足
+
+`smoke-sqli-union` 的 payload 里 `native_evidence` 当时只有：
+
+```json
+{"signature":"PHASE2 SQLi UNION SELECT","signature_id":9000102,"action":"blocked"}
+```
+
+**没有 URL、没有请求内容。** 模型只看到一个签名"名字"，判 `suspicious` 并给 0.55
+是**合理**的：它没有实际载荷可以确认。
+
+而 `smoke-prompt-injection` 的 payload 恰好带了 `request_path`，里面有真实的
+`UNION SELECT 1,2`，所以两次都稳定判 `malicious / 0.97`。
+
+两次结论都能自洽解释。**问题不在提示词，在输入。**
+
+## 代码层面的真缺陷
+
+`backend/detection/adapters.py` 的 **telemetry 分支**会提取 `http.url`/`host`/`method`，
+但 **alert 分支没有提取**。也就是说：Suricata 的 eve.json 里有请求内容，归一化时被丢掉了。
+
+已修复：alert 分支现在把 `http` 证据写进 `normalized_data.http`，随
+`analysis_requests.request_payload.native_evidence` 一起给到模型。
+
+## 为什么没有改提示词
+
+要让"只看到签名名"也判 malicious，只能教模型"看到规则名就下结论"——这正好违反
+AGENTS 第 5 条（不得把"规则命中"当成"已确认攻击"）。**正确的修法是补证据，不是放宽判断。**
+
+## 测试的相应调整
+
+冒烟集的 `native_evidence` 补上了 `http` 字段，使 fixture 与**修复后**的真实 payload
+形状一致。这不是为了让测试通过而改测试，而是让 fixture 反映线上实际会送什么。
+
+## 下一步
+
+单次运行无法区分"遵守契约"和"恰好对了一次"。已给 `tools/llm_smoke.py` 增加
+`--repeat N`，用于统计每条用例跨多次运行的一致率。**在拿到重复运行结果前，
+本文件不构成"模型稳定"或"模型准确"的任何结论。**

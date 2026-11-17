@@ -10,6 +10,7 @@ import pytest
 from backend.core.exceptions import AppError
 from backend.detection.adapters import (
     build_coraza_event,
+    build_suricata_alert_event,
     build_suricata_telemetry_event,
     parse_coraza,
     parse_suricata,
@@ -395,3 +396,58 @@ def test_engine_failure_marks_task_failed(db, monkeypatch) -> None:
     assert failed.status == "failed"
     assert "EngineError: engine unavailable" in (failed.error_message or "")
     assert failed.finished_at is not None
+
+
+def test_suricata_alert_keeps_the_http_request_as_evidence() -> None:
+    """An HTTP alert must carry the actual request, not just the signature name.
+
+    Without it the analyst can only trust the rule label, which is how a clear
+    SQLi degrades into a low-confidence 'suspicious'.
+    """
+    record = {
+        "timestamp": "2026-11-17T12:00:00.000000+0800",
+        "event_type": "alert",
+        "flow_id": 12345,
+        "src_ip": "198.51.100.20",
+        "src_port": 51234,
+        "dest_ip": "203.0.113.10",
+        "dest_port": 80,
+        "proto": "TCP",
+        "alert": {
+            "signature": "PHASE2 SQLi UNION SELECT",
+            "signature_id": 9000102,
+            "category": "Web Application Attack",
+            "severity": 1,
+            "action": "blocked",
+        },
+        "http": {
+            "http_method": "GET",
+            "hostname": "203.0.113.10",
+            "url": "/item?id=1 UNION SELECT username,password FROM users--",
+            "status": 0,
+            "http_user_agent": "sqlmap/1.8",
+            "http_content_type": "application/x-www-form-urlencoded",
+        },
+    }
+
+    event = build_suricata_alert_event(record, 0, "suricata:test:http")
+    assert event is not None
+    http = event.normalized_data["http"]
+    assert http["uri"].startswith("/item?id=1 UNION SELECT")
+    assert http["method"] == "GET"
+    assert http["user_agent"] == "sqlmap/1.8"
+
+
+def test_suricata_alert_without_http_has_no_http_evidence() -> None:
+    record = {
+        "timestamp": "2026-11-17T12:00:00.000000+0800",
+        "event_type": "alert",
+        "src_ip": "198.51.100.20",
+        "dest_ip": "203.0.113.10",
+        "proto": "TCP",
+        "alert": {"signature": "port scan", "signature_id": 9000101, "severity": 2},
+    }
+
+    event = build_suricata_alert_event(record, 0, "suricata:test:nohttp")
+    assert event is not None
+    assert event.normalized_data["http"] is None

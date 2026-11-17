@@ -158,6 +158,22 @@ def build_suricata_alert_event(
     direction = "inbound" if str(record.get("direction", "")).lower() == "to_client" else "outbound"
     action, verdict = _suricata_action_verdict(alert)
     decision = classify_suricata(alert.get("signature_id"), signature, alert.get("action"))
+    # An alert on HTTP traffic carries the actual request in eve.json.  Without
+    # it the analyst only sees a signature *name* and has to trust the label,
+    # which is exactly how a clear SQLi turns into a low-confidence "suspicious".
+    http = record.get("http") or {}
+    http_evidence = (
+        {
+            "method": http.get("http_method"),
+            "host": http.get("hostname"),
+            "uri": http.get("url"),
+            "status": http.get("status"),
+            "user_agent": http.get("http_user_agent"),
+            "content_type": http.get("http_content_type"),
+        }
+        if http
+        else None
+    )
     return SecurityEvent(
         event_id=event_id,
         event_time=event_time,
@@ -197,6 +213,7 @@ def build_suricata_alert_event(
             "flow_id": record.get("flow_id"),
             "raw_file": raw_file,
             "raw_record_index": index,
+            "http": http_evidence,
         },
     )
 
