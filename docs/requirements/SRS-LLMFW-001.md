@@ -230,7 +230,7 @@
 9. 有最大轮次、超时、token/成本限制。
 10. 输出必须 schema 校验；失败/超时降级，不影响检测/阻断。
 
-**当前**：`backend/llm/client.py`、`backend/llm/worker.py` 骨架存在；`LLM_ENABLED=false`；verdict schema 与策略中心入口已实现（Step 1），Agent/工具循环尚未实现。
+**当前**：verdict schema 与策略中心入口已实现（Step 1）；有界只读工具层已实现（Step 2：`get_event` / `query_events` / `get_evidence` / `get_timeline`，行数/时间窗/证据字节均设上限并全量审计）；`StubLLMClient`（明确标注测试桩，`llm_provider=stub`）已跑通 verdict→策略中心的集成闭环（Step 3）；**真实模型调用与多轮 Agent 工具循环尚未实现**。
 
 ### FR-008 策略中心
 
@@ -435,7 +435,7 @@ PostgreSQL 存事件、任务、策略、执行、分析队列；原始日志独
 - 统一事件/原生 ID/查询/证据；
 - 事件置信度分流/低置信度队列；
 - 5 条 Suricata 原生 drop；
-- 后端 74 tests；lab 16 PASS + 1 NOTE（NOTE 为证据目录说明，非缺陷）。
+- 后端 88 tests；lab 16 PASS + 1 NOTE（NOTE 为证据目录说明，非缺陷）。
 
 **已由 Step 1 解决（迁移 0006）**
 

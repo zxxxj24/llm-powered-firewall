@@ -65,10 +65,13 @@ Implemented / lab-verified:
   caveat that auto_block is a route, not proof of execution;
 - low-confidence `analysis_requests` queue;
 - 5 Suricata native drops, Zeek policy → dataset, Coraza native 403;
-- backend: 74 tests; full lab acceptance: 16 PASS + 1 NOTE, migration 0006;
+- backend: 88 tests; full lab acceptance: 16 PASS + 1 NOTE, migration 0006;
 - Step 1 decision contract: `pending → validated → approved → active` state machine,
   `approved_policies()` executor feed, `POST /api/v1/internal/llm/verdicts`,
-  `security_events.event_confidence`, `analysis_requests.llm_confidence` / `llm_verdict`.
+  `security_events.event_confidence`, `analysis_requests.llm_confidence` / `llm_verdict`;
+- Step 2 bounded read-only tools and Step 3 stub closure: `StubLLMClient` ->
+  policy centre -> `approved`, plus a shared intake path used by both the endpoint
+  and the worker.
 
 Exists but not production-ready:
 
@@ -76,15 +79,18 @@ Exists but not production-ready:
 - policy centre supports dynamic source-IP block, whitelist, TTL, revoke, enforcement audit;
 - `security_events.confidence` remains as a legacy compatibility column; new writes also
   set `event_confidence`, and the two always carry the *event* confidence, never the LLM's;
-- `POST /internal/llm/verdicts` is implemented and tested, but no client drives it yet:
-  the worker is disabled and no stub has been run end-to-end;
+- `POST /internal/llm/verdicts` is implemented and tested, but no real client drives it:
+  the worker ships a labelled stub (`llm_provider=stub`) and no model call has been made;
+- Step 2 tool layer (`backend/llm/tools.py`): `get_event`, `query_events`, `get_evidence`,
+  `get_timeline`, all bounded and audited; not yet exposed to a multi-turn agent;
 - Compose management plane; lab data plane.
 
 Not implemented:
 
-- LLM Agent tool loop;
-- LLM verdict → approved policy → dynamic executor as a verified end-to-end run
-  (Step 3 stub closure); the verdict→policy-centre half exists and is unit-tested;
+- LLM Agent tool loop (bounded multi-turn);
+- the Step 3 closure as a **lab network check** with target-side evidence; the
+  verdict→policy→`approved` half is covered by integration tests on real PostgreSQL,
+  but no lab acceptance item proves the stub verdict produces an observed block yet;
 - frontend LLM review page;
 - auth/RBAC/multi-tenancy;
 - HTTPS decryption;
@@ -98,10 +104,13 @@ Do **not** start with a fully autonomous Agent. Build the software closed loop f
 1. `LLMVerdict` schema + schema validation; **done in Step 1**
 2. policy centre intake for LLM verdicts, with whitelist/TTL/scope/dedup checks;
    **done in Step 1** (`POST /internal/llm/verdicts`)
-3. bounded read-only tools: get event, query events, get evidence, timeline; **next**
+3. bounded read-only tools: get event, query events, get evidence, timeline;
+   **done in Step 2** (`backend/llm/tools.py`)
 4. stub LLM client (clearly labelled test double; never called a real LLM);
+   **done in Step 3** (`backend/llm/stub.py`, `llm_provider=stub`)
 5. end-to-end test: low-confidence event → verdict → policy → dynamic executor →
    independent target-side block; benign verdict → no block; failure → no block;
+   **integration half done**; the lab-level target-side check is still missing
 6. real model only after the contract and regression are stable;
 7. Agent multi-turn loop and evaluation after that.
 
