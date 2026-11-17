@@ -65,7 +65,7 @@ Implemented / lab-verified:
   caveat that auto_block is a route, not proof of execution;
 - low-confidence `analysis_requests` queue;
 - 5 Suricata native drops, Zeek policy → dataset, Coraza native 403;
-- backend: 119 tests; full lab acceptance: 17 PASS + 1 NOTE, migration 0006;
+- backend: 122 tests; full lab acceptance: 17 PASS + 1 NOTE, migration 0006;
 - Step 1 decision contract: `pending → validated → approved → active` state machine,
   `approved_policies()` executor feed, `POST /api/v1/internal/llm/verdicts`,
   `security_events.event_confidence`, `analysis_requests.llm_confidence` / `llm_verdict`;
@@ -78,11 +78,12 @@ Implemented / lab-verified:
 Exists but not production-ready:
 
 - LLM client/worker (`backend/llm/`) speaks the OpenAI-compatible dialect with
-  DeepSeek defaults and loads `configs/llm/policy-v1.md`. **One real smoke run**
-  against `deepseek-chat` has been executed by the operator
-  (`docs/evidence/step4/`, 4/5 with the failure being a harness bug); it checks
-  contract compliance and prompt-injection resistance only. **No accuracy
-  evaluation exists** — do not report precision/recall from it;
+  DeepSeek defaults and loads `configs/llm/policy-v1.md`. **Three real smoke runs**
+  against `deepseek-chat` are recorded in `docs/evidence/step4/`:
+  run1 4/5 (harness bug), run2 4/5 (HTTP evidence missing from the alert adapter),
+  run3 **25/25 over 5 repeats** after both fixes. Prompt injection was not fooled in
+  any run. This is smoke only: contract compliance and injection resistance.
+  **No accuracy evaluation exists** — never report precision/recall from it;
 - policy centre supports dynamic source-IP block, whitelist, TTL, revoke, enforcement audit.
   `POLICY_WHITELIST` now defaults to loopback (`127.0.0.0/8,::1/128`) in both the
   application and Compose, and the API logs a warning when the parsed list is empty
