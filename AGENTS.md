@@ -65,7 +65,7 @@ Implemented / lab-verified:
   caveat that auto_block is a route, not proof of execution;
 - low-confidence `analysis_requests` queue;
 - 5 Suricata native drops, Zeek policy → dataset, Coraza native 403;
-- backend: 122 tests; full lab acceptance: 17 PASS + 1 NOTE, migration 0006;
+- backend: 123 tests; full lab acceptance: 17 PASS + 1 NOTE, migration 0006;
 - Step 1 decision contract: `pending → validated → approved → active` state machine,
   `approved_policies()` executor feed, `POST /api/v1/internal/llm/verdicts`,
   `security_events.event_confidence`, `analysis_requests.llm_confidence` / `llm_verdict`;
@@ -132,6 +132,8 @@ Do **not** start with a fully autonomous Agent. Build the software closed loop f
    **done** — lab check #17 proves the block via the target's own log (blocked client
    adds no line, control client adds one)
 6. real model only after the contract and regression are stable;
+   **done in Step 4** — `deepseek-chat` drove a verified block in the lab. Still
+   missing: a labelled evaluation set, so there is no accuracy number;
 7. Agent multi-turn loop and evaluation after that.
 
 ## 5. Canonical documents
