@@ -44,7 +44,8 @@ severity.
   "confidence": 0.0,
   "attack_type": "short lowercase label or null",
   "rationale": "one or two sentences citing the specific fields you used",
-  "recommended_action": "allow | alert | block | review"
+  "recommended_action": "allow | alert | block | review",
+  "evidence_refs": ["event_id from the payload"]
 }
 ```
 

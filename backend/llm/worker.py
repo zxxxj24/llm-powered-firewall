@@ -48,7 +48,7 @@ def build_client(settings):
     provider = (settings.llm_provider or "disabled").strip().lower()
     if provider == "stub":
         return StubLLMClient()
-    if provider == "openai" and settings.llm_enabled:
+    if provider in ("deepseek", "openai") and settings.llm_enabled:
         return LLMClient(settings)
     return None
 
@@ -61,7 +61,7 @@ def _verdict_payload(row: AnalysisRequest, verdict: dict) -> LLMVerdictCreate:
         llm_confidence=float(verdict["confidence"]),
         attack_type=verdict.get("attack_type"),
         rationale=str(verdict.get("rationale") or "verdict without rationale")[:4000],
-        evidence_refs=[row.event_id],
+        evidence_refs=list(verdict.get("evidence_refs") or [row.event_id]),
         recommended_action=verdict.get("recommended_action") or "review",
         model=str(verdict.get("model") or "unknown")[:64],
         prompt_version=str(verdict.get("prompt_version") or "unknown")[:32],
@@ -140,6 +140,14 @@ def run_once(limit: int = 20, *, client=None, event_id: str | None = None) -> di
             if result.policy_state == "approved":
                 approved += 1
             processed += 1
+            # Token/latency telemetry is evidence for Step 4 cost accounting; it
+            # is never used to drive routing.
+            if verdict.get("usage") or verdict.get("latency_ms") is not None:
+                row.response = {
+                    **(row.response or {}),
+                    "usage": verdict.get("usage"),
+                    "latency_ms": verdict.get("latency_ms"),
+                }
             row.updated_at = _now()
             db.commit()
 

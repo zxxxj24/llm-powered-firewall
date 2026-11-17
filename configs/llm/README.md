@@ -10,6 +10,15 @@
 |---|---|
 | `policy-v1.md` | 研判提示词 v1，对应 `LLM_PROMPT_VERSION=policy-v1` |
 
+提示词由 `backend/llm/prompts.py` 按版本号加载，**没有内联兜底**：文件缺失就报错，
+不会悄悄用一份没人评审过的字符串。
+
+## 供应商
+
+`LLM_PROVIDER=deepseek` 是默认值（OpenAI 兼容方言）。`LLM_BASE_URL` / `LLM_MODEL`
+留空时自动取 `https://api.deepseek.com` + `deepseek-chat`；换成 vLLM、Ollama 或
+OpenAI 只需改这两项和 key。
+
 ## 提示词不是自由创作
 
 `policy-v1.md` 的每一条约束都必须能追溯到代码，改提示词等同于改契约：
