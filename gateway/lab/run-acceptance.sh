@@ -14,6 +14,13 @@ DB=llm_firewall_phase3
 DATABASE_URL="postgresql+psycopg://firewall:phase3-lab-password@127.0.0.1:5432/$DB"
 SOCK=/var/run/suricata/suricata-command.socket
 
+# The lab control plane never uses :8000.  The Docker Compose backend publishes
+# that port on the host and it is forwarded into WSL, so a lab API on 8000 would
+# lose the bind while these checks silently hit the Compose container instead.
+LAB_API_PORT="${LAB_API_PORT:-8100}"
+export LAB_API_PORT
+API="http://127.0.0.1:${LAB_API_PORT}/api/v1"
+
 if [[ "$(id -u)" -ne 0 ]]; then
   echo "ERROR: run as root in the disposable lab" >&2
   exit 2
@@ -59,10 +66,14 @@ for _ in $(seq 1 20); do
 done
 suricatasc -c "dataset-clear phase3_blocked ip" /var/run/suricata/suricata-command.socket \
   >/dev/null 2>&1 || true
+api_ready=0
 for _ in $(seq 1 30); do
-  curl -sf http://127.0.0.1:8000/api/v1/health >/dev/null 2>&1 && break
+  if curl -sf "$API/health" >/dev/null 2>&1; then api_ready=1; break; fi
   sleep 1
 done
+if [[ "$api_ready" -ne 1 ]]; then
+  echo "WARNING: lab API not reachable at ${API} - see ${EVID}/03-start.log" >&2
+fi
 
 echo "== platform / interface evidence =="
 {

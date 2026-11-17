@@ -5,13 +5,13 @@ outbound_attack_alert_only=
 inbound_attack_alert_only=
 drop_rule_target_log_hits=0
 === target log (p3inet) ===
-203.0.113.1 - - [17/Nov/2026 18:52:35] "GET / HTTP/1.1" 200 -
-203.0.113.1 - - [17/Nov/2026 18:52:41] "GET / HTTP/1.1" 200 -
-203.0.113.1 - - [17/Nov/2026 18:52:41] "GET /phase3-pass-test HTTP/1.1" 200 -
+203.0.113.1 - - [17/Nov/2026 18:59:21] "GET / HTTP/1.1" 200 -
+203.0.113.1 - - [17/Nov/2026 18:59:28] "GET / HTTP/1.1" 200 -
+203.0.113.1 - - [17/Nov/2026 18:59:28] "GET /phase3-pass-test HTTP/1.1" 200 -
 === EVE alerts ===
-2026-11-17T18:52:41.414273+0800 PHASE3 INLINE DROP TEST http uri blocked lan0 10.10.1.2 -> 203.0.113.10
-2026-11-17T18:52:47.420802+0800 PHASE2 SQLi UNION SELECT blocked lan0 10.10.1.2 -> 203.0.113.10
-2026-11-17T18:52:53.426344+0800 PHASE2 SQLi UNION SELECT blocked wan0 203.0.113.10 -> 10.10.1.10
+2026-11-17T18:59:28.073108+0800 PHASE3 INLINE DROP TEST http uri blocked lan0 10.10.1.2 -> 203.0.113.10
+2026-11-17T18:59:34.078043+0800 PHASE2 SQLi UNION SELECT blocked lan0 10.10.1.2 -> 203.0.113.10
+2026-11-17T18:59:40.038534+0800 PHASE2 SQLi UNION SELECT blocked wan0 203.0.113.10 -> 10.10.1.10
 === last stats ips ===
 {
   "accepted": 57,
@@ -38,6 +38,6 @@ drop_rule_target_log_hits=0
   }
 }
 === fast.log ===
-11/17/2026-18:52:41.414273  [Drop] [**] [1:9000202:1] PHASE3 INLINE DROP TEST http uri [**] [Classification: (null)] [Priority: 3] {TCP} 10.10.1.2:48376 -> 203.0.113.10:80
-11/17/2026-18:52:47.420802  [Drop] [**] [1:9000102:2] PHASE2 SQLi UNION SELECT [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 10.10.1.2:38132 -> 203.0.113.10:80
-11/17/2026-18:52:53.426344  [Drop] [**] [1:9000102:2] PHASE2 SQLi UNION SELECT [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 203.0.113.10:49476 -> 10.10.1.10:80
+11/17/2026-18:59:28.073108  [Drop] [**] [1:9000202:1] PHASE3 INLINE DROP TEST http uri [**] [Classification: (null)] [Priority: 3] {TCP} 10.10.1.2:44690 -> 203.0.113.10:80
+11/17/2026-18:59:34.078043  [Drop] [**] [1:9000102:2] PHASE2 SQLi UNION SELECT [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 10.10.1.2:44698 -> 203.0.113.10:80
+11/17/2026-18:59:40.038534  [Drop] [**] [1:9000102:2] PHASE2 SQLi UNION SELECT [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 203.0.113.10:37396 -> 10.10.1.10:80

@@ -3,13 +3,13 @@ curl_after_block=FAIL
 === policy ===
               policy_id               | source | action | state  |                                             selector                                              |               evidence_event_id                |          expires_at           
 --------------------------------------+--------+--------+--------+---------------------------------------------------------------------------------------------------+------------------------------------------------+-------------------------------
- d589085d-a353-44de-97a0-65ec80d93546 | zeek   | block  | active | {"dst_ip": null, "src_ip": "10.10.1.2", "dst_port": null, "protocol": "any", "direction": "both"} | zeek:behavior:2eef34be815c082b2528ee0b1f2ab3a6 | 2026-11-17 18:53:53.086794+08
+ 0487c440-c1b0-4ddf-868c-7c441c332400 | zeek   | block  | active | {"dst_ip": null, "src_ip": "10.10.1.2", "dst_port": null, "protocol": "any", "direction": "both"} | zeek:behavior:ea41c71bc0e98c6fcd706839a66d655a | 2026-11-17 19:00:40.274276+08
 (1 row)
 
 === enforcement ===
               policy_id               |     executor     |              target              |  state  |                                                                       result                                                                        
 --------------------------------------+------------------+----------------------------------+---------+-----------------------------------------------------------------------------------------------------------------------------------------------------
- d589085d-a353-44de-97a0-65ec80d93546 | suricata-dataset | dataset:phase3_blocked:10.10.1.2 | applied | {"address": "10.10.1.2", "dataset": "phase3_blocked", "message": "data added", "executor": "suricata-dataset", "verified": true, "ttl_seconds": 30}
+ 0487c440-c1b0-4ddf-868c-7c441c332400 | suricata-dataset | dataset:phase3_blocked:10.10.1.2 | applied | {"address": "10.10.1.2", "dataset": "phase3_blocked", "message": "data added", "executor": "suricata-dataset", "verified": true, "ttl_seconds": 30}
 (1 row)
 
 === anomaly + policy events ===
@@ -20,12 +20,12 @@ curl_after_block=FAIL
 (2 rows)
 
 === dynamic drop alerts ===
-2026-11-17T18:53:23.899402+0800 PHASE3 dynamic blocked source blocked 10.10.1.2 -> 203.0.113.10
-2026-11-17T18:53:24.901281+0800 PHASE3 dynamic blocked source blocked 10.10.1.2 -> 203.0.113.10
-2026-11-17T18:53:25.925238+0800 PHASE3 dynamic blocked source blocked 10.10.1.2 -> 203.0.113.10
-2026-11-17T18:53:26.949283+0800 PHASE3 dynamic blocked source blocked 10.10.1.2 -> 203.0.113.10
-2026-11-17T18:53:27.973244+0800 PHASE3 dynamic blocked source blocked 10.10.1.2 -> 203.0.113.10
-2026-11-17T18:53:28.997262+0800 PHASE3 dynamic blocked source blocked 10.10.1.2 -> 203.0.113.10
+2026-11-17T19:00:10.544296+0800 PHASE3 dynamic blocked source blocked 10.10.1.2 -> 203.0.113.10
+2026-11-17T19:00:11.563993+0800 PHASE3 dynamic blocked source blocked 10.10.1.2 -> 203.0.113.10
+2026-11-17T19:00:12.591967+0800 PHASE3 dynamic blocked source blocked 10.10.1.2 -> 203.0.113.10
+2026-11-17T19:00:13.612010+0800 PHASE3 dynamic blocked source blocked 10.10.1.2 -> 203.0.113.10
+2026-11-17T19:00:14.635983+0800 PHASE3 dynamic blocked source blocked 10.10.1.2 -> 203.0.113.10
+2026-11-17T19:00:15.659958+0800 PHASE3 dynamic blocked source blocked 10.10.1.2 -> 203.0.113.10
 === detector/executor status ===
 {
   "conn_records": 37,
@@ -35,7 +35,7 @@ curl_after_block=FAIL
   "analysis_queued": 0,
   "fallback_blocks": 0,
   "last_error": null,
-  "updated_at": "2026-11-17T10:53:29.979240+00:00"
+  "updated_at": "2026-11-17T11:00:16.594972+00:00"
 }
 {
   "applied": 1,
@@ -44,6 +44,6 @@ curl_after_block=FAIL
   "failed": 0,
   "last_error": null,
   "dataset_ready": true,
-  "updated_at": "2026-11-17T10:53:29.693784+00:00",
+  "updated_at": "2026-11-17T11:00:16.364735+00:00",
   "reconciled_entries": 0
 }

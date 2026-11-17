@@ -2,9 +2,9 @@ Phase-3 lab is up.
 === p3gw interfaces (wan0/lan0 have no L3 address) ===
 lo               UNKNOWN        127.0.0.1/8 
 zeek0            UNKNOWN        
-lan0@if16        UP             
-wan0@if21        UP             
-mgmt0@if25       UP             192.0.2.2/24 
+lan0@if28        UP             
+wan0@if33        UP             
+mgmt0@if37       UP             192.0.2.2/24 
 === p3gw tc mirror counters ===
 filter protocol all pref 49152 matchall chain 0 
 filter protocol all pref 49152 matchall chain 0 handle 0x1 

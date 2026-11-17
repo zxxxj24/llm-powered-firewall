@@ -8,6 +8,14 @@ LAB_STATE=/var/lib/phase3-lab
 PID_DIR=/var/run/phase3-lab
 DATABASE_URL="${DATABASE_URL:-postgresql+psycopg://firewall:phase3-lab-password@127.0.0.1:5432/llm_firewall_phase3}"
 
+# The lab API must NOT share a port with the Docker Compose backend, which
+# publishes :8000 on the Windows host and is forwarded into WSL.  When both use
+# 8000 the Compose container wins the bind, the lab uvicorn dies with
+# EADDRINUSE, and the acceptance run silently talks to the wrong service.
+# 8100 is reserved for the lab control plane.
+API_PORT="${LAB_API_PORT:-8100}"
+export LAB_API_PORT="$API_PORT"
+
 if [[ "$(id -u)" -ne 0 ]]; then
   echo "ERROR: run as root" >&2
   exit 2
@@ -27,7 +35,14 @@ export SAMPLE_DIR="$REPO/data/test_samples"
 export CORAZA_AUDIT_LOG="$LAB_LOG/coraza/audit.log"
 export POLICY_WHITELIST="127.0.0.0/8,10.10.1.1/32"
 
-nohup "$VENV/bin/uvicorn" backend.main:app --host 127.0.0.1 --port 8000 \
+# Fail loudly instead of letting uvicorn die quietly on a stolen port.
+if ss -ltn 2>/dev/null | grep -qE "[.:]${API_PORT}[[:space:]]"; then
+  echo "ERROR: lab API port ${API_PORT} is already in use; refusing to start" >&2
+  echo "       hint: choose a free LAB_API_PORT, or stop the process holding it" >&2
+  exit 3
+fi
+
+nohup "$VENV/bin/uvicorn" backend.main:app --host 127.0.0.1 --port "$API_PORT" \
   >"$LAB_LOG/api.log" 2>&1 &
 echo $! >"$PID_DIR/api.pid"
 

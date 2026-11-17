@@ -5,17 +5,17 @@ zeek_down_curl_2=200
 === Suricata still running? ===
 NO
 === restart Zeek ===
-zeek pid: 2996
-conn.2026-11-17-18-52-40.log
+zeek pid: 3957
+conn.2026-11-17-18-59-26.log
 conn.log
-dns.2026-11-17-18-53-11.log
-files.2026-11-17-18-52-35.log
-http.2026-11-17-18-52-35.log
+dns.2026-11-17-18-59-58.log
+files.2026-11-17-18-59-21.log
+http.2026-11-17-18-59-21.log
 http.log
-packet_filter.2026-11-17-18-52-28.log
+packet_filter.2026-11-17-18-59-15.log
 packet_filter.log
-reporter.2026-11-17-18-54-30.log
-ssl.2026-11-17-18-53-01.log
+reporter.2026-11-17-19-01-17.log
+ssl.2026-11-17-18-59-48.log
 zeek.stdout.log
 listening on zeek0
 

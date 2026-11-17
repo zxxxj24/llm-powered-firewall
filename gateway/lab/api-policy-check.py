@@ -2,12 +2,15 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import time
 
 import httpx
 
-API = "http://127.0.0.1:8000/api/v1"
+# Must match the lab control plane port, never the Docker Compose backend (:8000).
+_API_PORT = os.environ.get("LAB_API_PORT", "8100")
+API = f"http://127.0.0.1:{_API_PORT}/api/v1"
 CURL = [
     "ip",
     "netns",

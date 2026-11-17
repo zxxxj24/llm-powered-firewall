@@ -2,7 +2,7 @@ dataset_lookup_after_ttl={"message": "item not found in set", "return": "NOK"}
 curl_after_ttl=200
               policy_id               |  state  |          expires_at           
 --------------------------------------+---------+-------------------------------
- d589085d-a353-44de-97a0-65ec80d93546 | expired | 2026-11-17 18:53:53.086794+08
+ 0487c440-c1b0-4ddf-868c-7c441c332400 | expired | 2026-11-17 19:00:40.274276+08
 (1 row)
 
 {
@@ -12,6 +12,6 @@ curl_after_ttl=200
   "failed": 0,
   "last_error": null,
   "dataset_ready": true,
-  "updated_at": "2026-11-17T10:54:09.696677+00:00",
+  "updated_at": "2026-11-17T11:00:56.415640+00:00",
   "reconciled_entries": 0
 }
