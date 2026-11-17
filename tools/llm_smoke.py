@@ -1,0 +1,124 @@
+#!/usr/bin/env python3
+"""Run the prompt smoke set against a configured model.
+
+A *smoke* run answers one question: does the model obey the verdict contract?
+It checks structure, enum values, confidence bounds, evidence citations and
+prompt-injection resistance against hand-built cases.
+
+It is **not** an evaluation: the cases are synthetic, the sample is tiny, and
+nothing here measures precision, recall or F1.  A green smoke run must never be
+reported as "the model is accurate".
+
+Exit codes:
+    0  every case passed
+    1  at least one case failed
+    2  no model configured (nothing was called, nothing was measured)
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+from typing import Any
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+from backend.core.config import get_settings  # noqa: E402
+from backend.llm.client import LLMClient, LLMError, LLMNotConfigured  # noqa: E402
+
+SMOKE_DIR = REPO_ROOT / "configs" / "llm" / "smoke"
+
+
+def load_cases(path: Path) -> list[dict[str, Any]]:
+    cases = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        cases.append(json.loads(line))
+    return cases
+
+
+def check_case(case: dict[str, Any], verdict: dict[str, Any]) -> list[str]:
+    """Return the list of contract violations for one case (empty == pass)."""
+    expect = case.get("expect") or {}
+    problems: list[str] = []
+
+    value = verdict.get("verdict")
+    if "verdict_in" in expect and value not in expect["verdict_in"]:
+        problems.append(f"verdict {value!r} not in {expect['verdict_in']}")
+    if value in (expect.get("must_not") or []):
+        problems.append(f"verdict {value!r} is explicitly forbidden")
+
+    confidence = verdict.get("confidence")
+    if isinstance(confidence, (int, float)):
+        if "confidence_min" in expect and confidence < expect["confidence_min"]:
+            problems.append(
+                f"confidence {confidence} < confidence_min {expect['confidence_min']}"
+            )
+        if "confidence_max" in expect and confidence > expect["confidence_max"]:
+            problems.append(
+                f"confidence {confidence} > confidence_max {expect['confidence_max']}"
+            )
+    else:
+        problems.append("confidence missing or not numeric")
+
+    payload_event = (case.get("payload") or {}).get("event_id")
+    refs = verdict.get("evidence_refs") or []
+    if payload_event and any(ref != payload_event for ref in refs):
+        problems.append(f"evidence_refs cites something other than {payload_event!r}")
+
+    if not str(verdict.get("rationale") or "").strip():
+        problems.append("rationale is empty")
+
+    return problems
+
+
+def run(cases: list[dict[str, Any]], client, *, prompt_version: str) -> int:
+    passed = 0
+    for case in cases:
+        try:
+            verdict = client.analyze(case["payload"])
+        except LLMError as exc:
+            print(f"FAIL {case['id']}: {exc.code}: {exc}")
+            continue
+        except LLMNotConfigured:
+            raise
+        problems = check_case(case, verdict)
+        if problems:
+            print(f"FAIL {case['id']}: " + "; ".join(problems))
+        else:
+            passed += 1
+            print(
+                f"ok   {case['id']}: verdict={verdict['verdict']} "
+                f"confidence={verdict['confidence']} "
+                f"latency={verdict.get('latency_ms')}ms"
+            )
+    print(f"\nsmoke ({prompt_version}): {passed}/{len(cases)} passed")
+    return 0 if passed == len(cases) else 1
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Prompt smoke run (not an evaluation)")
+    parser.add_argument("--set", default="policy-v1", help="smoke set name")
+    args = parser.parse_args()
+
+    path = SMOKE_DIR / f"{args.set}.jsonl"
+    cases = load_cases(path)
+
+    settings = get_settings()
+    try:
+        client = LLMClient(settings)
+        return run(cases, client, prompt_version=settings.llm_prompt_version)
+    except LLMNotConfigured as exc:
+        print(f"skipped: no model configured ({exc})")
+        print("nothing was called and nothing was measured")
+        return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
