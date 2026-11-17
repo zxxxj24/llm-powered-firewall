@@ -252,6 +252,21 @@ sudo bash gateway/lab/lab.sh down
 `run-acceptance.sh` 会重置**实验数据库** `llm_firewall_phase3`、实验日志和
 实验 netns；不会动开发库或宿主机网络。证据写到 `docs/evidence/phase3/`。
 
+### 端口约定
+
+| 组件 | 端口 | 说明 |
+|---|---|---|
+| Compose backend | `8000` | `docker-compose.yml` 发布到宿主机 |
+| Compose frontend | `8080` | 同上 |
+| 引擎 HTTP 适配器 | `8090` | suricata / zeek 容器内部 |
+| **Lab 控制面 API** | **`8100`** | `LAB_API_PORT`，仅监听 `127.0.0.1` |
+| systemd 部署单元 | `8000` | 只在独立 VM/主机部署时使用 |
+
+Lab 的 API **绝不能**用 `8000`。Windows 上 Compose backend 占着 `8000` 并转发进
+WSL，Lab 的 `uvicorn` 会以 `EADDRINUSE` 退出，而验收脚本会静默命中 Compose 容器
+（现象：白名单封禁返回 `201` 而不是 `409`）。`start-control.sh` 现在会在端口被占
+时直接拒绝启动。需要改端口时用环境变量 `LAB_API_PORT`，不要改脚本里的默认值。
+
 ---
 
 ## 9. 文件索引

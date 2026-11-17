@@ -111,8 +111,8 @@ Do **not** start with a fully autonomous Agent. Build the software closed loop f
 ## 6. Verification commands
 
 ```bash
-# backend tests (requires TEST_DATABASE_URL)
-pytest backend/tests -q
+# backend tests (requires TEST_DATABASE_URL; the database name must end in _test)
+pytest backend/tests
 
 # frontend
 cd frontend && npm run build
@@ -123,4 +123,26 @@ sudo bash gateway/lab/run-acceptance.sh
 sudo bash gateway/lab/lab.sh down
 ```
 
+**Lab and Compose must not share :8000.** The lab control plane listens on
+`127.0.0.1:8100` (`LAB_API_PORT`, default `8100`). The Docker Compose backend
+publishes `:8000` on the host and that port is forwarded into WSL; when the lab
+also used `:8000`, `uvicorn` died with `EADDRINUSE`, the Compose container
+answered instead, and the whitelist check returned `201` instead of `409`. A
+failing lab run is fixed by the port, never by stopping the lab. `start-control.sh`
+now refuses to start when `LAB_API_PORT` is already taken.
+
+**pytest verbosity trap**: `backend/pytest.ini` already sets `addopts = -q`;
+passing another `-q` yields `-qq`, which suppresses the `N passed` summary line.
+Use plain `pytest backend/tests` when you need the count.
+
 If the Docker daemon or lab is not running, say so; do not invent runtime health.
+
+## 7. Baseline
+
+- `baseline-0005` (2026-11-17) is the Step 0 snapshot: migration 0005, 64 backend
+  tests, lab 16 PASS + 1 NOTE + 0 FAIL. Report:
+  `docs/reports/BASELINE_STEP0_ACCEPTANCE_2026-11-17.md`.
+- Step 1 work starts from that tag. Use `git diff baseline-0005` to prove the
+  change scope; do not rewrite the baseline commit.
+- Current lab evidence is `docs/evidence/phase3/`; `phase1/`, `phase4/` and
+  `datafix/` are historical snapshots of earlier migrations and test counts.

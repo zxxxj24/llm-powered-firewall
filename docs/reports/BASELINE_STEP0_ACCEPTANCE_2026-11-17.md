@@ -285,3 +285,24 @@ wsl -u root -- bash gateway/lab/lab.sh down
 ```
 
 **证据文件**：`docs/evidence/phase3/summary.txt`（17 行，16 PASS + 1 NOTE）
+
+---
+
+## 7. 后续收口（本报告之后的处理）
+
+本报告记录的是 2026-11-17 18:44–18:56 检查时的状态。随后的收口提交：
+
+| 缺陷 | 处理 | 提交 |
+|---|---|---|
+| D1 无 Git 仓库 | 初始化仓库；基线提交 + tag `baseline-0005` | `d6d54af` |
+| D2 8000 端口争用 | Lab 控制面改用 `LAB_API_PORT`（默认 8100）；端口被占时 `start-control.sh` 以 exit 3 拒绝启动；在 **Compose 全栈在线** 条件下复跑，16 PASS + 1 NOTE、0 FAIL | `e5b698c` |
+| D9 垃圾文件 | 删除 `signature'` 与 ` signature_id'`（后者文件名带前导空格） | `e5b698c` |
+| D8 文档偏差 | `docs/evidence/README.md` 索引；phase4/datafix README 标注为历史快照；SRS 补 "+ 1 NOTE"；AGENTS 记录端口与 pytest 陷阱 | 见 `git log` |
+
+**仍未处理，留给 Step 1**：
+
+- D3 执行器消费 `pending`（状态机与迁移 0006）
+- D4 `event_confidence` / `llm_confidence` 拆分落库
+- D5 Compose `.env` 的 `POLICY_WHITELIST` 为空（空白名单 = 不保护任何地址）
+- D6 `record PARTIAL` 逃逸 PASS/FAIL 统计
+- D7 `analysis_requests` 队列无消费者
