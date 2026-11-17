@@ -68,7 +68,7 @@ def _verdict_payload(row: AnalysisRequest, verdict: dict) -> LLMVerdictCreate:
     )
 
 
-def run_once(limit: int = 20, *, client=None) -> dict:
+def run_once(limit: int = 20, *, client=None, event_id: str | None = None) -> dict:
     settings = get_settings()
     with SessionLocal() as db:
         queued = (
@@ -84,11 +84,14 @@ def run_once(limit: int = 20, *, client=None) -> dict:
         if active_client is None:
             return {"status": "disabled", "queued": int(queued), "processed": 0}
 
+        statement = select(AnalysisRequest).where(AnalysisRequest.status == "queued")
+        if event_id is not None:
+            # Targeted reprocessing: used by the lab closure so it does not
+            # consume unrelated queue rows.
+            statement = statement.where(AnalysisRequest.event_id == event_id)
         rows = list(
             db.scalars(
-                select(AnalysisRequest)
-                .where(AnalysisRequest.status == "queued")
-                .order_by(AnalysisRequest.created_at.asc())
+                statement.order_by(AnalysisRequest.created_at.asc())
                 .limit(max(1, min(limit, 100)))
             ).all()
         )
@@ -155,8 +158,13 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Low-confidence LLM review worker")
     parser.add_argument("--once", action="store_true")
     parser.add_argument("--limit", type=int, default=20)
+    parser.add_argument(
+        "--event-id",
+        default=None,
+        help="process only this queued event (targeted reprocessing)",
+    )
     args = parser.parse_args()
-    result = run_once(args.limit)
+    result = run_once(args.limit, event_id=args.event_id)
     print(json.dumps(result, ensure_ascii=False))
     return 0
 

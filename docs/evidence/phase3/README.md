@@ -28,7 +28,8 @@
 | `14-suricata-failure.txt` | Suricata fail-closed / 重启恢复 |
 | `15-offline.txt` | 原有 `-r` PCAP 检测 |
 | `16-coraza.txt` | Coraza 适配器回归 |
-| `17-final-status.txt` | 最终策略/事件/进程状态 |
+| `17-llm-stub-closure.txt` | 桩研判闭环：事件→队列→stub verdict→approved→dataset→目标端计数 |
+| `18-final-status.txt` | 最终策略/事件/进程状态 |
 
 ## 复现
 
@@ -40,3 +41,6 @@ sudo bash gateway/lab/lab.sh down
 
 脚本会重置实验数据库 `llm_firewall_phase3`、实验日志和实验 netns，不会动开发库
 或宿主机物理网卡。运行前请确认当前没有其他实验进程占用 `wan0`/`lan0`。
+
+Lab 控制面监听 `127.0.0.1:8100`（`LAB_API_PORT`），不要用 `8000`——那是 Compose
+backend 的端口，详见 `gateway/README.md` 的端口约定。

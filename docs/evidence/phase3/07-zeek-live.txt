@@ -2,34 +2,34 @@
 filter protocol all pref 49152 matchall chain 0 handle 0x1 
   not_in_hw (rule hit 45)
 	action order 1: mirred (Egress Mirror to device zeek0) pipe
-	index 1 ref 1 bind 1 installed 47 sec used 5 sec firstused 37 sec
+	index 1 ref 1 bind 1 installed 51 sec used 5 sec firstused 37 sec
 	Action statistics:
 	Sent 5690 bytes 45 pkt (dropped 0, overlimits 0 requeues 0) 
 	backlog 0b 0p requeues 0
 
 === zeek files ===
 total 36
-drwxr-xr-x 2 root root 4096 Nov 17 19:17 .
-drwxr-xr-x 5 root root 4096 Nov 17 19:16 ..
--rw-r--r-- 1 root root 2359 Nov 17 19:17 conn.log
--rw-r--r-- 1 root root  353 Nov 17 19:17 dns.log
--rw-r--r-- 1 root root 1461 Nov 17 19:17 files.log
--rw-r--r-- 1 root root 1612 Nov 17 19:17 http.log
--rw-r--r-- 1 root root   89 Nov 17 19:17 packet_filter.log
--rw-r--r-- 1 root root  294 Nov 17 19:17 ssl.log
--rw-r--r-- 1 root root   20 Nov 17 19:16 zeek.stdout.log
+drwxr-xr-x 2 root root 4096 Nov 17 19:26 .
+drwxr-xr-x 5 root root 4096 Nov 17 19:25 ..
+-rw-r--r-- 1 root root 2360 Nov 17 19:26 conn.log
+-rw-r--r-- 1 root root  355 Nov 17 19:26 dns.log
+-rw-r--r-- 1 root root 1465 Nov 17 19:26 files.log
+-rw-r--r-- 1 root root 1616 Nov 17 19:26 http.log
+-rw-r--r-- 1 root root   90 Nov 17 19:25 packet_filter.log
+-rw-r--r-- 1 root root  294 Nov 17 19:26 ssl.log
+-rw-r--r-- 1 root root   20 Nov 17 19:25 zeek.stdout.log
 === conn.log tail ===
-{"ts":1794914233.090195,"uid":"CajamW2ZYTM7O4L9fl","id.orig_h":"10.10.1.2","id.orig_p":43332,"id.resp_h":"203.0.113.10","id.resp_p":80,"proto":"tcp","service":"http","duration":0.0020711421966552734,"orig_bytes":75,"resp_bytes":202,"conn_state":"SF","local_orig":true,"local_resp":true,"missed_bytes":0,"history":"ShADadfF","orig_pkts":5,"orig_ip_bytes":343,"resp_pkts":5,"resp_ip_bytes":470,"ip_proto":6}
-{"ts":1794914233.110801,"uid":"CFxCRo32Usmke708i","id.orig_h":"10.10.1.2","id.orig_p":43344,"id.resp_h":"203.0.113.10","id.resp_p":80,"proto":"tcp","service":"http","duration":0.0024449825286865234,"orig_bytes":91,"resp_bytes":219,"conn_state":"SF","local_orig":true,"local_resp":true,"missed_bytes":0,"history":"ShADadfF","orig_pkts":5,"orig_ip_bytes":359,"resp_pkts":5,"resp_ip_bytes":487,"ip_proto":6}
-{"ts":1794914253.257036,"uid":"CHdyWt3ap5VUNPCBb4","id.orig_h":"10.10.1.2","id.orig_p":44246,"id.resp_h":"203.0.113.10","id.resp_p":443,"proto":"tcp","service":"ssl","duration":0.0032320022583007813,"orig_bytes":420,"resp_bytes":1881,"conn_state":"SF","local_orig":true,"local_resp":true,"missed_bytes":0,"history":"ShADadFf","orig_pkts":9,"orig_ip_bytes":896,"resp_pkts":7,"resp_ip_bytes":2253,"ip_proto":6}
-{"ts":1794914253.2364,"uid":"Czyjco3RV3Pl9sfnYa","id.orig_h":"10.10.1.2","id.orig_p":52331,"id.resp_h":"203.0.113.10","id.resp_p":53,"proto":"udp","service":"dns","conn_state":"S0","local_orig":true,"local_resp":true,"missed_bytes":0,"history":"D","orig_pkts":1,"orig_ip_bytes":60,"resp_pkts":0,"resp_ip_bytes":0,"ip_proto":17}
+{"ts":1794914769.22141,"uid":"CnxR091Oc9xO92vFm6","id.orig_h":"10.10.1.2","id.orig_p":53510,"id.resp_h":"203.0.113.10","id.resp_p":80,"proto":"tcp","service":"http","duration":0.0016660690307617188,"orig_bytes":75,"resp_bytes":202,"conn_state":"SF","local_orig":true,"local_resp":true,"missed_bytes":0,"history":"ShADadfF","orig_pkts":5,"orig_ip_bytes":343,"resp_pkts":5,"resp_ip_bytes":470,"ip_proto":6}
+{"ts":1794914769.235508,"uid":"CJi7Fm13jEcygEjISj","id.orig_h":"10.10.1.2","id.orig_p":53526,"id.resp_h":"203.0.113.10","id.resp_p":80,"proto":"tcp","service":"http","duration":0.0015461444854736328,"orig_bytes":91,"resp_bytes":219,"conn_state":"SF","local_orig":true,"local_resp":true,"missed_bytes":0,"history":"ShADadfF","orig_pkts":5,"orig_ip_bytes":359,"resp_pkts":5,"resp_ip_bytes":487,"ip_proto":6}
+{"ts":1794914789.406008,"uid":"CZEKru4hlunZ3lFSd1","id.orig_h":"10.10.1.2","id.orig_p":51106,"id.resp_h":"203.0.113.10","id.resp_p":443,"proto":"tcp","service":"ssl","duration":0.0030829906463623047,"orig_bytes":420,"resp_bytes":1881,"conn_state":"SF","local_orig":true,"local_resp":true,"missed_bytes":0,"history":"ShADadFf","orig_pkts":9,"orig_ip_bytes":896,"resp_pkts":7,"resp_ip_bytes":2253,"ip_proto":6}
+{"ts":1794914789.382473,"uid":"Co68xd2hy9JfdEZoOi","id.orig_h":"10.10.1.2","id.orig_p":59741,"id.resp_h":"203.0.113.10","id.resp_p":53,"proto":"udp","service":"dns","conn_state":"S0","local_orig":true,"local_resp":true,"missed_bytes":0,"history":"D","orig_pkts":1,"orig_ip_bytes":60,"resp_pkts":0,"resp_ip_bytes":0,"ip_proto":17}
 === dns.log tail ===
-{"ts":1794914253.2364,"uid":"Czyjco3RV3Pl9sfnYa","id.orig_h":"10.10.1.2","id.orig_p":52331,"id.resp_h":"203.0.113.10","id.resp_p":53,"proto":"udp","trans_id":4660,"query":"phase3.example","qclass":1,"qclass_name":"C_INTERNET","qtype":1,"qtype_name":"A","AA":false,"TC":false,"RD":true,"RA":false,"Z":0,"rejected":false,"opcode":0,"opcode_name":"query"}
+{"ts":1794914789.382473,"uid":"Co68xd2hy9JfdEZoOi","id.orig_h":"10.10.1.2","id.orig_p":59741,"id.resp_h":"203.0.113.10","id.resp_p":53,"proto":"udp","trans_id":4660,"query":"phase3.example","qclass":1,"qclass_name":"C_INTERNET","qtype":1,"qtype_name":"A","AA":false,"TC":false,"RD":true,"RA":false,"Z":0,"rejected":false,"opcode":0,"opcode_name":"query"}
 === ssl.log tail ===
-{"ts":1794914253.257952,"uid":"CHdyWt3ap5VUNPCBb4","id.orig_h":"10.10.1.2","id.orig_p":44246,"id.resp_h":"203.0.113.10","id.resp_p":443,"version":"TLSv13","cipher":"TLS_AES_256_GCM_SHA384","curve":"x25519","server_name":"phase3.example","resumed":false,"established":true,"ssl_history":"CsiI"}
+{"ts":1794914789.406727,"uid":"CZEKru4hlunZ3lFSd1","id.orig_h":"10.10.1.2","id.orig_p":51106,"id.resp_h":"203.0.113.10","id.resp_p":443,"version":"TLSv13","cipher":"TLS_AES_256_GCM_SHA384","curve":"x25519","server_name":"phase3.example","resumed":false,"established":true,"ssl_history":"CsiI"}
 === http.log tail ===
-{"ts":1794914233.090697,"uid":"CajamW2ZYTM7O4L9fl","id.orig_h":"10.10.1.2","id.orig_p":43332,"id.resp_h":"203.0.113.10","id.resp_p":80,"trans_depth":1,"method":"GET","host":"203.0.113.10","uri":"/","version":"1.0","user_agent":"curl/8.5.0","request_body_len":0,"response_body_len":17,"status_code":200,"status_msg":"OK","tags":[],"resp_fuids":["FDgXXx1JxUT7G94Uoe"],"resp_mime_types":["text/plain"]}
-{"ts":1794914233.11138,"uid":"CFxCRo32Usmke708i","id.orig_h":"10.10.1.2","id.orig_p":43344,"id.resp_h":"203.0.113.10","id.resp_p":80,"trans_depth":1,"method":"GET","host":"203.0.113.10","uri":"/phase3-pass-test","version":"1.0","user_agent":"curl/8.5.0","request_body_len":0,"response_body_len":19,"status_code":200,"status_msg":"OK","tags":[],"resp_fuids":["Fal7Ls2BNmNMkiS3Y5"],"resp_mime_types":["text/plain"]}
+{"ts":1794914769.221782,"uid":"CnxR091Oc9xO92vFm6","id.orig_h":"10.10.1.2","id.orig_p":53510,"id.resp_h":"203.0.113.10","id.resp_p":80,"trans_depth":1,"method":"GET","host":"203.0.113.10","uri":"/","version":"1.0","user_agent":"curl/8.5.0","request_body_len":0,"response_body_len":17,"status_code":200,"status_msg":"OK","tags":[],"resp_fuids":["FaajT34oF5gNdOpMHj"],"resp_mime_types":["text/plain"]}
+{"ts":1794914769.235871,"uid":"CJi7Fm13jEcygEjISj","id.orig_h":"10.10.1.2","id.orig_p":53526,"id.resp_h":"203.0.113.10","id.resp_p":80,"trans_depth":1,"method":"GET","host":"203.0.113.10","uri":"/phase3-pass-test","version":"1.0","user_agent":"curl/8.5.0","request_body_len":0,"response_body_len":19,"status_code":200,"status_msg":"OK","tags":[],"resp_fuids":["F0CJtl1ER7nGhagzrd"],"resp_mime_types":["text/plain"]}
 === tls client ===
 depth=0 CN = phase3.example
 verify error:num=18:self-signed certificate

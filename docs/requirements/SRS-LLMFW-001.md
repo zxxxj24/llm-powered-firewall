@@ -435,7 +435,7 @@ PostgreSQL 存事件、任务、策略、执行、分析队列；原始日志独
 - 统一事件/原生 ID/查询/证据；
 - 事件置信度分流/低置信度队列；
 - 5 条 Suricata 原生 drop；
-- 后端 88 tests；lab 16 PASS + 1 NOTE（NOTE 为证据目录说明，非缺陷）。
+- 后端 88 tests；lab 17 PASS + 1 NOTE（NOTE 为证据目录说明，非缺陷）。
 
 **已由 Step 1 解决（迁移 0006）**
 

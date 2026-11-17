@@ -1,0 +1,25 @@
+=== policies ===
+ source |  state  | count 
+--------+---------+-------
+ api    | revoked |     1
+ llm    | revoked |     1
+ zeek   | expired |     1
+(3 rows)
+
+=== events ===
+  source  | count 
+----------+-------
+ policy   |     5
+ suricata |    87
+ zeek     |    69
+(3 rows)
+
+=== service pids ===
+your 131072x1 screen size is bogus. expect trouble
+root         295       1  0 18:45 ?        00:00:21 /usr/bin/suricata -c /etc/suricata/suricata.yaml --pidfile /var/run/suricata.pid --af-packet -D -vvv
+root        8296    7901  0 19:25 pts/5    00:00:01 /opt/phase3-venv/bin/python3 /opt/phase3-venv/bin/uvicorn backend.main:app --host 127.0.0.1 --port 8100
+root        8297    7901  1 19:25 pts/5    00:00:01 /opt/phase3-venv/bin/python /mnt/d/Code_WorkSpace/llm-powered-firewall/backend/realtime/collector.py --config /mnt/d/Code_WorkSpace/llm-powered-firewall/gateway/lab/config/collector.json
+root        8298    7901  1 19:25 pts/5    00:00:02 /opt/phase3-venv/bin/python /mnt/d/Code_WorkSpace/llm-powered-firewall/gateway/policy_executor/executor.py --config /mnt/d/Code_WorkSpace/llm-powered-firewall/gateway/lab/config/executor.json
+root        8299    7901  0 19:25 pts/5    00:00:01 /opt/phase3-venv/bin/python /mnt/d/Code_WorkSpace/llm-powered-firewall/gateway/policy_detector/detector.py --config /mnt/d/Code_WorkSpace/llm-powered-firewall/gateway/lab/config/detector.json
+root        8646    7901  2 19:28 pts/5    00:00:00 /opt/zeek/bin/zeek -i zeek0 -C /mnt/d/Code_WorkSpace/llm-powered-firewall/gateway/zeek/realtime.zeek
+root        8693    7901  0 19:28 ?        00:00:00 suricata -c /etc/suricata/phase3-lab.yaml -s /etc/suricata/rules/inline-test.rules -l /var/log/phase3-lab/suricata --pidfile /var/run/phase3-lab/suricata.pid -k none --af-packet -D

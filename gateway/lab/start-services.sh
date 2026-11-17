@@ -43,10 +43,12 @@ install -m 0644 "$REPO/gateway/suricata/suricata-ips.yaml" /etc/suricata/phase3-
 mkdir -p /var/lib/suricata/data
 
 # HTTP targets: stderr logs are the target-side evidence for PASS/DROP.
-nohup ip netns exec p3lan python3 -m http.server 80 --bind 0.0.0.0 --directory /var/www/phase3 \
+# -u keeps stderr unbuffered so a log line lands the moment the request does;
+# otherwise the acceptance counts can lag behind the data plane.
+nohup ip netns exec p3lan python3 -u -m http.server 80 --bind 0.0.0.0 --directory /var/www/phase3 \
   >"$LAB_LOG/lan-http.log" 2>&1 &
 echo $! >"$PID_DIR/http.pid"
-nohup ip netns exec p3inet python3 -m http.server 80 --bind 0.0.0.0 --directory /var/www/phase3-inet \
+nohup ip netns exec p3inet python3 -u -m http.server 80 --bind 0.0.0.0 --directory /var/www/phase3-inet \
   >"$LAB_LOG/inet-http.log" 2>&1 &
 echo $! >"$PID_DIR/inet-http.pid"
 

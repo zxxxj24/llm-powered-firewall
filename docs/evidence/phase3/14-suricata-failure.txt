@@ -2,6 +2,6 @@
 === forwarding while Suricata is down (expected FAIL) ===
 suricata_down_curl=FAIL
 === restart Suricata ===
-suricata pid: 5943
+suricata pid: 8693
 === forwarding after restart ===
 suricata_up_curl=200

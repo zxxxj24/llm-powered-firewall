@@ -371,6 +371,14 @@ else
   record FAIL "Coraza 适配器/同步拒绝语义回归" "见 16-coraza.txt"
 fi
 
+echo "== LLM stub verdict closure =="
+"$REPO/gateway/lab/test-llm-stub-closure.sh" >"$EVID/17-llm-stub-closure.txt" 2>&1
+if grep -q "^result=PASS$" "$EVID/17-llm-stub-closure.txt"; then
+  record PASS "LLM stub 研判闭环（目标端无记录）" "见 17-llm-stub-closure.txt"
+else
+  record FAIL "LLM stub 研判闭环（目标端无记录）" "见 17-llm-stub-closure.txt"
+fi
+
 echo "== final status =="
 {
   echo "=== policies ==="
@@ -382,7 +390,7 @@ echo "== final status =="
     "select source,count(*) from security_events group by 1 order by 1;"
   echo "=== service pids ==="
   ps -ef | grep -E 'uvicorn|collector.py|executor.py|detector.py|suricata|zeek -i' | grep -v grep
-} >"$EVID/17-final-status.txt" 2>&1
+} >"$EVID/18-final-status.txt" 2>&1
 
 record NOTE "证据目录" "$EVID"
 echo

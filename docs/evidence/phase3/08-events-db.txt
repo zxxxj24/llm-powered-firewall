@@ -45,41 +45,41 @@
   "last_error": null,
   "batches": 95,
   "replayed_files": 0,
-  "updated_at": "2026-11-17T11:17:48.038045+00:00",
+  "updated_at": "2026-11-17T11:26:44.369243+00:00",
   "spool_pending_files": 0,
   "sources": {
     "suricata": {
       "path": "/var/log/phase3-lab/suricata/eve.json",
-      "inode": 33561480,
-      "offset": 56349,
+      "inode": 33561462,
+      "offset": 56347,
       "line_number": 19,
       "exists": true
     },
     "zeek-conn": {
       "path": "/var/log/phase3-lab/zeek/conn.log",
-      "inode": 33561489,
-      "offset": 2359,
+      "inode": 33561472,
+      "offset": 2360,
       "line_number": 6,
       "exists": true
     },
     "zeek-dns": {
       "path": "/var/log/phase3-lab/zeek/dns.log",
-      "inode": 33561491,
-      "offset": 353,
+      "inode": 33561483,
+      "offset": 355,
       "line_number": 1,
       "exists": true
     },
     "zeek-ssl": {
       "path": "/var/log/phase3-lab/zeek/ssl.log",
-      "inode": 33561494,
+      "inode": 33561477,
       "offset": 294,
       "line_number": 1,
       "exists": true
     },
     "zeek-http": {
       "path": "/var/log/phase3-lab/zeek/http.log",
-      "inode": 33561493,
-      "offset": 1612,
+      "inode": 33561476,
+      "offset": 1616,
       "line_number": 4,
       "exists": true
     },

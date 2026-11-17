@@ -65,13 +65,15 @@ Implemented / lab-verified:
   caveat that auto_block is a route, not proof of execution;
 - low-confidence `analysis_requests` queue;
 - 5 Suricata native drops, Zeek policy → dataset, Coraza native 403;
-- backend: 88 tests; full lab acceptance: 16 PASS + 1 NOTE, migration 0006;
+- backend: 88 tests; full lab acceptance: 17 PASS + 1 NOTE, migration 0006;
 - Step 1 decision contract: `pending → validated → approved → active` state machine,
   `approved_policies()` executor feed, `POST /api/v1/internal/llm/verdicts`,
   `security_events.event_confidence`, `analysis_requests.llm_confidence` / `llm_verdict`;
 - Step 2 bounded read-only tools and Step 3 stub closure: `StubLLMClient` ->
   policy centre -> `approved`, plus a shared intake path used by both the endpoint
-  and the worker.
+  and the worker;
+- lab check #17 (`17-llm-stub-closure.txt`): scripted stub verdict -> approved ->
+  dataset -> target-side delta 0 for the blocked client and 1 for the control client.
 
 Exists but not production-ready:
 
@@ -88,9 +90,6 @@ Exists but not production-ready:
 Not implemented:
 
 - LLM Agent tool loop (bounded multi-turn);
-- the Step 3 closure as a **lab network check** with target-side evidence; the
-  verdict→policy→`approved` half is covered by integration tests on real PostgreSQL,
-  but no lab acceptance item proves the stub verdict produces an observed block yet;
 - frontend LLM review page;
 - auth/RBAC/multi-tenancy;
 - HTTPS decryption;
@@ -110,7 +109,8 @@ Do **not** start with a fully autonomous Agent. Build the software closed loop f
    **done in Step 3** (`backend/llm/stub.py`, `llm_provider=stub`)
 5. end-to-end test: low-confidence event → verdict → policy → dynamic executor →
    independent target-side block; benign verdict → no block; failure → no block;
-   **integration half done**; the lab-level target-side check is still missing
+   **done** — lab check #17 proves the block via the target's own log (blocked client
+   adds no line, control client adds one)
 6. real model only after the contract and regression are stable;
 7. Agent multi-turn loop and evaluation after that.
 

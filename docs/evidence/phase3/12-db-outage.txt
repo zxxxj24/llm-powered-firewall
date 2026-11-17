@@ -4,12 +4,12 @@ events_before=82
 === forwarding while DB is down ===
 db_down_curl=404
 === spool files ===
-7
-pending-1794914332457-5543-2bcfa6d0.jsonl
-pending-1794914332966-5543-f4344e45.jsonl
-pending-1794914333977-5543-88f98da3.jsonl
+8
+pending-1794914869389-8297-3ae2d0e7.jsonl
+pending-1794914869899-8297-c1e9570a.jsonl
+pending-1794914870407-8297-acee0cd9.jsonl
 === restart PostgreSQL ===
-events_after=118
+events_after=119
 spool_after=0
 === forwarding after DB restart ===
 db_up_curl=200

@@ -3,37 +3,37 @@ Linux DESKTOP-GHHCRTL 6.6.87.2-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Th
 === p3gw ===
 lo               UNKNOWN        127.0.0.1/8 
 zeek0            UNKNOWN        
-lan0@if52        UP             
-wan0@if57        UP             
-mgmt0@if61       UP             192.0.2.2/24 
+lan0@if76        UP             
+wan0@if81        UP             
+mgmt0@if85       UP             192.0.2.2/24 
 lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
-zeek0            UNKNOWN        0e:82:4f:0f:95:b3 <BROADCAST,NOARP,UP,LOWER_UP> 
-lan0@if52        UP             4a:bc:39:17:22:f1 <BROADCAST,MULTICAST,UP,LOWER_UP> 
-wan0@if57        UP             e6:ce:7e:53:5c:f5 <BROADCAST,MULTICAST,UP,LOWER_UP> 
-mgmt0@if61       UP             72:27:69:cb:ef:c4 <BROADCAST,MULTICAST,UP,LOWER_UP> 
+zeek0            UNKNOWN        8e:bd:46:33:db:19 <BROADCAST,NOARP,UP,LOWER_UP> 
+lan0@if76        UP             4a:bc:39:17:22:f1 <BROADCAST,MULTICAST,UP,LOWER_UP> 
+wan0@if81        UP             e6:ce:7e:53:5c:f5 <BROADCAST,MULTICAST,UP,LOWER_UP> 
+mgmt0@if85       UP             72:27:69:cb:ef:c4 <BROADCAST,MULTICAST,UP,LOWER_UP> 
 === tc mirror ===
 filter protocol all pref 49152 matchall chain 0 
 filter protocol all pref 49152 matchall chain 0 handle 0x1 
   not_in_hw (rule hit 0)
 	action order 1: mirred (Egress Mirror to device zeek0) pipe
-	index 1 ref 1 bind 1 installed 9 sec used 9 sec
+	index 1 ref 1 bind 1 installed 12 sec used 12 sec
 	Action statistics:
 	Sent 0 bytes 0 pkt (dropped 0, overlimits 0 requeues 0) 
 	backlog 0b 0p requeues 0
 
 filter protocol all pref 49152 matchall chain 0 
 filter protocol all pref 49152 matchall chain 0 handle 0x1 
-  not_in_hw (rule hit 0)
+  not_in_hw (rule hit 1)
 	action order 1: mirred (Egress Mirror to device zeek0) pipe
-	index 2 ref 1 bind 1 installed 9 sec used 9 sec
+	index 2 ref 1 bind 1 installed 12 sec used 12 sec firstused 12 sec
 	Action statistics:
-	Sent 0 bytes 0 pkt (dropped 0, overlimits 0 requeues 0) 
+	Sent 40 bytes 1 pkt (dropped 0, overlimits 0 requeues 0) 
 	backlog 0b 0p requeues 0
 
 === Suricata AF_PACKET IPS startup ===
-[5508 - Suricata-Main] 2026-11-17 19:16:58 Info: af-packet: wan0: AF_PACKET IPS mode activated wan0->lan0
-[5508 - Suricata-Main] 2026-11-17 19:16:58 Info: af-packet: lan0: AF_PACKET IPS mode activated lan0->wan0
-[5508 - Suricata-Main] 2026-11-17 19:16:59 Notice: threads: Threads created -> RX: 2 W: 1 FM: 1 FR: 1   Engine started.
+[8262 - Suricata-Main] 2026-11-17 19:25:54 Info: af-packet: wan0: AF_PACKET IPS mode activated wan0->lan0
+[8262 - Suricata-Main] 2026-11-17 19:25:54 Info: af-packet: lan0: AF_PACKET IPS mode activated lan0->wan0
+[8262 - Suricata-Main] 2026-11-17 19:25:55 Notice: threads: Threads created -> RX: 2 W: 1 FM: 1 FR: 1   Engine started.
 === Suricata version/build ===
 This is Suricata version 7.0.17 RELEASE
 This is Suricata version 7.0.17 RELEASE

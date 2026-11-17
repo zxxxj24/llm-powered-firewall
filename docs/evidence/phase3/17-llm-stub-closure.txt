@@ -1,0 +1,40 @@
+result=PASS
+queued=1
+worker={"status": "ok", "provider": "stub", "queued": 3, "processed": 1, "approved": 1, "rejected": 0, "failed": 0}
+approved_state=approved
+active_state=active
+enforcement_state=applied
+dataset_lookup={"message": "item found in set", "return": "OK"} 
+blocked_curl=FAIL
+blocked_target_delta=0
+control_ip_curl=200
+control_target_delta=1
+revoke_http=200
+final_state=revoked
+restored_curl=200
+=== policy ===
+              policy_id               | source |  state  | confidence | evidence_event_id  | ttl_seconds 
+--------------------------------------+--------+---------+------------+--------------------+-------------
+ 2289ef78-1bf9-48e2-a148-e74af6c2df9e | llm    | revoked |       0.95 | llm-stub-closure-1 |         300
+(1 row)
+
+=== analysis request ===
+      event_id      |  status   | confidence | event_confidence | llm_confidence | llm_verdict |  model   | prompt_version 
+--------------------+-----------+------------+------------------+----------------+-------------+----------+----------------
+ llm-stub-closure-1 | completed |        0.6 |              0.6 |           0.95 | malicious   | stub-llm | stub-v1
+(1 row)
+
+=== enforcement ===
+              policy_id               |     executor     |              target              |  state  |                                                                        result                                                                        
+--------------------------------------+------------------+----------------------------------+---------+------------------------------------------------------------------------------------------------------------------------------------------------------
+ 2289ef78-1bf9-48e2-a148-e74af6c2df9e | suricata-dataset | dataset:phase3_blocked:10.10.1.2 | applied | {"address": "10.10.1.2", "dataset": "phase3_blocked", "message": "data added", "executor": "suricata-dataset", "verified": true, "ttl_seconds": 300}
+ 2289ef78-1bf9-48e2-a148-e74af6c2df9e | suricata-dataset | dataset:phase3_blocked:10.10.1.2 | revoked | {"address": "10.10.1.2", "dataset": "phase3_blocked", "deleted": true, "message": "data removed", "executor": "suricata-dataset"}
+(2 rows)
+
+=== target log tail ===
+203.0.113.1 - - [17/Nov/2026 19:28:00] "GET / HTTP/1.1" 200 -
+203.0.113.1 - - [17/Nov/2026 19:28:00] "GET / HTTP/1.1" 200 -
+203.0.113.1 - - [17/Nov/2026 19:28:04] "GET / HTTP/1.1" 200 -
+203.0.113.1 - - [17/Nov/2026 19:28:18] "GET / HTTP/1.1" 200 -
+203.0.113.1 - - [17/Nov/2026 19:28:32] "GET / HTTP/1.1" 200 -
+203.0.113.1 - - [17/Nov/2026 19:28:35] "GET / HTTP/1.1" 200 -

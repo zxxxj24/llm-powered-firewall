@@ -14,4 +14,5 @@ PASS             | Zeek 退出不影响 Suricata 转发       | 见 13-zeek-fail
 PASS             | Suricata 退出为 fail-closed，重启恢复 | 见 14-suricata-failure.txt
 PASS             | 原有离线 PCAP 检测                   | 见 15-offline.txt
 PASS             | Coraza 适配器/同步拒绝语义回归  | pytest 1 passed；未重启 Caddy 容器
+PASS             | LLM stub 研判闭环（目标端无记录） | 见 17-llm-stub-closure.txt
 NOTE             | 证据目录                               | /mnt/d/Code_WorkSpace/llm-powered-firewall/docs/evidence/phase3

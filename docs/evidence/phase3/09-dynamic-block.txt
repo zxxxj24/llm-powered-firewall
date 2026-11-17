@@ -1,15 +1,15 @@
 dataset_lookup={"message": "item found in set", "return": "OK"}
 curl_after_block=FAIL
 === policy ===
-              policy_id               | source | action | state  |                                             selector                                              |               evidence_event_id                |          expires_at           
---------------------------------------+--------+--------+--------+---------------------------------------------------------------------------------------------------+------------------------------------------------+-------------------------------
- 6697cdb9-d40e-4d80-ba1c-af17c8b98c4d | zeek   | block  | active | {"dst_ip": null, "src_ip": "10.10.1.2", "dst_port": null, "protocol": "any", "direction": "both"} | zeek:behavior:83d6008e9dd33fa84f91f63f9a071744 | 2026-11-17 19:18:25.287098+08
+              policy_id               | source | action | state  |                                             selector                                              |               evidence_event_id                |          expires_at          
+--------------------------------------+--------+--------+--------+---------------------------------------------------------------------------------------------------+------------------------------------------------+------------------------------
+ 2c5d49c2-52eb-4c76-bb31-62ff240699e2 | zeek   | block  | active | {"dst_ip": null, "src_ip": "10.10.1.2", "dst_port": null, "protocol": "any", "direction": "both"} | zeek:behavior:2a8484425a33542a4ec80e2505bfd16c | 2026-11-17 19:27:21.51553+08
 (1 row)
 
 === enforcement ===
               policy_id               |     executor     |              target              |  state  |                                                                       result                                                                        
 --------------------------------------+------------------+----------------------------------+---------+-----------------------------------------------------------------------------------------------------------------------------------------------------
- 6697cdb9-d40e-4d80-ba1c-af17c8b98c4d | suricata-dataset | dataset:phase3_blocked:10.10.1.2 | applied | {"address": "10.10.1.2", "dataset": "phase3_blocked", "message": "data added", "executor": "suricata-dataset", "verified": true, "ttl_seconds": 30}
+ 2c5d49c2-52eb-4c76-bb31-62ff240699e2 | suricata-dataset | dataset:phase3_blocked:10.10.1.2 | applied | {"address": "10.10.1.2", "dataset": "phase3_blocked", "message": "data added", "executor": "suricata-dataset", "verified": true, "ttl_seconds": 30}
 (1 row)
 
 === anomaly + policy events ===
@@ -20,12 +20,12 @@ curl_after_block=FAIL
 (2 rows)
 
 === dynamic drop alerts ===
-2026-11-17T19:17:55.432290+0800 PHASE3 dynamic blocked source blocked 10.10.1.2 -> 203.0.113.10
-2026-11-17T19:17:56.443369+0800 PHASE3 dynamic blocked source blocked 10.10.1.2 -> 203.0.113.10
-2026-11-17T19:17:57.467374+0800 PHASE3 dynamic blocked source blocked 10.10.1.2 -> 203.0.113.10
-2026-11-17T19:17:58.491327+0800 PHASE3 dynamic blocked source blocked 10.10.1.2 -> 203.0.113.10
-2026-11-17T19:17:59.515363+0800 PHASE3 dynamic blocked source blocked 10.10.1.2 -> 203.0.113.10
-2026-11-17T19:18:00.543395+0800 PHASE3 dynamic blocked source blocked 10.10.1.2 -> 203.0.113.10
+2026-11-17T19:26:51.740135+0800 PHASE3 dynamic blocked source blocked 10.10.1.2 -> 203.0.113.10
+2026-11-17T19:26:52.741327+0800 PHASE3 dynamic blocked source blocked 10.10.1.2 -> 203.0.113.10
+2026-11-17T19:26:53.769146+0800 PHASE3 dynamic blocked source blocked 10.10.1.2 -> 203.0.113.10
+2026-11-17T19:26:54.789191+0800 PHASE3 dynamic blocked source blocked 10.10.1.2 -> 203.0.113.10
+2026-11-17T19:26:55.813209+0800 PHASE3 dynamic blocked source blocked 10.10.1.2 -> 203.0.113.10
+2026-11-17T19:26:56.837186+0800 PHASE3 dynamic blocked source blocked 10.10.1.2 -> 203.0.113.10
 === detector/executor status ===
 {
   "conn_records": 37,
@@ -35,7 +35,7 @@ curl_after_block=FAIL
   "analysis_queued": 0,
   "fallback_blocks": 0,
   "last_error": null,
-  "updated_at": "2026-11-17T11:18:01.130034+00:00"
+  "updated_at": "2026-11-17T11:26:57.870040+00:00"
 }
 {
   "applied": 1,
@@ -44,6 +44,6 @@ curl_after_block=FAIL
   "failed": 0,
   "last_error": null,
   "dataset_ready": true,
-  "updated_at": "2026-11-17T11:18:01.377136+00:00",
+  "updated_at": "2026-11-17T11:26:57.614947+00:00",
   "reconciled_entries": 0
 }
