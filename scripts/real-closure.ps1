@@ -58,10 +58,15 @@ function Set-Key {
 
     $prev = $ErrorActionPreference
     $ErrorActionPreference = 'SilentlyContinue'
+    # PowerShell 5.1 pipes strings as UTF-8 *with BOM*; a BOM inside the key
+    # breaks the Authorization header downstream. Force BOM-less output.
+    $prevEncoding = $OutputEncoding
+    $OutputEncoding = New-Object System.Text.UTF8Encoding($false)
     try {
         $plain | & wsl.exe -u root -- bash -c 'cat > /root/.llm_key && chmod 600 /root/.llm_key' 2>&1 | Out-Null
         $code = $LASTEXITCODE
     } finally {
+        $OutputEncoding = $prevEncoding
         $ErrorActionPreference = $prev
     }
     $plain = $null

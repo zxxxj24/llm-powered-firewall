@@ -202,6 +202,19 @@ def test_missing_key_is_not_configured_not_a_crash() -> None:
         client.analyze(PAYLOAD)
 
 
+def test_api_key_bom_and_newline_are_stripped() -> None:
+    """A key copied from a file often carries a BOM; headers must stay ASCII."""
+    seen: dict = {}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen["auth"] = request.headers.get("authorization")
+        return _ok(_answer())
+
+    client = _client(handler, llm_api_key="\ufeffsk-test\r\n")
+    client.analyze(PAYLOAD)
+    assert seen["auth"] == "Bearer sk-test"
+
+
 def test_disabled_is_not_configured() -> None:
     client = _client(lambda request: _ok(_answer()), llm_enabled=False)
     with pytest.raises(LLMNotConfigured):

@@ -143,6 +143,10 @@ class LLMClient:
         self.base_url = (settings.llm_base_url or defaults.get("base_url", "")).strip()
         self.model = (settings.llm_model or defaults.get("model", "")).strip()
         self.prompt_version = settings.llm_prompt_version
+        # A key copied from a file often carries a UTF-8 BOM or a trailing
+        # newline; both make an HTTP header unsendable, so normalise here rather
+        # than failing with an opaque UnicodeEncodeError at request time.
+        self.api_key = (settings.llm_api_key or "").strip().lstrip("\ufeff").strip()
 
     @property
     def name(self) -> str:
@@ -156,7 +160,7 @@ class LLMClient:
             raise LLMNotConfigured(
                 f"LLM_PROVIDER {self.provider!r} is not one of {sorted(PROVIDER_DEFAULTS)}"
             )
-        if not self.settings.llm_api_key:
+        if not self.api_key:
             raise LLMNotConfigured("LLM_API_KEY is empty")
         if not self.base_url:
             raise LLMNotConfigured("LLM_BASE_URL is empty and the provider has no default")
@@ -188,7 +192,7 @@ class LLMClient:
             return client.post(
                 _endpoint(self.base_url),
                 headers={
-                    "Authorization": f"Bearer {self.settings.llm_api_key}",
+                    "Authorization": f"Bearer {self.api_key}",
                     "Content-Type": "application/json",
                 },
                 json=body,

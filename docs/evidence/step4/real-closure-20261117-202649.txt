@@ -1,0 +1,24 @@
+result=FAIL
+provider=deepseek model=deepseek-chat prompt=policy-v1
+worker={"status": "ok", "provider": "deepseek", "model": "deepseek-chat", "queued": 3, "processed": 1, "approved": 1, "rejected": 0, "failed": 0}
+verdict=malicious llm_confidence=0.97 event_confidence=0.85
+policy_state=active active_state=none
+enforcement_state=none
+dataset_lookup=none
+blocked_curl=n/a blocked_target_delta=n/a
+control_curl=n/a control_target_delta=n/a
+revoke_http=n/a final_state=none restored_curl=n/a
+=== policy ===
+ source | state  | confidence |                                             selector                                              |  created_by   
+--------+--------+------------+---------------------------------------------------------------------------------------------------+---------------
+ llm    | active |       0.97 | {"dst_ip": null, "src_ip": "10.10.1.2", "dst_port": null, "protocol": "any", "direction": "both"} | deepseek-chat
+(1 row)
+
+=== verdict ===
+ llm_verdict | llm_confidence | event_confidence |     model     | prompt_version 
+-------------+----------------+------------------+---------------+----------------
+ malicious   |           0.97 |             0.85 | deepseek-chat | policy-v1
+(1 row)
+
+=== target log tail ===
+Serving HTTP on 0.0.0.0 port 80 (http://0.0.0.0:80/) ...
