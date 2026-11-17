@@ -73,7 +73,12 @@ Implemented / lab-verified:
   policy centre -> `approved`, plus a shared intake path used by both the endpoint
   and the worker;
 - lab check #17 (`17-llm-stub-closure.txt`): scripted stub verdict -> approved ->
-  dataset -> target-side delta 0 for the blocked client and 1 for the control client.
+  dataset -> target-side delta 0 for the blocked client and 1 for the control client;
+- real model end to end (`docs/evidence/step4/real-verdict-2026-11-17.txt`):
+  `deepseek-chat` verdict `malicious/0.97` on a real SQLi event ->
+  `policies` row `source=llm, state=approved` for that source IP. Event confidence
+  stayed 0.85, LLM confidence 0.97, no cross-writing. The policy is **approved,
+  not active** — nothing was enforced by that run.
 
 Exists but not production-ready:
 
@@ -91,9 +96,9 @@ Exists but not production-ready:
 - `security_events.confidence` remains as a legacy compatibility column; new writes also
   set `event_confidence`, and the two always carry the *event* confidence, never the LLM's;
 - `POST /internal/llm/verdicts` is driven by the worker, which supports
-  `disabled | stub | deepseek | openai`; the stub drives the lab closure and a real
-  `deepseek-chat` call has produced smoke verdicts, but no key is configured in this
-  environment by default;
+  `disabled | stub | deepseek | openai`; the stub drives the lab closure and
+  `deepseek-chat` has produced both smoke verdicts and one real end-to-end policy.
+  No key is configured in this environment by default;
 - Step 2 tool layer (`backend/llm/tools.py`): `get_event`, `query_events`, `get_evidence`,
   `get_timeline`, all bounded and audited; not yet exposed to a multi-turn agent;
 - Compose management plane; lab data plane.

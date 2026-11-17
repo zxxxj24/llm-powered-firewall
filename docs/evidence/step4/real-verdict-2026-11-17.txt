@@ -1,0 +1,99 @@
+# Step 4 真实模型端到端运行（不是冒烟）
+
+## 目的
+
+验证**真实模型**（不是桩）的 verdict 能走完策略中心到授权态，并且两个置信度不互相污染。
+这一步**不需要带标签数据**，因此不受评测集缺失的阻塞。
+
+## 来源
+
+- 执行者：项目所有者本人在自己终端执行；agent 未持有 key
+- 输出：操作员粘贴的 worker 单行 JSON
+- 模型：`deepseek-chat`，提示词 `policy-v1`
+- 数据库：Compose 库 `llm_firewall`（`localhost:5433`）
+
+## 被测事件
+
+| 字段 | 值 |
+|---|---|
+| event_id | `suricata:00af81f7-715c-449b-8c60-29b647e12bc3:519` |
+| 类型 | suricata `ids_alert` / `sql_injection` |
+| 引擎动作 | `alert`（未拦截，确实需要研判） |
+| event_confidence | 0.85 → `llm_review` |
+| 请求 | `GET /api/v1/products?category=1 UNION SELECT username,password FROM users` |
+| 源/目的 | `203.0.113.45` → `203.0.113.80:8080` |
+
+该事件由**修复后**的 adapter 生成，payload 内含 `normalized_data.http`
+（uri / host / method / status / user_agent / content_type）。
+
+## 原始命令与输出
+
+```powershell
+.\.venv\Scripts\python.exe -m backend.llm.worker --once --event-id "suricata:00af81f7-715c-449b-8c60-29b647e12bc3:519"
+```
+
+```json
+{"status": "ok", "provider": "unknown", "queued": 43, "processed": 1, "approved": 1, "rejected": 0, "failed": 0}
+```
+
+`provider: "unknown"` 是 agent 的缺陷：`LLMClient` 当时没有 `name` 属性，worker 用
+`getattr(..., "unknown")` 兜底。已修复并补测试；不影响本次 verdict 的正确性。
+
+## 数据库核对（agent 只读查询）
+
+### analysis_requests
+
+| 列 | 值 |
+|---|---|
+| status | `completed` |
+| confidence（legacy） | **0.85** |
+| event_confidence | **0.85** |
+| llm_confidence | **0.97** |
+| llm_verdict | `malicious` |
+| model | `deepseek-chat` |
+| prompt_version | `policy-v1` |
+| usage.total_tokens | 1320（prompt 1170 / completion 150） |
+
+### policies
+
+| 列 | 值 |
+|---|---|
+| source | `llm` |
+| action / state | `block` / **`approved`** |
+| selector.src_ip | `203.0.113.45` |
+| ttl_seconds | 300 |
+| created_by | `deepseek-chat` |
+| evidence_event_id | 指向上述事件 |
+| dedupe_key | `llm:suricata:00af81f7-...:519` |
+
+### security_events
+
+| 列 | 值 |
+|---|---|
+| event_confidence | **0.85（未变）** |
+| decision_route | `llm_review` |
+| analysis_status | `completed` |
+
+## 结论
+
+**1. 真实模型 → 策略中心的链路通了。** 不是桩，是 `deepseek-chat` 实际返回的 verdict
+经 `submit_llm_verdict` 生成策略并走到 `approved`。
+
+**2. 两个置信度没有互相污染。** 事件侧始终 0.85，LLM 侧 0.97，分列不同字段；
+`policies.confidence` 记录的是 **LLM 置信度**（0.97），`analysis_requests.confidence`
+仍是**事件置信度**（0.85）。这正是 Step 1 拆分字段要达到的效果。
+
+**3. rationale 引用了真实证据**，不是复述规则名：
+
+> The HTTP request URI contains an explicit UNION SELECT injection targeting the
+> users table's username and password columns (category=1%20UNION%20SELECT...),
+> matching Suricata signature 'PHASE2 SQLi UNION SELECT' (SID 9000102).
+
+**4. 自动授权阈值生效。** 0.97 ≥ 0.90，直接 `approved`；若低于 0.90 应停在 `validated`。
+
+## 仍然不能说的话
+
+- 这**不是准确率**：单条事件，n=1；
+- 没有验证执行器是否真的下发（Compose 里没有运行 executor，本次也没有启动它）；
+- 策略停在 `approved`，**没有变成 `active`，也没有产生任何阻断**。这条策略只是"被授权"，
+  不代表"已生效"——正是 AGENTS 第 5 条强调的区别。

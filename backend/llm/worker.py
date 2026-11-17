@@ -154,6 +154,7 @@ def run_once(limit: int = 20, *, client=None, event_id: str | None = None) -> di
         return {
             "status": "ok",
             "provider": getattr(active_client, "name", "unknown"),
+            "model": getattr(active_client, "model", None),
             "queued": int(queued),
             "processed": processed,
             "approved": approved,

@@ -144,6 +144,11 @@ class LLMClient:
         self.model = (settings.llm_model or defaults.get("model", "")).strip()
         self.prompt_version = settings.llm_prompt_version
 
+    @property
+    def name(self) -> str:
+        """Provider name used in worker output and audit rows."""
+        return self.provider or "unknown"
+
     def _ensure_configured(self) -> None:
         if not self.settings.llm_enabled:
             raise LLMNotConfigured("LLM_ENABLED is false")

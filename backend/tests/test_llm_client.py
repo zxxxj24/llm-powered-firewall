@@ -82,6 +82,7 @@ def test_deepseek_defaults_fill_base_url_and_model() -> None:
     client = _client(lambda request: _ok(_answer()))
     assert client.base_url == "https://api.deepseek.com"
     assert client.model == "deepseek-chat"
+    assert client.name == "deepseek"
 
 
 def test_request_uses_prompt_and_chat_endpoint() -> None:
