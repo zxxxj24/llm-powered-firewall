@@ -78,7 +78,11 @@ Implemented / lab-verified:
   `deepseek-chat` verdict `malicious/0.97` on a real SQLi event ->
   `policies` row `source=llm, state=approved` for that source IP. Event confidence
   stayed 0.85, LLM confidence 0.97, no cross-writing. The policy is **approved,
-  not active** — nothing was enforced by that run.
+  not active** — nothing was enforced by that run;
+- **real model closure in the lab** (`docs/evidence/step4/real-closure-20261117-204031.txt`):
+  the same provider drove `approved -> active -> dataset hit`, the blocked client
+  produced no target-log line while the control client produced one, and revoke
+  restored access. This is the first run that covers model -> policy -> real block.
 
 Exists but not production-ready:
 

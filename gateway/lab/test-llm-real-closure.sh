@@ -195,8 +195,8 @@ fi
   echo "observed_state=${observed:-none} active_state=${active_state:-none}"
   echo "enforcement_state=${enforcement:-none}"
   echo "dataset_lookup=${dataset_lookup:-none}"
-  echo "blocked_curl=${blocked_curl:-n/a} blocked_target_delta=${blocked_delta:-n/a}"
-  echo "control_curl=${control_curl:-n/a} control_target_delta=${control_delta:-n/a}"
+  echo "blocked_curl=${blocked_curl:-refused-or-timeout} blocked_target_delta=${blocked_delta:-n/a}"
+  echo "control_curl=${control_curl:-refused-or-timeout} control_target_delta=${control_delta:-n/a}"
   echo "revoke_http=${revoke_http:-n/a} final_state=${final_state:-none} restored_curl=${restored_curl:-n/a}"
   echo "=== policy ==="
   psql -h 127.0.0.1 -U firewall -d "$DB" -P pager=off -c \
