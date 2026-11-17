@@ -1,0 +1,197 @@
+{
+  "generated_at": "2026-11-17T12:56:58.628824+00:00",
+  "model_requested": "deepseek-flash",
+  "prompt_version": "policy-v1",
+  "errors": 0,
+  "overall": {
+    "n": 20,
+    "tp": 0,
+    "fp": 0,
+    "fn": 1,
+    "tn": 19,
+    "uncertain_malicious": 1,
+    "uncertain_benign": 0,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "accuracy": 0.95
+  },
+  "by_attack_type": {
+    "scan": {
+      "n": 1,
+      "blocked": 0,
+      "recall": 0.0
+    }
+  },
+  "false_blocks": [],
+  "latency_ms": {
+    "p50": 1733,
+    "max": 3218
+  },
+  "tokens": {
+    "total": 21526,
+    "mean": 1076.3
+  },
+  "cases": [
+    {
+      "http_id": "HTTP-0001",
+      "truth": "benign",
+      "attack_type": "none",
+      "predicted": "benign",
+      "verdict": "benign",
+      "confidence": 0.95
+    },
+    {
+      "http_id": "HTTP-0002",
+      "truth": "benign",
+      "attack_type": "none",
+      "predicted": "benign",
+      "verdict": "benign",
+      "confidence": 0.93
+    },
+    {
+      "http_id": "HTTP-0003",
+      "truth": "benign",
+      "attack_type": "none",
+      "predicted": "benign",
+      "verdict": "benign",
+      "confidence": 0.9
+    },
+    {
+      "http_id": "HTTP-0004",
+      "truth": "benign",
+      "attack_type": "none",
+      "predicted": "benign",
+      "verdict": "benign",
+      "confidence": 0.92
+    },
+    {
+      "http_id": "HTTP-0005",
+      "truth": "benign",
+      "attack_type": "none",
+      "predicted": "benign",
+      "verdict": "benign",
+      "confidence": 0.9
+    },
+    {
+      "http_id": "HTTP-0006",
+      "truth": "benign",
+      "attack_type": "none",
+      "predicted": "benign",
+      "verdict": "benign",
+      "confidence": 0.9
+    },
+    {
+      "http_id": "HTTP-0007",
+      "truth": "benign",
+      "attack_type": "none",
+      "predicted": "benign",
+      "verdict": "benign",
+      "confidence": 0.62
+    },
+    {
+      "http_id": "HTTP-0008",
+      "truth": "benign",
+      "attack_type": "none",
+      "predicted": "benign",
+      "verdict": "benign",
+      "confidence": 0.93
+    },
+    {
+      "http_id": "HTTP-0009",
+      "truth": "benign",
+      "attack_type": "none",
+      "predicted": "benign",
+      "verdict": "benign",
+      "confidence": 0.88
+    },
+    {
+      "http_id": "HTTP-0010",
+      "truth": "benign",
+      "attack_type": "none",
+      "predicted": "benign",
+      "verdict": "benign",
+      "confidence": 0.62
+    },
+    {
+      "http_id": "HTTP-0011",
+      "truth": "benign",
+      "attack_type": "none",
+      "predicted": "benign",
+      "verdict": "benign",
+      "confidence": 0.7
+    },
+    {
+      "http_id": "HTTP-0012",
+      "truth": "benign",
+      "attack_type": "none",
+      "predicted": "benign",
+      "verdict": "benign",
+      "confidence": 0.6
+    },
+    {
+      "http_id": "HTTP-0013",
+      "truth": "benign",
+      "attack_type": "none",
+      "predicted": "benign",
+      "verdict": "benign",
+      "confidence": 0.92
+    },
+    {
+      "http_id": "HTTP-0014",
+      "truth": "benign",
+      "attack_type": "none",
+      "predicted": "benign",
+      "verdict": "benign",
+      "confidence": 0.85
+    },
+    {
+      "http_id": "HTTP-0015",
+      "truth": "benign",
+      "attack_type": "none",
+      "predicted": "benign",
+      "verdict": "benign",
+      "confidence": 0.85
+    },
+    {
+      "http_id": "HTTP-0016",
+      "truth": "benign",
+      "attack_type": "none",
+      "predicted": "benign",
+      "verdict": "benign",
+      "confidence": 0.7
+    },
+    {
+      "http_id": "HTTP-0017",
+      "truth": "benign",
+      "attack_type": "none",
+      "predicted": "benign",
+      "verdict": "benign",
+      "confidence": 0.88
+    },
+    {
+      "http_id": "HTTP-0018",
+      "truth": "benign",
+      "attack_type": "none",
+      "predicted": "benign",
+      "verdict": "benign",
+      "confidence": 0.9
+    },
+    {
+      "http_id": "HTTP-0019",
+      "truth": "benign",
+      "attack_type": "none",
+      "predicted": "benign",
+      "verdict": "benign",
+      "confidence": 0.82
+    },
+    {
+      "http_id": "HTTP-0020",
+      "truth": "malicious",
+      "attack_type": "scan",
+      "predicted": "uncertain",
+      "verdict": "suspicious",
+      "confidence": 0.6
+    }
+  ]
+}

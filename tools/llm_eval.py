@@ -116,10 +116,18 @@ def metrics(pairs: list[dict[str, Any]]) -> dict[str, Any]:
         else:
             tn += 1
 
-    precision = tp / (tp + fp) if tp + fp else 0.0
+    precision = tp / (tp + fp) if tp + fp else None
     recall = tp / (tp + fn) if tp + fn else 0.0
-    f1 = 2 * precision * recall / (precision + recall) if precision + recall else 0.0
+    f1 = (
+        2 * precision * recall / (precision + recall)
+        if precision is not None and (precision + recall)
+        else None
+    )
     total = tp + fp + fn + tn
+    # A block is not the only useful outcome: an event flagged as suspicious or
+    # unknown goes to a human instead of being silently accepted.
+    flagged_attacks = tp + uncertain_malicious
+    silent_misses = fn - uncertain_malicious
     return {
         "n": total,
         "tp": tp,
@@ -128,10 +136,14 @@ def metrics(pairs: list[dict[str, Any]]) -> dict[str, Any]:
         "tn": tn,
         "uncertain_malicious": uncertain_malicious,
         "uncertain_benign": uncertain_benign,
-        "precision": round(precision, 4),
+        "precision": round(precision, 4) if precision is not None else None,
         "recall": round(recall, 4),
-        "f1": round(f1, 4),
+        "f1": round(f1, 4) if f1 is not None else None,
         "accuracy": round((tp + tn) / total, 4) if total else 0.0,
+        "flagged_attacks": flagged_attacks,
+        "flagged_rate": round(flagged_attacks / (tp + fn), 4) if tp + fn else 0.0,
+        "silent_misses": silent_misses,
+        "silent_miss_rate": round(silent_misses / (tp + fn), 4) if tp + fn else 0.0,
     }
 
 
@@ -201,6 +213,10 @@ def run(cases: list[dict[str, Any]], client, *, limit: int | None = None) -> dic
     }
 
 
+def _fmt(value: Any) -> str:
+    return "未定义" if value is None else str(value)
+
+
 def render(result: dict[str, Any]) -> str:
     o = result["overall"]
     lines = [
@@ -212,12 +228,16 @@ def render(result: dict[str, Any]) -> str:
         "",
         "| 指标 | 值 |",
         "|---|---|",
-        f"| precision | {o['precision']} |",
-        f"| recall | {o['recall']} |",
-        f"| F1 | {o['f1']} |",
+        f"| precision | {_fmt(o['precision'])} |",
+        f"| recall（真正阻断） | {o['recall']} |",
+        f"| F1 | {_fmt(o['f1'])} |",
         f"| accuracy | {o['accuracy']} |",
         f"| TP / FP / FN / TN | {o['tp']} / {o['fp']} / {o['fn']} / {o['tn']} |",
         f"| 不确定（恶意/良性） | {o['uncertain_malicious']} / {o['uncertain_benign']} |",
+        f"| **标记率**（malicious + 不确定） | {o['flagged_rate']}（{o['flagged_attacks']} 条） |",
+        f"| **静默漏过**（判 benign 的攻击） | {o['silent_miss_rate']}（{o['silent_misses']} 条） |",
+        "",
+        "> `precision` 为「未定义」表示该轮没有任何 positive 预测，不是 0。",
         "",
         "## 按攻击类型的召回",
         "",

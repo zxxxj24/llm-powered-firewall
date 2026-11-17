@@ -77,6 +77,34 @@ def test_metrics_counts_confusion_and_penalises_uncertain() -> None:
     assert m["precision"] == 0.5
     assert m["recall"] == 0.5
     assert m["f1"] == 0.5
+    # One attack blocked + one flagged uncertain = both surfaced to a human.
+    assert m["flagged_rate"] == 1.0
+    assert m["silent_misses"] == 0
+
+
+def test_precision_is_undefined_without_any_positive_prediction() -> None:
+    """A cautious model that never blocks must not be shown precision 0."""
+    pairs = [
+        {"truth": "malicious", "predicted": "uncertain"},
+        {"truth": "benign", "predicted": "benign"},
+    ]
+    m = metrics(pairs)
+    assert m["precision"] is None
+    assert m["f1"] is None
+    assert m["silent_misses"] == 0
+    assert m["flagged_rate"] == 1.0
+
+
+def test_silent_miss_is_counted_separately_from_uncertainty() -> None:
+    pairs = [
+        {"truth": "malicious", "predicted": "benign"},
+        {"truth": "malicious", "predicted": "uncertain"},
+        {"truth": "benign", "predicted": "benign"},
+    ]
+    m = metrics(pairs)
+    assert m["silent_misses"] == 1
+    assert m["silent_miss_rate"] == 0.5
+    assert m["flagged_rate"] == 0.5
 
 
 def test_run_reports_per_attack_recall_and_false_blocks() -> None:
@@ -101,9 +129,11 @@ def test_render_states_the_boundaries() -> None:
             "prompt_version": "policy-v1",
             "errors": 0,
             "overall": {
-                "n": 4, "tp": 1, "fp": 1, "fn": 1, "tn": 1,
+                "n": 4, "tp": 1, "fp": 0, "fn": 1, "tn": 1,
                 "uncertain_malicious": 0, "uncertain_benign": 0,
-                "precision": 0.5, "recall": 0.5, "f1": 0.5, "accuracy": 0.5,
+                "precision": 1.0, "recall": 0.5, "f1": 0.6667, "accuracy": 0.5,
+                "flagged_attacks": 1, "flagged_rate": 0.5,
+                "silent_misses": 1, "silent_miss_rate": 0.5,
             },
             "by_attack_type": {"sql_injection": {"n": 1, "blocked": 1, "recall": 1.0}},
             "false_blocks": [],

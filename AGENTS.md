@@ -65,7 +65,7 @@ Implemented / lab-verified:
   caveat that auto_block is a route, not proof of execution;
 - low-confidence `analysis_requests` queue;
 - 5 Suricata native drops, Zeek policy → dataset, Coraza native 403;
-- backend: 123 tests; full lab acceptance: 17 PASS + 1 NOTE, migration 0006;
+- backend: 132 tests; full lab acceptance: 17 PASS + 1 NOTE, migration 0006;
 - Step 1 decision contract: `pending → validated → approved → active` state machine,
   `approved_policies()` executor feed, `POST /api/v1/internal/llm/verdicts`,
   `security_events.event_confidence`, `analysis_requests.llm_confidence` / `llm_verdict`;
@@ -82,7 +82,13 @@ Implemented / lab-verified:
 - **real model closure in the lab** (`docs/evidence/step4/real-closure-20261117-204031.txt`):
   the same provider drove `approved -> active -> dataset hit`, the blocked client
   produced no target-log line while the control client produced one, and revoke
-  restored access. This is the first run that covers model -> policy -> real block.
+  restored access. This is the first run that covers model -> policy -> real block;
+- **first accuracy baseline** (`docs/evidence/step4/eval-20261117-130429*.md`), 200
+  synthetic HTTP requests, `deepseek-flash`, `policy-v1`: precision **1.0** (zero
+  false blocks), recall **0.283**, flagged rate 0.69, silent miss 0.31. Misses
+  cluster in attacks that are only visible across time (scan, brute force, C2,
+  exfiltration); SQLi/XSS, which show up in one request, score 0.84/0.50. The
+  verdict input is a single request, so this is an evidence gap, not a prompt bug.
 
 Exists but not production-ready:
 
@@ -92,7 +98,8 @@ Exists but not production-ready:
   run1 4/5 (harness bug), run2 4/5 (HTTP evidence missing from the alert adapter),
   run3 **25/25 over 5 repeats** after both fixes. Prompt injection was not fooled in
   any run. This is smoke only: contract compliance and injection resistance.
-  **No accuracy evaluation exists** — never report precision/recall from it;
+  The accuracy baseline is synthetic-only; never present its numbers as
+  real-world accuracy;
 - policy centre supports dynamic source-IP block, whitelist, TTL, revoke, enforcement audit.
   `POLICY_WHITELIST` now defaults to loopback (`127.0.0.0/8,::1/128`) in both the
   application and Compose, and the API logs a warning when the parsed list is empty
@@ -132,8 +139,10 @@ Do **not** start with a fully autonomous Agent. Build the software closed loop f
    **done** — lab check #17 proves the block via the target's own log (blocked client
    adds no line, control client adds one)
 6. real model only after the contract and regression are stable;
-   **done in Step 4** — `deepseek-chat` drove a verified block in the lab. Still
-   missing: a labelled evaluation set, so there is no accuracy number;
+   **done in Step 4** — `deepseek-flash` drove a verified block in the lab, and a
+   first accuracy baseline exists on the synthetic set (precision 1.0 / recall 0.28).
+   What is still missing is a **labelled real-traffic** set, so there is no
+   real-world accuracy number;
 7. Agent multi-turn loop and evaluation after that.
 
 ## 5. Canonical documents
