@@ -29,6 +29,7 @@ services:
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-firewall}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env}@db:5432/${POSTGRES_DB:-llm_firewall}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080,http://localhost:5173}
       ENVIRONMENT: ${ENVIRONMENT:-production}
+      FIREWALL_MODE: ${FIREWALL_MODE:-shadow}
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
       SQL_ECHO: ${SQL_ECHO:-false}
       DATA_ROOT: /data
@@ -158,6 +159,8 @@ services:
     container_name: llm-firewall-frontend
     ports:
       - "${FRONTEND_PORT:-8080}:80"
+    volumes:
+      - ./docs/evidence/web-waf:/usr/share/nginx/html/evidence:ro
     depends_on:
       backend:
         condition: service_healthy

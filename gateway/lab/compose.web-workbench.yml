@@ -1,0 +1,20 @@
+services:
+  policy-center:
+    networks:
+      management:
+        aliases: [backend]
+      storage:
+
+  workbench:
+    build: ../../frontend
+    ports:
+      - "127.0.0.1:${WEB_WORKBENCH_PORT:-8185}:80"
+    volumes:
+      - ../../docs/evidence/web-waf:/usr/share/nginx/html/evidence:ro
+    networks: [management, workbench-ingress]
+    depends_on:
+      policy-center:
+        condition: service_healthy
+
+networks:
+  workbench-ingress:

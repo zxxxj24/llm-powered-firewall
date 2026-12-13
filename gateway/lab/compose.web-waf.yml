@@ -1,0 +1,37 @@
+name: llm-firewall-web-waf-lab
+
+services:
+  coraza:
+    image: ghcr.io/coreruleset/coraza-crs:4.25.2-caddy-alpine-lts
+    environment:
+      BACKEND: service-demo:8000
+      ACCESSLOG: /dev/stdout
+      CORAZA_RULE_ENGINE: "On"
+      CORAZA_AUDIT_ENGINE: "On"
+      CORAZA_AUDIT_LOG: /var/log/coraza/audit.log
+      CORAZA_AUDIT_LOG_FORMAT: JSON
+      CORAZA_REQ_BODY_ACCESS: "On"
+    ports:
+      - "127.0.0.1:${WEB_WAF_PORT:-8180}:8080"
+    volumes:
+      - ../../engines/coraza/rules:/opt/coraza/rules.d:ro
+    networks: [ingress, upstream]
+    depends_on:
+      service-demo:
+        condition: service_healthy
+
+  service-demo:
+    build:
+      context: ..
+      dockerfile: lab/service_demo/Dockerfile
+    networks: [upstream]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=2)"]
+      interval: 2s
+      timeout: 3s
+      retries: 10
+
+networks:
+  ingress:
+  upstream:
+    internal: true

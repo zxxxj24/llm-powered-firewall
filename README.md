@@ -1,6 +1,8 @@
 # LLM-Intelligent-Firewall
 
-**纯软件**的 LLM 增强型智能威胁检测与响应平台。项目不交付、不设计硬件设备；物理网卡、交换机/TAP、硬件 bypass/HA 属于部署方外部事项。软件可在 Linux/VM/容器/WSL/netns 中运行。
+**规则先行、LLM 补位、阻断前必须验证**的纯软件实时威胁检测与阻断系统。软件可在 Linux/VM/容器/WSL/netns 中运行。物理网卡、交换机/TAP、硬件 bypass/HA 属于部署方范围。
+
+首发使用 Coraza/CRS 在自建 Web 入口同步拦截。待处置告警异步研判，后端用固定 PostgreSQL 查询生成脱敏摘要，LLM 建议关闭、观测、限速或发起挑战。Zeek 提供可选的旁路上下文。整 IP 封禁作为已核验直接源的人工网络应急能力。研判中的请求沿用已生效规则。详见[完整技术方案](docs/architecture/VERIFIED_FIREWALL_SYSTEM_DESIGN.md)。
 
 当前仓库包含两条交付线：
 
@@ -24,8 +26,9 @@
 - **实时事件采集**：Suricata EVE、Zeek、Coraza 日志 → 幂等事件 → PostgreSQL，
   本地 spool 防丢；
 - **策略/执行审计**：TTL、白名单、撤销、执行结果、失败原因；
-- **原生规则置信度分流**：高置信度走原生 DROP/CRS/策略执行器，低置信度进入
-  `analysis_requests` LLM 队列，普通 telemetry 只记录；
+- **原生规则置信度分流**：原生 DROP/CRS 按已授权规则执行。中间置信度事件进入
+  `analysis_requests` 队列，普通遥测只记录；
+- **单事件 LLM 研判与源 IP 阻断**：真实模型已在隔离网关走通策略授权、dataset 应用、目标端验证和撤销恢复。默认部署关闭 LLM。见[实验记录](docs/evidence/step4/real-closure-20261117-204031.txt)；
 - **可选的部署辅助脚本**（接口预检/回滚）与 systemd 模板；这些不是硬件交付或验收项；
 - **原有离线 PCAP 检测仍保留**，三个引擎适配器和原始日志机制未被破坏。
 
@@ -37,8 +40,7 @@
 - 没有 HTTPS 解密/TLS 中间人；
 - 没有软件 HA/硬件 bypass；Suricata 退出时是 **fail-closed**，转发会中断；
 - 没有认证/RBAC/多租户；
-- LLM 实际研判未启用：队列/client/worker 骨架已存在，但 `LLM_ENABLED=false`，
-  没有模型/API key；低置信度事件会入队，不会伪造研判结果；LLM verdict 暂不自动生成策略；
+- 固定 SQL 上下文组装、摘要专用模型输入、HTTP 限速和人机验证及秒级响应验收仍待实现。
 - nftables 不能阻断 AF_PACKET IPS 已接管的转发帧，因此动态阻断使用
   **Suricata dataset**；nftables 只保留为主机栈/管理面的可选执行器。详见
   [gateway/README.md](gateway/README.md) 和
@@ -83,7 +85,7 @@ backend/
 ├── realtime/                # 实时 tail、幂等事件、spool、采集器
 ├── policy/                  # 策略中心服务、白名单、TTL
 ├── models/                  # SecurityEvent / DetectionTask / Policy / PolicyEnforcement
-├── migrations/              # 0001 / 0002 / 0003 / 0004_confidence_routing / 0005_native_identifiers
+├── migrations/              # 迁移到 0006_decision_contract
 └── tests/                   # 64 个 PostgreSQL 测试 + 真实引擎日志夹具
 
 gateway/                     # 第三步主机级数据面
@@ -174,7 +176,8 @@ severity/label、collector、decision_route、analysis_status 等过滤；
 - `0003_realtime_gateway`：实时事件来源字段、`policies`、`policy_enforcements`；
 - `0004_confidence_routing`：事件置信度/分流/分析状态、`analysis_requests` 低置信度 LLM 队列；
 - `0005_native_identifiers`：`suricata_flow_id`、`zeek_uid`、`coraza_transaction_id`
-  独立字段及查询索引；历史行按 source 回填。
+  独立字段及查询索引；历史行按 source 回填；
+- `0006_decision_contract`：独立的事件/模型置信度字段和动态策略审批状态。
 
 `security_events` 新增字段：`collector`、`ingest_time`、`ingress_interface`、
 `traffic_direction`、`action`、`verdict`、`flow_id`（legacy）、
@@ -224,11 +227,16 @@ npm run build
 | HTTPS 解密 | 未实现；Zeek/Coraza 只看到各自可见的元数据/明文请求 |
 | HA/bypass | 未实现；Suricata 退出为 fail-closed |
 | 认证/RBAC | 未实现，API 不应直接暴露公网 |
-| LLM 研判 | 占位，未接入 |
+| LLM 研判 | 隔离网关已验证单事件模型闭环。固定 SQL 聚合与阻断前独立证据验证为下一步 |
 
-## 9. 文档
+## 9. 主文档
 
-- [软件需求规格说明书 V1.1](docs/requirements/SRS-LLMFW-001.md)
+- [完整技术设计与验收方案](docs/architecture/VERIFIED_FIREWALL_SYSTEM_DESIGN.md)
+- [实施工作包与合并验收清单](docs/development/VERIFIED_FIREWALL_IMPLEMENTATION_PLAN.md)
+- [创赛评审及技术选型调研](docs/reports/INNOVATION_COMPETITION_TECH_DECISION_2026-12-02.md)
+
+### 部署手册与阶段归档
+
 - [项目全局记忆/不变量](AGENTS.md)
 - [第一阶段离线验收报告](docs/reports/phase1/06_PHASE1_COMPREHENSIVE_ACCEPTANCE.md)
 - [原生规则与置信度分流验收报告](docs/reports/phase4/PHASE4_NATIVE_RULES_ACCEPTANCE.md)
@@ -237,8 +245,6 @@ npm run build
 - [第三步开发与验收报告](docs/development/PHASE_03_DEVELOPMENT_REPORT.md)
 - [网关部署手册](gateway/README.md)
 - [架构审查（含第三步实施后复核）](docs/architecture/GATEWAY_ARCHITECTURE_AUDIT.md)
-- [目标架构设计 v2](docs/architecture/INTELLIGENT_FIREWALL_GATEWAY_DESIGN.md)
-- [实施路线图](docs/development/GATEWAY_IMPLEMENTATION_ROADMAP.md)
 - [架构修正记录](docs/development/GATEWAY_ARCHITECTURE_FIX_REPORT.md)
 - [第二阶段报告](docs/development/PHASE_02_DEVELOPMENT_REPORT.md)
 - [样本来源核查](docs/development/PHASE_02_SAMPLE_PROVENANCE.md)

@@ -7,8 +7,9 @@ the environment (Docker Compose, local shell, or the test harness).
 from __future__ import annotations
 
 from functools import lru_cache
+from typing import Literal
 
-from pydantic import Field, field_validator
+from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -36,6 +37,19 @@ class Settings(BaseSettings):
     log_level: str = "INFO"
     backend_host: str = "0.0.0.0"
     backend_port: int = 8000
+    # The Web Compose release selects shadow. Historical gateway scripts use legacy.
+    firewall_mode: Literal["legacy", "shadow", "soft_actions"] = "legacy"
+    service_control_service_id: str = Field(default="", max_length=64)
+    service_control_token_file: str = ""
+    service_control_ttl_seconds: int = Field(default=600, ge=5, le=600)
+    service_deterministic_limits: bool = True
+    web_review_mode: Literal["off", "shadow", "enforce"] = "off"
+    web_review_provider: Literal["stub", "threshold", "deepseek", "openai"] = "stub"
+    web_review_model: str = ""
+    web_review_base_url: str = ""
+    web_review_api_key: SecretStr = SecretStr("")
+    web_review_model_timeout: float = Field(default=4, gt=0, le=4)
+    web_review_stub_delay: float = Field(default=1.5, ge=0, le=10)
 
     # Phase-2 detection engines.  The backend talks HTTP to pinned engine
     # containers; it never receives a Docker socket or a host path.
@@ -76,6 +90,20 @@ class Settings(BaseSettings):
     llm_model: str = ""
     llm_prompt_version: str = "policy-v1"
     llm_timeout_seconds: float = 30.0
+
+    @model_validator(mode="after")
+    def _check_web_mode(self) -> Settings:
+        if self.firewall_mode != "legacy" and (
+            self.llm_enabled or self.llm_provider.strip().lower() == "stub"
+        ):
+            raise ValueError("Web mode requires the legacy LLM worker to be disabled")
+        if self.firewall_mode == "soft_actions" and not (
+            self.service_control_service_id and self.service_control_token_file
+        ):
+            raise ValueError("Soft actions require a service ID and service token file")
+        if self.web_review_mode != "off" and self.firewall_mode != "soft_actions":
+            raise ValueError("Web review requires the service policy centre")
+        return self
 
     @field_validator("log_level")
     @classmethod

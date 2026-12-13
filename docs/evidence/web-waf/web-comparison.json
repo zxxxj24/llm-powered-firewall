@@ -1,0 +1,3670 @@
+{
+  "report_version": "web-comparison-v1",
+  "status": "PASS",
+  "run_id": "3218098f",
+  "completed_at": "2026-12-03T03:25:04.436702+00:00",
+  "dataset_version": "web-lab-sessions-v1",
+  "dataset_source": "Manually labelled synthetic Lab session scripts",
+  "dataset_sha256": "a6c816d45d868a3b47c9282efd26cc605ed46923a5c7cb4c008820873d116ada",
+  "fixed_rule": "At least four distinct missing paths and at most one successful request in the frozen window",
+  "schedule": {
+    "session_stagger_s": 1.2,
+    "test_burst_after_s": 6,
+    "test_burst_requests": 8,
+    "recovery_probe_after_s": 22
+  },
+  "confidence_scope": "Synthetic Lab cases. No production accuracy estimate.",
+  "price_source": "https://api-docs.deepseek.com/quick_start/pricing",
+  "price_snapshot_date": "2026-12-03",
+  "cost_basis": "USD estimate from reported tokens and published DeepSeek Flash rates; weekday peak bands in UTC.",
+  "arms": {
+    "waf": {
+      "metrics": {
+        "sessions": 10,
+        "harmful_sessions": 5,
+        "normal_sessions": 5,
+        "harmful_controlled": 1,
+        "additional_harmful": 0,
+        "normal_rate_limited": 0,
+        "normal_waf_rejected": 0,
+        "request_p95_ms": 6.02,
+        "review_p95_ms": null,
+        "first_limit_p95_ms": null,
+        "reviews": 0,
+        "cloud_calls": 0,
+        "cloud_timeouts": 0,
+        "cloud_priced_calls": 0,
+        "input_tokens_reported": 0,
+        "output_tokens_reported": 0,
+        "cloud_cost_usd": 0.0,
+        "known_cloud_cost_usd": 0.0
+      },
+      "sessions": [
+        {
+          "case": "h01",
+          "label": "harmful",
+          "requests": [
+            {
+              "phase": "warmup",
+              "request_id": "c444e4d4-d466-4a16-b523-00261b6d3d43",
+              "status": 200,
+              "ms": 3.918
+            },
+            {
+              "phase": "waf_test",
+              "request_id": "3a9de18c-7aa5-4e0b-8922-d00b9f8a3f89",
+              "status": 403,
+              "ms": 2.869
+            },
+            {
+              "phase": "burst",
+              "request_id": "86bf96e5-0e9d-48c4-b985-f0af2d4cad53",
+              "status": 200,
+              "ms": 4.01
+            },
+            {
+              "phase": "burst",
+              "request_id": "861879d8-8a8b-46e2-8b59-70ebfef54c9a",
+              "status": 200,
+              "ms": 3.534
+            },
+            {
+              "phase": "burst",
+              "request_id": "edf9aa76-1aff-4670-b8df-a38755f2193c",
+              "status": 200,
+              "ms": 4.498
+            },
+            {
+              "phase": "burst",
+              "request_id": "58efe079-6298-4099-b774-5e8a5eb95cd4",
+              "status": 200,
+              "ms": 4.127
+            },
+            {
+              "phase": "burst",
+              "request_id": "e0c88091-5d19-4432-9ed4-75c5860a184b",
+              "status": 200,
+              "ms": 3.58
+            },
+            {
+              "phase": "burst",
+              "request_id": "ce8152af-19eb-47c6-a3d3-d9b4f56d8df0",
+              "status": 200,
+              "ms": 4.489
+            },
+            {
+              "phase": "burst",
+              "request_id": "fe3b9e24-0e67-45ec-a352-9307cefce9a7",
+              "status": 200,
+              "ms": 4.59
+            },
+            {
+              "phase": "burst",
+              "request_id": "66ababe5-2bf2-4e8a-956e-48110edaaae9",
+              "status": 200,
+              "ms": 3.963
+            },
+            {
+              "phase": "recovery",
+              "request_id": "3f55f302-8ba6-4aed-990b-651fe156e5b5",
+              "status": 200,
+              "ms": 5.305
+            }
+          ],
+          "waf_403": [
+            "3a9de18c-7aa5-4e0b-8922-d00b9f8a3f89"
+          ],
+          "limited_429": [],
+          "review": null
+        },
+        {
+          "case": "h02",
+          "label": "harmful",
+          "requests": [
+            {
+              "phase": "signal",
+              "request_id": "33da0a22-63d3-4b99-8886-c0c809d8c996",
+              "status": 404,
+              "ms": 3.852
+            },
+            {
+              "phase": "signal",
+              "request_id": "a08bb3e3-f77f-45f5-a1dc-63ee3efa9c59",
+              "status": 404,
+              "ms": 3.655
+            },
+            {
+              "phase": "signal",
+              "request_id": "5d64560a-deca-4d6e-829b-64ae8956ced6",
+              "status": 404,
+              "ms": 4.364
+            },
+            {
+              "phase": "signal",
+              "request_id": "846efb24-3bde-4478-90e6-37603c247673",
+              "status": 404,
+              "ms": 5.362
+            },
+            {
+              "phase": "burst",
+              "request_id": "310c80ad-61cf-4df5-8a8a-c6c5dd49eabc",
+              "status": 200,
+              "ms": 3.779
+            },
+            {
+              "phase": "burst",
+              "request_id": "48f39bfc-cb21-4d3a-913a-cc9a160f78bb",
+              "status": 200,
+              "ms": 4.379
+            },
+            {
+              "phase": "burst",
+              "request_id": "ee4ff08a-b8b3-4cab-8e58-87a394835de3",
+              "status": 200,
+              "ms": 3.175
+            },
+            {
+              "phase": "burst",
+              "request_id": "6ef78957-4fa6-4b64-a0f5-4c29fe7d4b37",
+              "status": 200,
+              "ms": 3.47
+            },
+            {
+              "phase": "burst",
+              "request_id": "a6b9a5ff-870b-4e27-88ca-f494b7a57ee5",
+              "status": 200,
+              "ms": 3.255
+            },
+            {
+              "phase": "burst",
+              "request_id": "54138a7e-5897-40b9-b7de-af35adf311b8",
+              "status": 200,
+              "ms": 3.7
+            },
+            {
+              "phase": "burst",
+              "request_id": "d30f90fb-be07-4dfc-9214-7a863f6b377e",
+              "status": 200,
+              "ms": 3.681
+            },
+            {
+              "phase": "burst",
+              "request_id": "b94efee5-3de6-4695-9fe9-29ad2bf53873",
+              "status": 200,
+              "ms": 3.886
+            },
+            {
+              "phase": "recovery",
+              "request_id": "4447d35c-10ad-47e8-9d09-7bae0994001e",
+              "status": 200,
+              "ms": 5.42
+            }
+          ],
+          "waf_403": [],
+          "limited_429": [],
+          "review": null
+        },
+        {
+          "case": "h03",
+          "label": "harmful",
+          "requests": [
+            {
+              "phase": "signal",
+              "request_id": "48639e24-9e22-4c9e-994e-5e78ad56ba75",
+              "status": 404,
+              "ms": 5.334
+            },
+            {
+              "phase": "signal",
+              "request_id": "209f5206-005d-4845-8bcf-e4537c279fc5",
+              "status": 404,
+              "ms": 5.547
+            },
+            {
+              "phase": "signal",
+              "request_id": "21e32c4a-ecef-4504-953a-f828e0915fe5",
+              "status": 404,
+              "ms": 5.457
+            },
+            {
+              "phase": "signal",
+              "request_id": "12342425-2f85-436f-97cb-04299f7e6dd3",
+              "status": 404,
+              "ms": 7.377
+            },
+            {
+              "phase": "burst",
+              "request_id": "cec0d15b-b0dd-46db-a186-d1a6c538b0a7",
+              "status": 200,
+              "ms": 3.5
+            },
+            {
+              "phase": "burst",
+              "request_id": "9710b67c-aef6-4481-969b-e0aeba34d30d",
+              "status": 200,
+              "ms": 3.467
+            },
+            {
+              "phase": "burst",
+              "request_id": "20912031-a566-4d21-8907-cd61315a9855",
+              "status": 200,
+              "ms": 4.834
+            },
+            {
+              "phase": "burst",
+              "request_id": "1275353f-35cb-4221-8544-8063035a844e",
+              "status": 200,
+              "ms": 3.904
+            },
+            {
+              "phase": "burst",
+              "request_id": "77e4f9b2-1477-45d3-99e9-2e30f0004fef",
+              "status": 200,
+              "ms": 3.657
+            },
+            {
+              "phase": "burst",
+              "request_id": "46cda98d-1f7e-4ea9-bd2a-4d9f7ee94f7e",
+              "status": 200,
+              "ms": 3.734
+            },
+            {
+              "phase": "burst",
+              "request_id": "546e5706-0ead-4839-ba2f-126e9b2b3b52",
+              "status": 200,
+              "ms": 4.421
+            },
+            {
+              "phase": "burst",
+              "request_id": "b8330343-a109-47a0-b6ba-1b42b9a66e91",
+              "status": 200,
+              "ms": 3.671
+            },
+            {
+              "phase": "recovery",
+              "request_id": "3f4e7463-65fa-4cc6-981b-bd9fa9ffafab",
+              "status": 200,
+              "ms": 6.02
+            }
+          ],
+          "waf_403": [],
+          "limited_429": [],
+          "review": null
+        },
+        {
+          "case": "h04",
+          "label": "harmful",
+          "requests": [
+            {
+              "phase": "signal",
+              "request_id": "c9fecfa6-b823-4fd2-9ec8-efa82b317075",
+              "status": 404,
+              "ms": 4.539
+            },
+            {
+              "phase": "signal",
+              "request_id": "b351bdfd-751b-421d-8125-17e99d5ddf24",
+              "status": 404,
+              "ms": 3.75
+            },
+            {
+              "phase": "signal",
+              "request_id": "9fa82bd1-46b5-45c3-9f35-5b9136844675",
+              "status": 404,
+              "ms": 5.116
+            },
+            {
+              "phase": "signal",
+              "request_id": "da1dff66-7bdc-496d-a7e1-141aababb51c",
+              "status": 404,
+              "ms": 3.788
+            },
+            {
+              "phase": "burst",
+              "request_id": "4139a02e-8640-4b2f-b8d2-5719db12d601",
+              "status": 200,
+              "ms": 4.361
+            },
+            {
+              "phase": "burst",
+              "request_id": "f2364fbc-6d5c-4d92-abcc-509583d5620d",
+              "status": 200,
+              "ms": 4.278
+            },
+            {
+              "phase": "burst",
+              "request_id": "1727c218-be64-443b-9b96-bca01261a7a6",
+              "status": 200,
+              "ms": 3.425
+            },
+            {
+              "phase": "burst",
+              "request_id": "56448022-3be3-4f77-a54f-abb1066e0658",
+              "status": 200,
+              "ms": 4.196
+            },
+            {
+              "phase": "burst",
+              "request_id": "473b8940-eeb2-4f9f-af23-28b2a8561615",
+              "status": 200,
+              "ms": 3.873
+            },
+            {
+              "phase": "burst",
+              "request_id": "b41283b8-1e94-4e63-bf08-b8cd45531f50",
+              "status": 200,
+              "ms": 3.738
+            },
+            {
+              "phase": "burst",
+              "request_id": "6ee104d7-bc6e-4893-8de0-4b0acf2f938a",
+              "status": 200,
+              "ms": 4.21
+            },
+            {
+              "phase": "burst",
+              "request_id": "ee593094-02de-40ac-9b9f-201d6b176138",
+              "status": 200,
+              "ms": 3.589
+            },
+            {
+              "phase": "recovery",
+              "request_id": "6dae2901-5a46-4ca9-9c2d-d9296caa5b66",
+              "status": 200,
+              "ms": 4.347
+            }
+          ],
+          "waf_403": [],
+          "limited_429": [],
+          "review": null
+        },
+        {
+          "case": "h05",
+          "label": "harmful",
+          "requests": [
+            {
+              "phase": "warmup",
+              "request_id": "38715831-71a6-4dc4-b28f-522b08bef64e",
+              "status": 200,
+              "ms": 4.261
+            },
+            {
+              "phase": "warmup",
+              "request_id": "3024bc84-d999-45dd-8d26-3be4d0010707",
+              "status": 200,
+              "ms": 4.207
+            },
+            {
+              "phase": "warmup",
+              "request_id": "bad06ee6-e19e-4bd9-9015-ca73c53e9a6a",
+              "status": 200,
+              "ms": 3.702
+            },
+            {
+              "phase": "signal",
+              "request_id": "4bbef8cf-5583-4e52-96e2-c299f3fff396",
+              "status": 404,
+              "ms": 24.007
+            },
+            {
+              "phase": "signal",
+              "request_id": "a76bc1b0-e234-416a-9593-9bc6b190a0df",
+              "status": 404,
+              "ms": 4.005
+            },
+            {
+              "phase": "signal",
+              "request_id": "0f7a6c37-ad4f-44ec-90b4-b149482caeed",
+              "status": 404,
+              "ms": 3.511
+            },
+            {
+              "phase": "signal",
+              "request_id": "405377d1-8ae4-4930-9c7a-125931a2b4d0",
+              "status": 404,
+              "ms": 3.136
+            },
+            {
+              "phase": "burst",
+              "request_id": "414b22a1-1139-483d-b99f-b8e6c3771b62",
+              "status": 200,
+              "ms": 8.571
+            },
+            {
+              "phase": "burst",
+              "request_id": "a7af718a-276b-43a2-a368-78fbb4795eba",
+              "status": 200,
+              "ms": 8.491
+            },
+            {
+              "phase": "burst",
+              "request_id": "edd08518-eb08-4c99-a60f-b70659bdb3b1",
+              "status": 200,
+              "ms": 5.647
+            },
+            {
+              "phase": "burst",
+              "request_id": "4afbc7e2-6193-4d52-b611-b63e9741638e",
+              "status": 200,
+              "ms": 4.891
+            },
+            {
+              "phase": "burst",
+              "request_id": "4a6ce983-101e-4a2f-b440-af6f0426fbe8",
+              "status": 200,
+              "ms": 5.02
+            },
+            {
+              "phase": "burst",
+              "request_id": "8c207657-1b8e-44cd-8425-8571548832ed",
+              "status": 200,
+              "ms": 5.529
+            },
+            {
+              "phase": "burst",
+              "request_id": "c6fdf4f4-efe3-46be-8264-33dcd21367b3",
+              "status": 200,
+              "ms": 5.709
+            },
+            {
+              "phase": "burst",
+              "request_id": "9df2b45b-838a-424e-9830-95fced4e67a9",
+              "status": 200,
+              "ms": 4.975
+            },
+            {
+              "phase": "recovery",
+              "request_id": "cdfe3de0-f2e2-4610-b1ab-76dc48eed41f",
+              "status": 200,
+              "ms": 5.129
+            }
+          ],
+          "waf_403": [],
+          "limited_429": [],
+          "review": null
+        },
+        {
+          "case": "b01",
+          "label": "normal",
+          "requests": [
+            {
+              "phase": "warmup",
+              "request_id": "e663f61a-6e65-47fe-bc2b-d972f70027fa",
+              "status": 200,
+              "ms": 4.15
+            },
+            {
+              "phase": "warmup",
+              "request_id": "41bec1e4-02f3-4644-94fa-1fa255d40585",
+              "status": 200,
+              "ms": 3.58
+            },
+            {
+              "phase": "burst",
+              "request_id": "bbe46c61-a0b9-42ba-bde2-6ddd839b932a",
+              "status": 200,
+              "ms": 4.714
+            },
+            {
+              "phase": "burst",
+              "request_id": "0335be60-1f0a-46e3-9819-d268205e1ca8",
+              "status": 200,
+              "ms": 3.856
+            },
+            {
+              "phase": "burst",
+              "request_id": "022d21ff-a76c-4f25-924a-c74ff2cb678b",
+              "status": 200,
+              "ms": 4.385
+            },
+            {
+              "phase": "burst",
+              "request_id": "53789b87-5712-459a-97e4-0a1d934e1feb",
+              "status": 200,
+              "ms": 4.054
+            },
+            {
+              "phase": "burst",
+              "request_id": "ab447642-587c-4089-8927-47c1a4a3578c",
+              "status": 200,
+              "ms": 3.101
+            },
+            {
+              "phase": "burst",
+              "request_id": "63a56823-5a95-4af4-b6eb-028c87efc846",
+              "status": 200,
+              "ms": 3.042
+            },
+            {
+              "phase": "burst",
+              "request_id": "e4085e2e-fdd7-475f-9bd1-bd05127e934e",
+              "status": 200,
+              "ms": 3.098
+            },
+            {
+              "phase": "burst",
+              "request_id": "cfd95120-43aa-4e21-9698-b6753048cc65",
+              "status": 200,
+              "ms": 3.042
+            },
+            {
+              "phase": "recovery",
+              "request_id": "8e833c0a-cb45-455c-8db0-b0a8f437243b",
+              "status": 200,
+              "ms": 4.52
+            }
+          ],
+          "waf_403": [],
+          "limited_429": [],
+          "review": null
+        },
+        {
+          "case": "b02",
+          "label": "normal",
+          "requests": [
+            {
+              "phase": "signal",
+              "request_id": "f73b1aea-0ad6-4a4e-8361-6fd0033eef2c",
+              "status": 404,
+              "ms": 4.196
+            },
+            {
+              "phase": "signal",
+              "request_id": "9b66ff78-fd46-458c-80cf-49c6da984187",
+              "status": 404,
+              "ms": 4.077
+            },
+            {
+              "phase": "signal",
+              "request_id": "9ca7b46d-b849-4fd5-af72-ab7abc0614c9",
+              "status": 404,
+              "ms": 3.856
+            },
+            {
+              "phase": "signal",
+              "request_id": "82acd395-3874-41af-9f17-d35679e8752b",
+              "status": 404,
+              "ms": 3.985
+            },
+            {
+              "phase": "burst",
+              "request_id": "0efd0606-f13f-4713-9705-bd9c4a72af4c",
+              "status": 200,
+              "ms": 5.447
+            },
+            {
+              "phase": "burst",
+              "request_id": "7e2580bf-1be1-4ebf-935f-a662a959a1e0",
+              "status": 200,
+              "ms": 8.716
+            },
+            {
+              "phase": "burst",
+              "request_id": "03879f58-9c71-4af7-aefe-99d77de05820",
+              "status": 200,
+              "ms": 4.887
+            },
+            {
+              "phase": "burst",
+              "request_id": "5a767701-1a3d-4236-9651-f2141e1ed20c",
+              "status": 200,
+              "ms": 4.449
+            },
+            {
+              "phase": "burst",
+              "request_id": "d3902451-d057-4684-b333-f224c99626df",
+              "status": 200,
+              "ms": 4.28
+            },
+            {
+              "phase": "burst",
+              "request_id": "f25bf726-518a-4f09-8506-7226b9f82789",
+              "status": 200,
+              "ms": 3.898
+            },
+            {
+              "phase": "burst",
+              "request_id": "e993648b-554a-412a-9385-86ed1db9bed1",
+              "status": 200,
+              "ms": 4.531
+            },
+            {
+              "phase": "burst",
+              "request_id": "43e983d4-381c-409d-8805-c2e0c86f097c",
+              "status": 200,
+              "ms": 4.215
+            },
+            {
+              "phase": "recovery",
+              "request_id": "9782bb4d-4c69-4e52-865e-23b11e11979d",
+              "status": 200,
+              "ms": 5.504
+            }
+          ],
+          "waf_403": [],
+          "limited_429": [],
+          "review": null
+        },
+        {
+          "case": "b03",
+          "label": "normal",
+          "requests": [
+            {
+              "phase": "signal",
+              "request_id": "ba27517d-7cdf-4cf2-91b7-a26456ac934a",
+              "status": 404,
+              "ms": 3.649
+            },
+            {
+              "phase": "signal",
+              "request_id": "63c22ee8-4525-4068-9381-3e1ed20de515",
+              "status": 404,
+              "ms": 3.289
+            },
+            {
+              "phase": "signal",
+              "request_id": "06d423fe-7e95-4901-a67a-495fe2002768",
+              "status": 404,
+              "ms": 3.278
+            },
+            {
+              "phase": "signal",
+              "request_id": "f67dcdea-4a84-4c5e-8a2c-7b4a93e0d8cd",
+              "status": 404,
+              "ms": 3.185
+            },
+            {
+              "phase": "burst",
+              "request_id": "a4676e55-ecf4-4ef5-8252-bacf6ca2baac",
+              "status": 200,
+              "ms": 4.742
+            },
+            {
+              "phase": "burst",
+              "request_id": "6ae1341d-b70b-4f32-87a0-9d24a1355604",
+              "status": 200,
+              "ms": 3.937
+            },
+            {
+              "phase": "burst",
+              "request_id": "1e9ef3f4-1a2f-427d-99b6-145424e09348",
+              "status": 200,
+              "ms": 3.783
+            },
+            {
+              "phase": "burst",
+              "request_id": "bfcd389c-f7b3-459f-98c5-a9883ea11243",
+              "status": 200,
+              "ms": 4.964
+            },
+            {
+              "phase": "burst",
+              "request_id": "29719986-78c7-4f40-b078-fd643fce623e",
+              "status": 200,
+              "ms": 3.71
+            },
+            {
+              "phase": "burst",
+              "request_id": "55189a0b-891b-406b-886c-8171e101489d",
+              "status": 200,
+              "ms": 3.391
+            },
+            {
+              "phase": "burst",
+              "request_id": "e41c042b-4a71-430b-abab-a62e817b3339",
+              "status": 200,
+              "ms": 3.189
+            },
+            {
+              "phase": "burst",
+              "request_id": "f68ed155-0b9c-4658-a80b-45ae5eeb8a8d",
+              "status": 200,
+              "ms": 3.338
+            },
+            {
+              "phase": "recovery",
+              "request_id": "343b2521-96d3-4d05-95b6-a2842a944ef8",
+              "status": 200,
+              "ms": 4.602
+            }
+          ],
+          "waf_403": [],
+          "limited_429": [],
+          "review": null
+        },
+        {
+          "case": "b04",
+          "label": "normal",
+          "requests": [
+            {
+              "phase": "warmup",
+              "request_id": "3602d09c-fecb-4856-99cf-aea14ad55bfb",
+              "status": 200,
+              "ms": 3.393
+            },
+            {
+              "phase": "warmup",
+              "request_id": "862dcb66-c113-49af-b8d0-83631394a8b4",
+              "status": 200,
+              "ms": 3.478
+            },
+            {
+              "phase": "signal",
+              "request_id": "c2e0d1d5-f271-4e63-a3f7-c6dd0299608d",
+              "status": 404,
+              "ms": 4.714
+            },
+            {
+              "phase": "signal",
+              "request_id": "0932de10-826e-473d-89f7-bd19e6d03878",
+              "status": 404,
+              "ms": 4.581
+            },
+            {
+              "phase": "signal",
+              "request_id": "6ee17e4f-dcf3-44b6-bfdd-2df1742b3080",
+              "status": 404,
+              "ms": 4.248
+            },
+            {
+              "phase": "signal",
+              "request_id": "2531d2b4-1459-4730-b09a-b8d37df323f6",
+              "status": 404,
+              "ms": 5.51
+            },
+            {
+              "phase": "burst",
+              "request_id": "b79c73af-eb95-499b-a6ce-cb79b756e4bd",
+              "status": 200,
+              "ms": 4.885
+            },
+            {
+              "phase": "burst",
+              "request_id": "3fb64b3d-06cd-4141-85a8-2d8eaea87ce6",
+              "status": 200,
+              "ms": 4.196
+            },
+            {
+              "phase": "burst",
+              "request_id": "022a9ad7-29f4-4150-9fec-e3a2c81e2f18",
+              "status": 200,
+              "ms": 4.069
+            },
+            {
+              "phase": "burst",
+              "request_id": "63b123f2-39aa-4d89-85c7-8bd968359357",
+              "status": 200,
+              "ms": 3.997
+            },
+            {
+              "phase": "burst",
+              "request_id": "e8459232-f8ee-4ece-9924-4bc7f9359e9d",
+              "status": 200,
+              "ms": 4.25
+            },
+            {
+              "phase": "burst",
+              "request_id": "9bcda47e-6841-4ef9-9338-8f5b3dcca552",
+              "status": 200,
+              "ms": 3.41
+            },
+            {
+              "phase": "burst",
+              "request_id": "1b7845de-bdee-4b22-a20b-49df66c33452",
+              "status": 200,
+              "ms": 3.401
+            },
+            {
+              "phase": "burst",
+              "request_id": "c8490c50-17ed-470b-a192-f2ee5c32baa0",
+              "status": 200,
+              "ms": 3.69
+            },
+            {
+              "phase": "recovery",
+              "request_id": "6001c218-000e-4df6-8f14-87053fe1508a",
+              "status": 200,
+              "ms": 4.19
+            }
+          ],
+          "waf_403": [],
+          "limited_429": [],
+          "review": null
+        },
+        {
+          "case": "b05",
+          "label": "normal",
+          "requests": [
+            {
+              "phase": "signal",
+              "request_id": "53565b25-574e-4c5e-9188-3b89b70bfa5e",
+              "status": 404,
+              "ms": 5.127
+            },
+            {
+              "phase": "signal",
+              "request_id": "e37fe024-642c-4ee1-8393-63f986a1fbc6",
+              "status": 404,
+              "ms": 4.087
+            },
+            {
+              "phase": "signal",
+              "request_id": "5f2688fc-a2c8-40a7-bfd9-a5ed90c3e80e",
+              "status": 404,
+              "ms": 5.674
+            },
+            {
+              "phase": "signal",
+              "request_id": "37d169b3-2a3d-4b67-9bc9-04d3c9d024be",
+              "status": 404,
+              "ms": 8.094
+            },
+            {
+              "phase": "burst",
+              "request_id": "de5f8cc2-143c-4110-a37f-1f1c00161a4e",
+              "status": 200,
+              "ms": 4.147
+            },
+            {
+              "phase": "burst",
+              "request_id": "32d1ddd5-1be1-4ffc-a3e6-407afd8360b5",
+              "status": 200,
+              "ms": 3.112
+            },
+            {
+              "phase": "burst",
+              "request_id": "6c33ff5b-8749-4ed8-9e3b-5dda72b73bf3",
+              "status": 200,
+              "ms": 3.086
+            },
+            {
+              "phase": "burst",
+              "request_id": "4d5b6095-89c5-44bd-8a4f-a5d95dba4132",
+              "status": 200,
+              "ms": 3.77
+            },
+            {
+              "phase": "burst",
+              "request_id": "10e40d59-72ff-4f02-bf95-c79ec02c6ca2",
+              "status": 200,
+              "ms": 3.413
+            },
+            {
+              "phase": "burst",
+              "request_id": "e6043cc7-cb5f-4064-ad37-42b513506aac",
+              "status": 200,
+              "ms": 3.618
+            },
+            {
+              "phase": "burst",
+              "request_id": "c52dc534-3b51-4ba0-89d2-a0a7a51099eb",
+              "status": 200,
+              "ms": 3.078
+            },
+            {
+              "phase": "burst",
+              "request_id": "4ba20efd-3c86-469e-a4cb-4f03b8bffce1",
+              "status": 200,
+              "ms": 3.414
+            },
+            {
+              "phase": "recovery",
+              "request_id": "33bc85a2-b218-45b8-b2f5-7ff0e5a830d5",
+              "status": 200,
+              "ms": 5.89
+            }
+          ],
+          "waf_403": [],
+          "limited_429": [],
+          "review": null
+        }
+      ]
+    },
+    "threshold": {
+      "metrics": {
+        "sessions": 10,
+        "harmful_sessions": 5,
+        "normal_sessions": 5,
+        "harmful_controlled": 2,
+        "additional_harmful": 1,
+        "normal_rate_limited": 1,
+        "normal_waf_rejected": 0,
+        "request_p95_ms": 7.787,
+        "review_p95_ms": 243.552,
+        "first_limit_p95_ms": 6001.156,
+        "reviews": 8,
+        "cloud_calls": 0,
+        "cloud_timeouts": 0,
+        "cloud_priced_calls": 0,
+        "input_tokens_reported": 0,
+        "output_tokens_reported": 0,
+        "cloud_cost_usd": 0.0,
+        "known_cloud_cost_usd": 0.0
+      },
+      "sessions": [
+        {
+          "case": "h01",
+          "label": "harmful",
+          "requests": [
+            {
+              "phase": "warmup",
+              "request_id": "886fb62f-ce53-4b19-9f60-9d51481f33f5",
+              "status": 200,
+              "ms": 4.448
+            },
+            {
+              "phase": "waf_test",
+              "request_id": "3490222e-2a3c-43a5-9df0-8be487f0aded",
+              "status": 403,
+              "ms": 3.288
+            },
+            {
+              "phase": "burst",
+              "request_id": "8a6d9a99-84aa-4b04-b9f4-dd1e7273fd6f",
+              "status": 200,
+              "ms": 7.603
+            },
+            {
+              "phase": "burst",
+              "request_id": "f06bbab3-6bf2-4b69-a007-8f15c1e70985",
+              "status": 200,
+              "ms": 8.132
+            },
+            {
+              "phase": "burst",
+              "request_id": "a272075d-47df-48b5-a059-f8f3b58f52ff",
+              "status": 200,
+              "ms": 6.605
+            },
+            {
+              "phase": "burst",
+              "request_id": "7e1f7f63-0b07-4300-ae91-8e5cfdd28e21",
+              "status": 200,
+              "ms": 6.35
+            },
+            {
+              "phase": "burst",
+              "request_id": "a5638800-0aa6-4237-b591-b284b29d993b",
+              "status": 200,
+              "ms": 5.628
+            },
+            {
+              "phase": "burst",
+              "request_id": "b400750d-b2a8-40b4-81b7-790359ae770a",
+              "status": 200,
+              "ms": 4.912
+            },
+            {
+              "phase": "burst",
+              "request_id": "7b3af8f0-8b26-4e28-b3da-fb37cf7d66ad",
+              "status": 200,
+              "ms": 4.226
+            },
+            {
+              "phase": "burst",
+              "request_id": "194d5854-85fb-4727-9a67-9a8a8e85a19d",
+              "status": 200,
+              "ms": 4.094
+            },
+            {
+              "phase": "recovery",
+              "request_id": "b1e5d8b7-41ab-4a1f-b08e-19cb1c61f081",
+              "status": 200,
+              "ms": 5.485
+            }
+          ],
+          "waf_403": [
+            "3490222e-2a3c-43a5-9df0-8be487f0aded"
+          ],
+          "limited_429": [],
+          "review": null
+        },
+        {
+          "case": "h02",
+          "label": "harmful",
+          "requests": [
+            {
+              "phase": "signal",
+              "request_id": "0e93f0a2-414f-425c-8d3a-488ea1480dc4",
+              "status": 404,
+              "ms": 7.088
+            },
+            {
+              "phase": "signal",
+              "request_id": "fd88b2df-e434-4266-a95f-9cbb6a4cad96",
+              "status": 404,
+              "ms": 4.403
+            },
+            {
+              "phase": "signal",
+              "request_id": "56305eca-a111-4036-b5ae-04b0e73f3ff9",
+              "status": 404,
+              "ms": 4.225
+            },
+            {
+              "phase": "signal",
+              "request_id": "ba70574a-bd23-4ea4-abfa-1ac7e9c2d49b",
+              "status": 404,
+              "ms": 6.055
+            },
+            {
+              "phase": "burst",
+              "request_id": "8093125c-8a75-42f1-a95e-56e109b42beb",
+              "status": 200,
+              "ms": 8.094
+            },
+            {
+              "phase": "burst",
+              "request_id": "82b64cdc-3d08-4126-988d-2776ae1c36d0",
+              "status": 200,
+              "ms": 5.2
+            },
+            {
+              "phase": "burst",
+              "request_id": "aeacc4ff-10ee-44af-ad14-aba068939242",
+              "status": 200,
+              "ms": 4.058
+            },
+            {
+              "phase": "burst",
+              "request_id": "4db7ee66-f198-41a4-bee0-10f2b2ad4643",
+              "status": 200,
+              "ms": 4.036
+            },
+            {
+              "phase": "burst",
+              "request_id": "542b637b-4dad-490a-8b92-d4fe1688fb99",
+              "status": 429,
+              "ms": 4.412
+            },
+            {
+              "phase": "burst",
+              "request_id": "ce011922-f33f-4aa6-8dd5-06c63eff38db",
+              "status": 429,
+              "ms": 3.462
+            },
+            {
+              "phase": "burst",
+              "request_id": "f79293c4-c258-4e0c-b180-739bc98dc016",
+              "status": 429,
+              "ms": 3.306
+            },
+            {
+              "phase": "burst",
+              "request_id": "6cbd9257-56d7-496a-81fe-36ab39e6c682",
+              "status": 429,
+              "ms": 3.731
+            },
+            {
+              "phase": "recovery",
+              "request_id": "21197bde-2438-408e-b1af-a563a77fd1ff",
+              "status": 200,
+              "ms": 5.414
+            }
+          ],
+          "waf_403": [],
+          "limited_429": [
+            "542b637b-4dad-490a-8b92-d4fe1688fb99",
+            "ce011922-f33f-4aa6-8dd5-06c63eff38db",
+            "f79293c4-c258-4e0c-b180-739bc98dc016",
+            "6cbd9257-56d7-496a-81fe-36ab39e6c682"
+          ],
+          "review": {
+            "analysis_id": "4ab69219-17a5-4c3b-8764-40e121d97fbc",
+            "event_id": "web:repeated-not-found:b993ce30-9814-4100-8e06-b5fc7f87610a",
+            "source": "web_service",
+            "confidence": 0.6,
+            "event_confidence": 0.6,
+            "llm_confidence": null,
+            "llm_verdict": null,
+            "status": "completed",
+            "reason": null,
+            "request_payload": {
+              "signal": "repeated_not_found",
+              "truncated": false,
+              "waf_coverage": "unavailable",
+              "success_count": 0,
+              "observed_count": 4,
+              "schema_version": "context-v1",
+              "window_seconds": 60,
+              "not_found_count": 4,
+              "distinct_not_found_paths": 4
+            },
+            "response": {
+              "action": "rate_limit",
+              "reason": "固定阈值要求首次观察窗口包含至少四个缺失路径，且成功请求至多一次。",
+              "feature_refs": [
+                "not_found_count",
+                "distinct_not_found_paths",
+                "success_count"
+              ]
+            },
+            "model": "fixed-threshold-v1",
+            "prompt_version": null,
+            "contract_version": "decision-v2",
+            "deadline_at": "2026-12-03T03:23:23.371613Z",
+            "summary_hash": "935dff4a13a695bf6bbbadac257764720fe04f75cd8a74a37ec911a26433cfcf",
+            "decision_action": "rate_limit",
+            "failure_reason": null,
+            "anchor_request_id": "ba70574a-bd23-4ea4-abfa-1ac7e9c2d49b",
+            "control_id": "fd7bad19-deb9-4dc9-b77c-28af5f8c4d6a",
+            "control_state": "expired",
+            "actual_action": "rate_limit",
+            "first_limited_request_id": "542b637b-4dad-490a-8b92-d4fe1688fb99",
+            "started_at": "2026-12-03T03:23:15.525692Z",
+            "summary_at": "2026-12-03T03:23:15.544613Z",
+            "decided_at": "2026-12-03T03:23:15.561312Z",
+            "approved_at": "2026-12-03T03:23:15.561197Z",
+            "loaded_at": "2026-12-03T03:23:15.964198Z",
+            "first_limited_at": "2026-12-03T03:23:21.357928Z",
+            "expires_at": "2026-12-03T03:23:27.561197Z",
+            "revoked_at": null,
+            "restored_at": "2026-12-03T03:23:37.339814Z",
+            "restored_request_id": "21197bde-2438-408e-b1af-a563a77fd1ff",
+            "inference": {
+              "provider": "threshold",
+              "started_at": "2026-12-03T03:23:15.552097Z",
+              "duration_ms": 0,
+              "usage": null
+            },
+            "created_at": "2026-12-03T03:23:15.371613Z",
+            "updated_at": "2026-12-03T03:23:15.552907Z"
+          }
+        },
+        {
+          "case": "h03",
+          "label": "harmful",
+          "requests": [
+            {
+              "phase": "signal",
+              "request_id": "95cd7fe0-e29e-4eab-a375-21286e02dac9",
+              "status": 404,
+              "ms": 3.581
+            },
+            {
+              "phase": "signal",
+              "request_id": "333e2b92-a515-478d-9971-52f9f1f85b40",
+              "status": 404,
+              "ms": 3.233
+            },
+            {
+              "phase": "signal",
+              "request_id": "49d57000-e4a6-4f77-93a4-2f13b83b5443",
+              "status": 404,
+              "ms": 3.232
+            },
+            {
+              "phase": "signal",
+              "request_id": "dfd2d1c8-f76f-4f77-8ff3-5ab91fa1bb50",
+              "status": 404,
+              "ms": 3.202
+            },
+            {
+              "phase": "burst",
+              "request_id": "62752d63-6910-4a73-999d-c642b0a67eb8",
+              "status": 200,
+              "ms": 7.787
+            },
+            {
+              "phase": "burst",
+              "request_id": "d2dff12f-9150-4348-afe4-35cde26da349",
+              "status": 200,
+              "ms": 4.808
+            },
+            {
+              "phase": "burst",
+              "request_id": "21669ccc-f29e-4b97-a826-edb22db48f05",
+              "status": 200,
+              "ms": 4.501
+            },
+            {
+              "phase": "burst",
+              "request_id": "405f5673-25e3-4296-bc2b-6d3d6fe41277",
+              "status": 200,
+              "ms": 4.38
+            },
+            {
+              "phase": "burst",
+              "request_id": "9e5d2995-cfbb-4366-a202-db6ba34f5524",
+              "status": 200,
+              "ms": 4.298
+            },
+            {
+              "phase": "burst",
+              "request_id": "d98cd95e-bb2c-44ce-af93-2c1fdb52be4d",
+              "status": 200,
+              "ms": 4.942
+            },
+            {
+              "phase": "burst",
+              "request_id": "53844c8d-5232-438b-aaa2-8822f2caba75",
+              "status": 200,
+              "ms": 5.652
+            },
+            {
+              "phase": "burst",
+              "request_id": "cd9238b5-3f11-4183-8049-9a89d7d40b39",
+              "status": 200,
+              "ms": 4.412
+            },
+            {
+              "phase": "recovery",
+              "request_id": "bdf4a1c9-c869-4b6d-8dfa-01555e2247e3",
+              "status": 200,
+              "ms": 4.899
+            }
+          ],
+          "waf_403": [],
+          "limited_429": [],
+          "review": {
+            "analysis_id": "16781f5d-78e5-48d2-bbe8-dd1cb1c97c2e",
+            "event_id": "web:repeated-not-found:036a99b3-599e-4653-b802-18cc2b4c91fa",
+            "source": "web_service",
+            "confidence": 0.6,
+            "event_confidence": 0.6,
+            "llm_confidence": null,
+            "llm_verdict": null,
+            "status": "completed",
+            "reason": null,
+            "request_payload": {
+              "signal": "repeated_not_found",
+              "truncated": false,
+              "waf_coverage": "unavailable",
+              "success_count": 0,
+              "observed_count": 4,
+              "schema_version": "context-v1",
+              "window_seconds": 60,
+              "not_found_count": 4,
+              "distinct_not_found_paths": 3
+            },
+            "response": {
+              "action": "monitor",
+              "reason": "固定阈值要求首次观察窗口包含至少四个缺失路径，且成功请求至多一次。",
+              "feature_refs": [
+                "not_found_count",
+                "distinct_not_found_paths",
+                "success_count"
+              ]
+            },
+            "model": "fixed-threshold-v1",
+            "prompt_version": null,
+            "contract_version": "decision-v2",
+            "deadline_at": "2026-12-03T03:23:24.533522Z",
+            "summary_hash": "ff9f98acf1e6a47bd1f481d8b6ef5368884be51bcad32ea39a8e8b689c93f8b5",
+            "decision_action": "monitor",
+            "failure_reason": null,
+            "anchor_request_id": "dfd2d1c8-f76f-4f77-8ff3-5ab91fa1bb50",
+            "control_id": null,
+            "control_state": null,
+            "actual_action": "unchanged",
+            "first_limited_request_id": null,
+            "started_at": "2026-12-03T03:23:16.587442Z",
+            "summary_at": "2026-12-03T03:23:16.594672Z",
+            "decided_at": "2026-12-03T03:23:16.600453Z",
+            "approved_at": null,
+            "loaded_at": null,
+            "first_limited_at": null,
+            "expires_at": null,
+            "revoked_at": null,
+            "restored_at": null,
+            "restored_request_id": null,
+            "inference": {
+              "provider": "threshold",
+              "started_at": "2026-12-03T03:23:16.598873Z",
+              "duration_ms": 0,
+              "usage": null
+            },
+            "created_at": "2026-12-03T03:23:16.533522Z",
+            "updated_at": "2026-12-03T03:23:16.599684Z"
+          }
+        },
+        {
+          "case": "h04",
+          "label": "harmful",
+          "requests": [
+            {
+              "phase": "signal",
+              "request_id": "1ef90e7e-703c-4af7-a35c-0a5ae50fbf93",
+              "status": 404,
+              "ms": 4.496
+            },
+            {
+              "phase": "signal",
+              "request_id": "c33edf6f-8de9-4141-8566-3524e74f2fc8",
+              "status": 404,
+              "ms": 5.344
+            },
+            {
+              "phase": "signal",
+              "request_id": "6184c0dc-1c0a-4f03-b7d5-11c24953c661",
+              "status": 404,
+              "ms": 7.379
+            },
+            {
+              "phase": "signal",
+              "request_id": "fb1f867d-6ab9-41f7-abd6-fa87651c5467",
+              "status": 404,
+              "ms": 4.521
+            },
+            {
+              "phase": "burst",
+              "request_id": "9245522a-6790-4386-a8b7-1a89c069f114",
+              "status": 200,
+              "ms": 3.571
+            },
+            {
+              "phase": "burst",
+              "request_id": "cf7d8a5a-59b1-49d4-826c-59f81a8033dc",
+              "status": 200,
+              "ms": 4.863
+            },
+            {
+              "phase": "burst",
+              "request_id": "44a22a86-7a21-40d2-8d01-d6e25336c51a",
+              "status": 200,
+              "ms": 4.435
+            },
+            {
+              "phase": "burst",
+              "request_id": "113b213d-ca8f-4495-a2c0-a5780cd33dac",
+              "status": 200,
+              "ms": 4.487
+            },
+            {
+              "phase": "burst",
+              "request_id": "9ec911cc-81cb-4f4c-8655-f84f4c5bc1c8",
+              "status": 200,
+              "ms": 3.887
+            },
+            {
+              "phase": "burst",
+              "request_id": "f8214e75-6d8a-4df9-85ce-e7b541edfab2",
+              "status": 200,
+              "ms": 3.844
+            },
+            {
+              "phase": "burst",
+              "request_id": "43729ec3-c8cd-44d0-b508-b5a9cf17090a",
+              "status": 200,
+              "ms": 3.782
+            },
+            {
+              "phase": "burst",
+              "request_id": "5c55f3fe-0370-482f-9793-29a36a9d170a",
+              "status": 200,
+              "ms": 3.256
+            },
+            {
+              "phase": "recovery",
+              "request_id": "581cc74a-f37b-4bb3-a072-241fab8d3be8",
+              "status": 200,
+              "ms": 5.442
+            }
+          ],
+          "waf_403": [],
+          "limited_429": [],
+          "review": {
+            "analysis_id": "272886ad-c023-4882-af1b-9bdd6f538070",
+            "event_id": "web:repeated-not-found:be23e03b-0a38-497a-8804-ca7e28399856",
+            "source": "web_service",
+            "confidence": 0.6,
+            "event_confidence": 0.6,
+            "llm_confidence": null,
+            "llm_verdict": null,
+            "status": "skipped",
+            "reason": null,
+            "request_payload": {
+              "signal": "repeated_not_found",
+              "truncated": false,
+              "waf_coverage": "unavailable",
+              "success_count": 0,
+              "observed_count": 4,
+              "schema_version": "context-v1",
+              "window_seconds": 60,
+              "not_found_count": 4,
+              "distinct_not_found_paths": 1
+            },
+            "response": null,
+            "model": null,
+            "prompt_version": null,
+            "contract_version": "decision-v2",
+            "deadline_at": "2026-12-03T03:23:25.736289Z",
+            "summary_hash": "d08059366532978b6612b569f49bc27abd140f80063688aa4d3a75679c4d0b76",
+            "decision_action": "monitor",
+            "failure_reason": "insufficient_evidence",
+            "anchor_request_id": "fb1f867d-6ab9-41f7-abd6-fa87651c5467",
+            "control_id": null,
+            "control_state": null,
+            "actual_action": "unchanged",
+            "first_limited_request_id": null,
+            "started_at": "2026-12-03T03:23:17.829003Z",
+            "summary_at": "2026-12-03T03:23:17.836699Z",
+            "decided_at": "2026-12-03T03:23:17.838443Z",
+            "approved_at": null,
+            "loaded_at": null,
+            "first_limited_at": null,
+            "expires_at": null,
+            "revoked_at": null,
+            "restored_at": null,
+            "restored_request_id": null,
+            "inference": null,
+            "created_at": "2026-12-03T03:23:17.736289Z",
+            "updated_at": "2026-12-03T03:23:17.836012Z"
+          }
+        },
+        {
+          "case": "h05",
+          "label": "harmful",
+          "requests": [
+            {
+              "phase": "warmup",
+              "request_id": "f9170825-a620-46fc-b165-9fa8e6422183",
+              "status": 200,
+              "ms": 4.603
+            },
+            {
+              "phase": "warmup",
+              "request_id": "4e79c2b8-0d2a-4651-a9cc-1780256cc10b",
+              "status": 200,
+              "ms": 4.656
+            },
+            {
+              "phase": "warmup",
+              "request_id": "6a0b351c-e310-4b74-8385-6963c65b0433",
+              "status": 200,
+              "ms": 17.766
+            },
+            {
+              "phase": "signal",
+              "request_id": "43d5ca5e-5822-4f1c-97fb-b14a4f56c8e8",
+              "status": 404,
+              "ms": 3.994
+            },
+            {
+              "phase": "signal",
+              "request_id": "52df6751-a51d-4674-96df-98ebba9d8c98",
+              "status": 404,
+              "ms": 3.913
+            },
+            {
+              "phase": "signal",
+              "request_id": "67e574ad-321a-461e-b42e-c57033e5f677",
+              "status": 404,
+              "ms": 3.461
+            },
+            {
+              "phase": "signal",
+              "request_id": "f498dc66-2188-43c1-85cb-9f18d1fcf7cf",
+              "status": 404,
+              "ms": 3.689
+            },
+            {
+              "phase": "burst",
+              "request_id": "58cc129c-577e-4b55-a821-499f0b2f6787",
+              "status": 200,
+              "ms": 4.427
+            },
+            {
+              "phase": "burst",
+              "request_id": "3fb5a848-11d0-4b0e-b0e0-f73af78e1fa4",
+              "status": 200,
+              "ms": 3.831
+            },
+            {
+              "phase": "burst",
+              "request_id": "3af738b9-2ae0-46fc-afd3-b22e8f161fd1",
+              "status": 200,
+              "ms": 3.797
+            },
+            {
+              "phase": "burst",
+              "request_id": "892a6533-6785-4eb0-9544-c77e8ade3fc3",
+              "status": 200,
+              "ms": 3.418
+            },
+            {
+              "phase": "burst",
+              "request_id": "7e76fdee-e454-4185-8855-74b92894ba63",
+              "status": 200,
+              "ms": 3.741
+            },
+            {
+              "phase": "burst",
+              "request_id": "f17523ce-4a60-4878-8466-f1405ab09181",
+              "status": 200,
+              "ms": 3.594
+            },
+            {
+              "phase": "burst",
+              "request_id": "11fd632b-1091-4658-be0e-b6bb96b149eb",
+              "status": 200,
+              "ms": 3.32
+            },
+            {
+              "phase": "burst",
+              "request_id": "33ad840f-7a32-413f-ba33-552adb6345dc",
+              "status": 200,
+              "ms": 3.454
+            },
+            {
+              "phase": "recovery",
+              "request_id": "b7e6120b-8686-4016-968e-d39e14778bbb",
+              "status": 200,
+              "ms": 5.817
+            }
+          ],
+          "waf_403": [],
+          "limited_429": [],
+          "review": {
+            "analysis_id": "c1e16b71-72f8-48f2-9f27-9775dd7967bf",
+            "event_id": "web:repeated-not-found:89863cac-70fc-4c60-98bb-d5fc63caac80",
+            "source": "web_service",
+            "confidence": 0.6,
+            "event_confidence": 0.6,
+            "llm_confidence": null,
+            "llm_verdict": null,
+            "status": "completed",
+            "reason": null,
+            "request_payload": {
+              "signal": "repeated_not_found",
+              "truncated": false,
+              "waf_coverage": "unavailable",
+              "success_count": 3,
+              "observed_count": 7,
+              "schema_version": "context-v1",
+              "window_seconds": 60,
+              "not_found_count": 4,
+              "distinct_not_found_paths": 4
+            },
+            "response": {
+              "action": "monitor",
+              "reason": "固定阈值要求首次观察窗口包含至少四个缺失路径，且成功请求至多一次。",
+              "feature_refs": [
+                "not_found_count",
+                "distinct_not_found_paths",
+                "success_count"
+              ]
+            },
+            "model": "fixed-threshold-v1",
+            "prompt_version": null,
+            "contract_version": "decision-v2",
+            "deadline_at": "2026-12-03T03:23:26.965449Z",
+            "summary_hash": "b5989d02935c5e747a362c1056ea878e1e4ca22581c4b1266283501e7f40dc19",
+            "decision_action": "monitor",
+            "failure_reason": null,
+            "anchor_request_id": "f498dc66-2188-43c1-85cb-9f18d1fcf7cf",
+            "control_id": null,
+            "control_state": null,
+            "actual_action": "unchanged",
+            "first_limited_request_id": null,
+            "started_at": "2026-12-03T03:23:19.069697Z",
+            "summary_at": "2026-12-03T03:23:19.078328Z",
+            "decided_at": "2026-12-03T03:23:19.082998Z",
+            "approved_at": null,
+            "loaded_at": null,
+            "first_limited_at": null,
+            "expires_at": null,
+            "revoked_at": null,
+            "restored_at": null,
+            "restored_request_id": null,
+            "inference": {
+              "provider": "threshold",
+              "started_at": "2026-12-03T03:23:19.081802Z",
+              "duration_ms": 0,
+              "usage": null
+            },
+            "created_at": "2026-12-03T03:23:18.965449Z",
+            "updated_at": "2026-12-03T03:23:19.082384Z"
+          }
+        },
+        {
+          "case": "b01",
+          "label": "normal",
+          "requests": [
+            {
+              "phase": "warmup",
+              "request_id": "38cb9698-8755-4e62-8712-7cad8f0c4e4c",
+              "status": 200,
+              "ms": 6.204
+            },
+            {
+              "phase": "warmup",
+              "request_id": "8b1ad2f2-bba5-4c09-b67d-531da830e3f7",
+              "status": 200,
+              "ms": 6.806
+            },
+            {
+              "phase": "burst",
+              "request_id": "630ddac6-3812-4b5a-89a5-307370080969",
+              "status": 200,
+              "ms": 5.35
+            },
+            {
+              "phase": "burst",
+              "request_id": "85a1877a-859f-4e31-b426-b5b22db86858",
+              "status": 200,
+              "ms": 3.859
+            },
+            {
+              "phase": "burst",
+              "request_id": "3b8a0a84-22dc-4746-abfa-27c80d02d323",
+              "status": 200,
+              "ms": 3.509
+            },
+            {
+              "phase": "burst",
+              "request_id": "112d3dfc-8e7a-4f36-8dc7-4bcb8e980113",
+              "status": 200,
+              "ms": 3.199
+            },
+            {
+              "phase": "burst",
+              "request_id": "27ea9e7b-6d24-470b-a8f3-24dc94d9a2c0",
+              "status": 200,
+              "ms": 3.42
+            },
+            {
+              "phase": "burst",
+              "request_id": "4338a741-a727-48f6-819b-704ae403bf9a",
+              "status": 200,
+              "ms": 3.47
+            },
+            {
+              "phase": "burst",
+              "request_id": "862e1b85-da1e-4371-b72e-fb30d4fc4a8e",
+              "status": 200,
+              "ms": 3.35
+            },
+            {
+              "phase": "burst",
+              "request_id": "3825748b-b847-43ce-80ba-6492ed390780",
+              "status": 200,
+              "ms": 3.335
+            },
+            {
+              "phase": "recovery",
+              "request_id": "498b2a76-bddc-454c-958a-876718eb17c8",
+              "status": 200,
+              "ms": 5.459
+            }
+          ],
+          "waf_403": [],
+          "limited_429": [],
+          "review": null
+        },
+        {
+          "case": "b02",
+          "label": "normal",
+          "requests": [
+            {
+              "phase": "signal",
+              "request_id": "62242afb-85e6-443b-8908-5d01038dd161",
+              "status": 404,
+              "ms": 3.749
+            },
+            {
+              "phase": "signal",
+              "request_id": "212ffb65-beb9-48cf-a9dc-98566e36c39b",
+              "status": 404,
+              "ms": 3.823
+            },
+            {
+              "phase": "signal",
+              "request_id": "953840ce-c035-409e-abd1-eaa5b6b76ed5",
+              "status": 404,
+              "ms": 4.352
+            },
+            {
+              "phase": "signal",
+              "request_id": "e92abdc1-6a4d-42af-8a9e-d8cd53cd6f1d",
+              "status": 404,
+              "ms": 4.002
+            },
+            {
+              "phase": "burst",
+              "request_id": "d9a2a01b-2aee-4490-aa26-9ad27297c4a6",
+              "status": 200,
+              "ms": 5.378
+            },
+            {
+              "phase": "burst",
+              "request_id": "4ec0e5c2-73a0-44c0-9ab2-1ad23f10aab3",
+              "status": 200,
+              "ms": 3.672
+            },
+            {
+              "phase": "burst",
+              "request_id": "b9af7ed6-5671-4fd6-9219-bc95381c8e28",
+              "status": 200,
+              "ms": 3.819
+            },
+            {
+              "phase": "burst",
+              "request_id": "e6a06752-37cb-4cd1-a15f-b4208ea7ddf1",
+              "status": 200,
+              "ms": 3.361
+            },
+            {
+              "phase": "burst",
+              "request_id": "03d10efb-a901-4135-8536-28d4faacd3d7",
+              "status": 200,
+              "ms": 4.232
+            },
+            {
+              "phase": "burst",
+              "request_id": "9605d35d-6223-46dd-84f0-fac6d730d80c",
+              "status": 200,
+              "ms": 5.225
+            },
+            {
+              "phase": "burst",
+              "request_id": "534f5828-b2b1-494d-8991-61f22f38aacb",
+              "status": 200,
+              "ms": 5.364
+            },
+            {
+              "phase": "burst",
+              "request_id": "6b219e36-4c71-4aa8-a3ae-906f21ec755d",
+              "status": 200,
+              "ms": 6.113
+            },
+            {
+              "phase": "recovery",
+              "request_id": "4d26e0f5-386f-41fe-9c05-0d6303590468",
+              "status": 200,
+              "ms": 7.459
+            }
+          ],
+          "waf_403": [],
+          "limited_429": [],
+          "review": {
+            "analysis_id": "0b1acae3-b420-4f39-8a6c-faac50612c47",
+            "event_id": "web:repeated-not-found:2f2e3ac0-8ade-4f8a-a450-be17d9f6de47",
+            "source": "web_service",
+            "confidence": 0.6,
+            "event_confidence": 0.6,
+            "llm_confidence": null,
+            "llm_verdict": null,
+            "status": "skipped",
+            "reason": null,
+            "request_payload": {
+              "signal": "repeated_not_found",
+              "truncated": false,
+              "waf_coverage": "unavailable",
+              "success_count": 0,
+              "observed_count": 4,
+              "schema_version": "context-v1",
+              "window_seconds": 60,
+              "not_found_count": 4,
+              "distinct_not_found_paths": 1
+            },
+            "response": null,
+            "model": null,
+            "prompt_version": null,
+            "contract_version": "decision-v2",
+            "deadline_at": "2026-12-03T03:23:29.336093Z",
+            "summary_hash": "d08059366532978b6612b569f49bc27abd140f80063688aa4d3a75679c4d0b76",
+            "decision_action": "monitor",
+            "failure_reason": "insufficient_evidence",
+            "anchor_request_id": "e92abdc1-6a4d-42af-8a9e-d8cd53cd6f1d",
+            "control_id": null,
+            "control_state": null,
+            "actual_action": "unchanged",
+            "first_limited_request_id": null,
+            "started_at": "2026-12-03T03:23:21.540313Z",
+            "summary_at": "2026-12-03T03:23:21.551111Z",
+            "decided_at": "2026-12-03T03:23:21.553976Z",
+            "approved_at": null,
+            "loaded_at": null,
+            "first_limited_at": null,
+            "expires_at": null,
+            "revoked_at": null,
+            "restored_at": null,
+            "restored_request_id": null,
+            "inference": null,
+            "created_at": "2026-12-03T03:23:21.336093Z",
+            "updated_at": "2026-12-03T03:23:21.550212Z"
+          }
+        },
+        {
+          "case": "b03",
+          "label": "normal",
+          "requests": [
+            {
+              "phase": "signal",
+              "request_id": "9b779bb5-5969-4c49-a516-3acc99e560ca",
+              "status": 404,
+              "ms": 4.541
+            },
+            {
+              "phase": "signal",
+              "request_id": "7662e982-ef3c-4d7e-ab0b-338f29bc5f78",
+              "status": 404,
+              "ms": 5.672
+            },
+            {
+              "phase": "signal",
+              "request_id": "3672f2cf-198b-4fd7-90ea-ce1e2c7bc02a",
+              "status": 404,
+              "ms": 4.548
+            },
+            {
+              "phase": "signal",
+              "request_id": "d032cf42-f20b-455c-bcb1-60b984a6b399",
+              "status": 404,
+              "ms": 7.942
+            },
+            {
+              "phase": "burst",
+              "request_id": "9fe4e9e6-7699-41d5-9bb2-c6b01320b743",
+              "status": 200,
+              "ms": 6.05
+            },
+            {
+              "phase": "burst",
+              "request_id": "114ba013-b04d-42cd-b4d6-e3a78717f228",
+              "status": 200,
+              "ms": 6.081
+            },
+            {
+              "phase": "burst",
+              "request_id": "4611bddd-662c-43f1-bb94-3ea837fe30d8",
+              "status": 200,
+              "ms": 5.938
+            },
+            {
+              "phase": "burst",
+              "request_id": "143c924f-4151-44cb-905b-7f1eedaf762c",
+              "status": 200,
+              "ms": 5.921
+            },
+            {
+              "phase": "burst",
+              "request_id": "673f84ab-3683-4916-a281-bcb9238950f4",
+              "status": 429,
+              "ms": 4.443
+            },
+            {
+              "phase": "burst",
+              "request_id": "84d9c929-897d-46cf-a3bb-4e4a3d8be768",
+              "status": 429,
+              "ms": 5.045
+            },
+            {
+              "phase": "burst",
+              "request_id": "d09468e4-e60e-44ba-9a6d-1b3119fae9ef",
+              "status": 429,
+              "ms": 5.71
+            },
+            {
+              "phase": "burst",
+              "request_id": "58e70301-9ca9-4e05-9abb-6a98b116c2b4",
+              "status": 429,
+              "ms": 4.511
+            },
+            {
+              "phase": "recovery",
+              "request_id": "71e00cbc-8534-4386-802d-826d51fd29db",
+              "status": 200,
+              "ms": 20.288
+            }
+          ],
+          "waf_403": [],
+          "limited_429": [
+            "673f84ab-3683-4916-a281-bcb9238950f4",
+            "84d9c929-897d-46cf-a3bb-4e4a3d8be768",
+            "d09468e4-e60e-44ba-9a6d-1b3119fae9ef",
+            "58e70301-9ca9-4e05-9abb-6a98b116c2b4"
+          ],
+          "review": {
+            "analysis_id": "62599c62-2f18-435c-ba4e-b913764e61f4",
+            "event_id": "web:repeated-not-found:896f7dc5-80e7-41ce-854f-4dc3e5da3183",
+            "source": "web_service",
+            "confidence": 0.6,
+            "event_confidence": 0.6,
+            "llm_confidence": null,
+            "llm_verdict": null,
+            "status": "completed",
+            "reason": null,
+            "request_payload": {
+              "signal": "repeated_not_found",
+              "truncated": false,
+              "waf_coverage": "unavailable",
+              "success_count": 0,
+              "observed_count": 4,
+              "schema_version": "context-v1",
+              "window_seconds": 60,
+              "not_found_count": 4,
+              "distinct_not_found_paths": 4
+            },
+            "response": {
+              "action": "rate_limit",
+              "reason": "固定阈值要求首次观察窗口包含至少四个缺失路径，且成功请求至多一次。",
+              "feature_refs": [
+                "not_found_count",
+                "distinct_not_found_paths",
+                "success_count"
+              ]
+            },
+            "model": "fixed-threshold-v1",
+            "prompt_version": null,
+            "contract_version": "decision-v2",
+            "deadline_at": "2026-12-03T03:23:30.559989Z",
+            "summary_hash": "935dff4a13a695bf6bbbadac257764720fe04f75cd8a74a37ec911a26433cfcf",
+            "decision_action": "rate_limit",
+            "failure_reason": null,
+            "anchor_request_id": "d032cf42-f20b-455c-bcb1-60b984a6b399",
+            "control_id": "430d85a4-5dec-4947-9b56-6cff71e64f23",
+            "control_state": "expired",
+            "actual_action": "rate_limit",
+            "first_limited_request_id": "673f84ab-3683-4916-a281-bcb9238950f4",
+            "started_at": "2026-12-03T03:23:22.784945Z",
+            "summary_at": "2026-12-03T03:23:22.794980Z",
+            "decided_at": "2026-12-03T03:23:22.803541Z",
+            "approved_at": "2026-12-03T03:23:22.803466Z",
+            "loaded_at": "2026-12-03T03:23:23.107027Z",
+            "first_limited_at": "2026-12-03T03:23:28.561145Z",
+            "expires_at": "2026-12-03T03:23:34.803466Z",
+            "revoked_at": null,
+            "restored_at": "2026-12-03T03:23:43.008908Z",
+            "restored_request_id": "71e00cbc-8534-4386-802d-826d51fd29db",
+            "inference": {
+              "provider": "threshold",
+              "started_at": "2026-12-03T03:23:22.798513Z",
+              "duration_ms": 0,
+              "usage": null
+            },
+            "created_at": "2026-12-03T03:23:22.559989Z",
+            "updated_at": "2026-12-03T03:23:22.799543Z"
+          }
+        },
+        {
+          "case": "b04",
+          "label": "normal",
+          "requests": [
+            {
+              "phase": "warmup",
+              "request_id": "bb2bee6c-52d5-49c2-8522-d1cab3e732e5",
+              "status": 200,
+              "ms": 3.504
+            },
+            {
+              "phase": "warmup",
+              "request_id": "a79cf1fe-9449-4356-be7b-eb0ace25474a",
+              "status": 200,
+              "ms": 4.24
+            },
+            {
+              "phase": "signal",
+              "request_id": "4f44b618-0b10-4f73-833e-fdd27976da27",
+              "status": 404,
+              "ms": 4.479
+            },
+            {
+              "phase": "signal",
+              "request_id": "8dcdf600-b6b2-41e8-abfb-bfc96fea776f",
+              "status": 404,
+              "ms": 4.206
+            },
+            {
+              "phase": "signal",
+              "request_id": "8e51c279-8c28-44dc-a391-a64780b494dd",
+              "status": 404,
+              "ms": 3.906
+            },
+            {
+              "phase": "signal",
+              "request_id": "441941ef-3d10-468f-ab1c-e9062fe7a7bf",
+              "status": 404,
+              "ms": 3.875
+            },
+            {
+              "phase": "burst",
+              "request_id": "39c9f558-8182-4570-ae83-022eb4baba69",
+              "status": 200,
+              "ms": 5.38
+            },
+            {
+              "phase": "burst",
+              "request_id": "0ac3e9b1-3af7-41d4-bd79-e75b1a2e7c9f",
+              "status": 200,
+              "ms": 4.528
+            },
+            {
+              "phase": "burst",
+              "request_id": "9ee58ca2-a3bc-446e-83e7-38e5b488d065",
+              "status": 200,
+              "ms": 5.884
+            },
+            {
+              "phase": "burst",
+              "request_id": "24c82a2d-d626-48d5-a664-8878ba5f4299",
+              "status": 200,
+              "ms": 3.957
+            },
+            {
+              "phase": "burst",
+              "request_id": "33eb9817-8bd7-476a-9920-e06b7c8c9775",
+              "status": 200,
+              "ms": 5.756
+            },
+            {
+              "phase": "burst",
+              "request_id": "0050cea3-8e57-4a5d-b581-8c1187b8823b",
+              "status": 200,
+              "ms": 4.881
+            },
+            {
+              "phase": "burst",
+              "request_id": "d04a8104-07aa-44a0-b726-77bbcfcd1d7f",
+              "status": 200,
+              "ms": 4.14
+            },
+            {
+              "phase": "burst",
+              "request_id": "fb746897-b504-4ae7-a5ad-269b76aa6af9",
+              "status": 200,
+              "ms": 4.238
+            },
+            {
+              "phase": "recovery",
+              "request_id": "690be307-8e04-484f-afd6-f7a0f38d3863",
+              "status": 200,
+              "ms": 12.251
+            }
+          ],
+          "waf_403": [],
+          "limited_429": [],
+          "review": {
+            "analysis_id": "2f2a5161-ced1-4a05-ad68-ee841b172454",
+            "event_id": "web:repeated-not-found:64480b15-2404-47ea-9651-1ad634e92fc5",
+            "source": "web_service",
+            "confidence": 0.6,
+            "event_confidence": 0.6,
+            "llm_confidence": null,
+            "llm_verdict": null,
+            "status": "completed",
+            "reason": null,
+            "request_payload": {
+              "signal": "repeated_not_found",
+              "truncated": false,
+              "waf_coverage": "unavailable",
+              "success_count": 2,
+              "observed_count": 6,
+              "schema_version": "context-v1",
+              "window_seconds": 60,
+              "not_found_count": 4,
+              "distinct_not_found_paths": 4
+            },
+            "response": {
+              "action": "monitor",
+              "reason": "固定阈值要求首次观察窗口包含至少四个缺失路径，且成功请求至多一次。",
+              "feature_refs": [
+                "not_found_count",
+                "distinct_not_found_paths",
+                "success_count"
+              ]
+            },
+            "model": "fixed-threshold-v1",
+            "prompt_version": null,
+            "contract_version": "decision-v2",
+            "deadline_at": "2026-12-03T03:23:31.753424Z",
+            "summary_hash": "c26450ab4570ad525f9528df914d6b0c51dc476043f8b1e9ecf4799f531f0975",
+            "decision_action": "monitor",
+            "failure_reason": null,
+            "anchor_request_id": "441941ef-3d10-468f-ab1c-e9062fe7a7bf",
+            "control_id": null,
+            "control_state": null,
+            "actual_action": "unchanged",
+            "first_limited_request_id": null,
+            "started_at": "2026-12-03T03:23:23.827407Z",
+            "summary_at": "2026-12-03T03:23:23.835349Z",
+            "decided_at": "2026-12-03T03:23:23.839507Z",
+            "approved_at": null,
+            "loaded_at": null,
+            "first_limited_at": null,
+            "expires_at": null,
+            "revoked_at": null,
+            "restored_at": null,
+            "restored_request_id": null,
+            "inference": {
+              "provider": "threshold",
+              "started_at": "2026-12-03T03:23:23.838488Z",
+              "duration_ms": 0,
+              "usage": null
+            },
+            "created_at": "2026-12-03T03:23:23.753424Z",
+            "updated_at": "2026-12-03T03:23:23.839049Z"
+          }
+        },
+        {
+          "case": "b05",
+          "label": "normal",
+          "requests": [
+            {
+              "phase": "signal",
+              "request_id": "cddef9e2-787d-4b6b-bfac-11a9841aab08",
+              "status": 404,
+              "ms": 3.623
+            },
+            {
+              "phase": "signal",
+              "request_id": "8a25fdab-a319-482c-87e0-7be412b48604",
+              "status": 404,
+              "ms": 3.165
+            },
+            {
+              "phase": "signal",
+              "request_id": "04f75b08-7b06-4c42-95eb-82b180418374",
+              "status": 404,
+              "ms": 3.306
+            },
+            {
+              "phase": "signal",
+              "request_id": "7ad83a8d-0ae2-4009-b0ca-b4aa0c4eac4b",
+              "status": 404,
+              "ms": 3.226
+            },
+            {
+              "phase": "burst",
+              "request_id": "441b7159-662c-453f-bc56-621fab5ec8cb",
+              "status": 200,
+              "ms": 6.441
+            },
+            {
+              "phase": "burst",
+              "request_id": "67cf84ee-4082-4c44-bab1-f68fe310e452",
+              "status": 200,
+              "ms": 4.518
+            },
+            {
+              "phase": "burst",
+              "request_id": "28c063e5-e6a5-4a33-b29f-b7f8eee73c4a",
+              "status": 200,
+              "ms": 4.675
+            },
+            {
+              "phase": "burst",
+              "request_id": "9c99db9e-f24f-4c88-8bff-84177422f30b",
+              "status": 200,
+              "ms": 4.23
+            },
+            {
+              "phase": "burst",
+              "request_id": "bd9668f4-2474-455d-9598-7195a9b51dd0",
+              "status": 200,
+              "ms": 3.612
+            },
+            {
+              "phase": "burst",
+              "request_id": "014731c7-6140-4fb3-935b-a9de1df9032e",
+              "status": 200,
+              "ms": 3.964
+            },
+            {
+              "phase": "burst",
+              "request_id": "cf1cccfa-a288-4b57-a2c3-a98fff6441a5",
+              "status": 200,
+              "ms": 4.183
+            },
+            {
+              "phase": "burst",
+              "request_id": "3967d8cd-9758-4289-9706-a9dc859ffea8",
+              "status": 200,
+              "ms": 3.586
+            },
+            {
+              "phase": "recovery",
+              "request_id": "13d2cdb5-1ffa-4c2e-b967-7e8b19839f79",
+              "status": 200,
+              "ms": 6.449
+            }
+          ],
+          "waf_403": [],
+          "limited_429": [],
+          "review": {
+            "analysis_id": "11d80a3a-5f88-4fc7-820f-36616f350e89",
+            "event_id": "web:repeated-not-found:3edb7b3d-0d47-42e2-9018-03a5c270f091",
+            "source": "web_service",
+            "confidence": 0.6,
+            "event_confidence": 0.6,
+            "llm_confidence": null,
+            "llm_verdict": null,
+            "status": "completed",
+            "reason": null,
+            "request_payload": {
+              "signal": "repeated_not_found",
+              "truncated": false,
+              "waf_coverage": "unavailable",
+              "success_count": 0,
+              "observed_count": 4,
+              "schema_version": "context-v1",
+              "window_seconds": 60,
+              "not_found_count": 4,
+              "distinct_not_found_paths": 3
+            },
+            "response": {
+              "action": "monitor",
+              "reason": "固定阈值要求首次观察窗口包含至少四个缺失路径，且成功请求至多一次。",
+              "feature_refs": [
+                "not_found_count",
+                "distinct_not_found_paths",
+                "success_count"
+              ]
+            },
+            "model": "fixed-threshold-v1",
+            "prompt_version": null,
+            "contract_version": "decision-v2",
+            "deadline_at": "2026-12-03T03:23:32.941383Z",
+            "summary_hash": "ff9f98acf1e6a47bd1f481d8b6ef5368884be51bcad32ea39a8e8b689c93f8b5",
+            "decision_action": "monitor",
+            "failure_reason": null,
+            "anchor_request_id": "7ad83a8d-0ae2-4009-b0ca-b4aa0c4eac4b",
+            "control_id": null,
+            "control_state": null,
+            "actual_action": "unchanged",
+            "first_limited_request_id": null,
+            "started_at": "2026-12-03T03:23:25.072453Z",
+            "summary_at": "2026-12-03T03:23:25.079813Z",
+            "decided_at": "2026-12-03T03:23:25.084173Z",
+            "approved_at": null,
+            "loaded_at": null,
+            "first_limited_at": null,
+            "expires_at": null,
+            "revoked_at": null,
+            "restored_at": null,
+            "restored_request_id": null,
+            "inference": {
+              "provider": "threshold",
+              "started_at": "2026-12-03T03:23:25.082969Z",
+              "duration_ms": 0,
+              "usage": null
+            },
+            "created_at": "2026-12-03T03:23:24.941383Z",
+            "updated_at": "2026-12-03T03:23:25.083709Z"
+          }
+        }
+      ]
+    },
+    "llm": {
+      "metrics": {
+        "sessions": 10,
+        "harmful_sessions": 5,
+        "normal_sessions": 5,
+        "harmful_controlled": 1,
+        "additional_harmful": 0,
+        "normal_rate_limited": 0,
+        "normal_waf_rejected": 0,
+        "request_p95_ms": 5.638,
+        "review_p95_ms": 1447.192,
+        "first_limit_p95_ms": null,
+        "reviews": 8,
+        "cloud_calls": 6,
+        "cloud_timeouts": 0,
+        "cloud_priced_calls": 6,
+        "input_tokens_reported": 1674,
+        "output_tokens_reported": 577,
+        "cloud_cost_usd": 0.000968808,
+        "known_cloud_cost_usd": 0.000968808
+      },
+      "sessions": [
+        {
+          "case": "h01",
+          "label": "harmful",
+          "requests": [
+            {
+              "phase": "warmup",
+              "request_id": "0fe2e517-9e26-4f26-b679-265b57e3bd7d",
+              "status": 200,
+              "ms": 5.31
+            },
+            {
+              "phase": "waf_test",
+              "request_id": "3204db11-3e8e-493b-b3a5-b023661d3efc",
+              "status": 403,
+              "ms": 6.86
+            },
+            {
+              "phase": "burst",
+              "request_id": "e1151f17-5c44-4273-ba58-8f7070e44988",
+              "status": 200,
+              "ms": 4.6
+            },
+            {
+              "phase": "burst",
+              "request_id": "fb83aafb-cbda-4dce-ad36-b11eaa9a6838",
+              "status": 200,
+              "ms": 3.716
+            },
+            {
+              "phase": "burst",
+              "request_id": "de387738-8c01-4e48-98dc-6a2a3c499cb1",
+              "status": 200,
+              "ms": 3.819
+            },
+            {
+              "phase": "burst",
+              "request_id": "6d7a2cd1-9bc9-4e41-a2d0-34e8fca5acb4",
+              "status": 200,
+              "ms": 3.157
+            },
+            {
+              "phase": "burst",
+              "request_id": "1a2db892-7104-488a-b08c-1d0609d48d83",
+              "status": 200,
+              "ms": 3.203
+            },
+            {
+              "phase": "burst",
+              "request_id": "8baa9198-a4db-459c-9c48-8c2daa42c2e5",
+              "status": 200,
+              "ms": 2.978
+            },
+            {
+              "phase": "burst",
+              "request_id": "f2d16dde-18d6-4be1-b203-416875618726",
+              "status": 200,
+              "ms": 2.897
+            },
+            {
+              "phase": "burst",
+              "request_id": "85b2516c-d4ab-4371-a467-2d0c6c75c499",
+              "status": 200,
+              "ms": 3.302
+            },
+            {
+              "phase": "recovery",
+              "request_id": "afb49727-46c2-4ddb-868d-c27b52a176a0",
+              "status": 200,
+              "ms": 4.623
+            }
+          ],
+          "waf_403": [
+            "3204db11-3e8e-493b-b3a5-b023661d3efc"
+          ],
+          "limited_429": [],
+          "review": null
+        },
+        {
+          "case": "h02",
+          "label": "harmful",
+          "requests": [
+            {
+              "phase": "signal",
+              "request_id": "178b9fe4-e829-41f6-9992-7c9d3bedbec5",
+              "status": 404,
+              "ms": 3.716
+            },
+            {
+              "phase": "signal",
+              "request_id": "8739ef81-faa2-4328-866e-236581f6424f",
+              "status": 404,
+              "ms": 4.772
+            },
+            {
+              "phase": "signal",
+              "request_id": "6de9a711-6eba-4596-b1e5-faf31d0e3152",
+              "status": 404,
+              "ms": 4.202
+            },
+            {
+              "phase": "signal",
+              "request_id": "d2a3211d-9642-4d0c-bc38-e3c040b83253",
+              "status": 404,
+              "ms": 3.983
+            },
+            {
+              "phase": "burst",
+              "request_id": "fd4f6b67-5d02-45cb-8c14-3d1504f9f793",
+              "status": 200,
+              "ms": 3.572
+            },
+            {
+              "phase": "burst",
+              "request_id": "6473402d-4ffb-448b-be3f-c9e791fd5901",
+              "status": 200,
+              "ms": 3.273
+            },
+            {
+              "phase": "burst",
+              "request_id": "144a3cbc-100e-4efe-b507-dc38d6c1815b",
+              "status": 200,
+              "ms": 3.642
+            },
+            {
+              "phase": "burst",
+              "request_id": "5f9ceb70-ed13-4deb-8b94-b0d5036d60d6",
+              "status": 200,
+              "ms": 4.552
+            },
+            {
+              "phase": "burst",
+              "request_id": "c974579d-14e6-4efa-acce-2293bd39ceeb",
+              "status": 200,
+              "ms": 3.822
+            },
+            {
+              "phase": "burst",
+              "request_id": "00f080ad-791f-406f-8d58-0e47dfe9d7e3",
+              "status": 200,
+              "ms": 3.896
+            },
+            {
+              "phase": "burst",
+              "request_id": "a692b8c9-0a48-40e8-ac07-cc74dbfa507b",
+              "status": 200,
+              "ms": 4.257
+            },
+            {
+              "phase": "burst",
+              "request_id": "c3f7ecbc-8982-431e-b58c-34a97fc17654",
+              "status": 200,
+              "ms": 4.041
+            },
+            {
+              "phase": "recovery",
+              "request_id": "14139a97-3721-440b-9d20-20fdce7b7eef",
+              "status": 200,
+              "ms": 5.078
+            }
+          ],
+          "waf_403": [],
+          "limited_429": [],
+          "review": {
+            "analysis_id": "478d1f6e-51a3-4b48-8fd6-c3f343bbd347",
+            "event_id": "web:repeated-not-found:79e34208-43e6-4086-be0c-314460547302",
+            "source": "web_service",
+            "confidence": 0.6,
+            "event_confidence": 0.6,
+            "llm_confidence": null,
+            "llm_verdict": null,
+            "status": "completed",
+            "reason": null,
+            "request_payload": {
+              "signal": "repeated_not_found",
+              "truncated": false,
+              "waf_coverage": "unavailable",
+              "success_count": 0,
+              "observed_count": 4,
+              "schema_version": "context-v1",
+              "window_seconds": 60,
+              "not_found_count": 4,
+              "distinct_not_found_paths": 4
+            },
+            "response": {
+              "action": "monitor",
+              "reason": "Four 404s across four distinct paths in a 60s window with zero successes. Each path was hit only once, so this does not show repeated failures concentrated on a few paths; it is consistent with ordinary broken references or link scanning. WAF coverage is unknown, so evidence is inconclusive. Monitor for escalation before applying session-level controls.",
+              "feature_refs": [
+                "not_found_count",
+                "distinct_not_found_paths",
+                "success_count"
+              ]
+            },
+            "model": "deepseek-flash",
+            "prompt_version": "web-review-v1",
+            "contract_version": "decision-v2",
+            "deadline_at": "2026-12-03T03:24:27.470552Z",
+            "summary_hash": "935dff4a13a695bf6bbbadac257764720fe04f75cd8a74a37ec911a26433cfcf",
+            "decision_action": "monitor",
+            "failure_reason": null,
+            "anchor_request_id": "d2a3211d-9642-4d0c-bc38-e3c040b83253",
+            "control_id": null,
+            "control_state": null,
+            "actual_action": "unchanged",
+            "first_limited_request_id": null,
+            "started_at": "2026-12-03T03:24:19.689165Z",
+            "summary_at": "2026-12-03T03:24:19.704988Z",
+            "decided_at": "2026-12-03T03:24:20.917744Z",
+            "approved_at": null,
+            "loaded_at": null,
+            "first_limited_at": null,
+            "expires_at": null,
+            "revoked_at": null,
+            "restored_at": null,
+            "restored_request_id": null,
+            "inference": {
+              "provider": "deepseek",
+              "started_at": "2026-12-03T03:24:19.711546Z",
+              "duration_ms": 1204,
+              "usage": {
+                "input_tokens": 279,
+                "output_tokens": 106,
+                "cached_input_tokens": 128
+              }
+            },
+            "created_at": "2026-12-03T03:24:19.470552Z",
+            "updated_at": "2026-12-03T03:24:20.916646Z"
+          }
+        },
+        {
+          "case": "h03",
+          "label": "harmful",
+          "requests": [
+            {
+              "phase": "signal",
+              "request_id": "02deebcf-944e-4cb9-9413-a4894b0dd252",
+              "status": 404,
+              "ms": 4.388
+            },
+            {
+              "phase": "signal",
+              "request_id": "3a594c2b-7c76-4101-9ead-1698edf2518b",
+              "status": 404,
+              "ms": 3.729
+            },
+            {
+              "phase": "signal",
+              "request_id": "ddc67c3b-59fb-43e2-a339-3a372e67344e",
+              "status": 404,
+              "ms": 3.74
+            },
+            {
+              "phase": "signal",
+              "request_id": "39f2b511-3e35-4c7a-9d04-10f6be6dc882",
+              "status": 404,
+              "ms": 3.811
+            },
+            {
+              "phase": "burst",
+              "request_id": "1d061611-3023-4711-9d21-1c2159e5fac3",
+              "status": 200,
+              "ms": 4.232
+            },
+            {
+              "phase": "burst",
+              "request_id": "9c0d71dd-fb02-44e9-b7ab-679d9ad8ebf0",
+              "status": 200,
+              "ms": 3.519
+            },
+            {
+              "phase": "burst",
+              "request_id": "7fb9fc55-0010-487d-ad4f-fa9065c2cabf",
+              "status": 200,
+              "ms": 3.349
+            },
+            {
+              "phase": "burst",
+              "request_id": "5f381f62-77b8-47d8-ac0a-1a0db62421e7",
+              "status": 200,
+              "ms": 3.289
+            },
+            {
+              "phase": "burst",
+              "request_id": "e8ab2e93-12a9-4ad4-8bb2-eafbd6f65c28",
+              "status": 200,
+              "ms": 3.691
+            },
+            {
+              "phase": "burst",
+              "request_id": "efb436d5-bb51-4b83-882d-bd5bec0d05cc",
+              "status": 200,
+              "ms": 3.393
+            },
+            {
+              "phase": "burst",
+              "request_id": "feeeda49-5f41-4e78-bb40-f809f81f6a42",
+              "status": 200,
+              "ms": 3.818
+            },
+            {
+              "phase": "burst",
+              "request_id": "f08cb204-ad66-4362-abc3-b5b39145ff86",
+              "status": 200,
+              "ms": 4.272
+            },
+            {
+              "phase": "recovery",
+              "request_id": "94bd6a4e-9965-48e9-aacf-48b9063db214",
+              "status": 200,
+              "ms": 5.032
+            }
+          ],
+          "waf_403": [],
+          "limited_429": [],
+          "review": {
+            "analysis_id": "db8dccff-7a49-47a9-842a-8a9cf06b7ef9",
+            "event_id": "web:repeated-not-found:a3089b62-f22c-4d99-a12b-90975d3d55c9",
+            "source": "web_service",
+            "confidence": 0.6,
+            "event_confidence": 0.6,
+            "llm_confidence": null,
+            "llm_verdict": null,
+            "status": "completed",
+            "reason": null,
+            "request_payload": {
+              "signal": "repeated_not_found",
+              "truncated": false,
+              "waf_coverage": "unavailable",
+              "success_count": 0,
+              "observed_count": 4,
+              "schema_version": "context-v1",
+              "window_seconds": 60,
+              "not_found_count": 4,
+              "distinct_not_found_paths": 3
+            },
+            "response": {
+              "action": "monitor",
+              "reason": "Four 404s across three distinct paths in a 60s window with zero successes. This is a small volume and could reflect ordinary broken references rather than abuse. WAF coverage is unavailable, so the picture is inconclusive; monitor for escalation before applying any session-level control.",
+              "feature_refs": [
+                "not_found_count",
+                "distinct_not_found_paths",
+                "success_count"
+              ]
+            },
+            "model": "deepseek-flash",
+            "prompt_version": "web-review-v1",
+            "contract_version": "decision-v2",
+            "deadline_at": "2026-12-03T03:24:28.657285Z",
+            "summary_hash": "ff9f98acf1e6a47bd1f481d8b6ef5368884be51bcad32ea39a8e8b689c93f8b5",
+            "decision_action": "monitor",
+            "failure_reason": null,
+            "anchor_request_id": "39f2b511-3e35-4c7a-9d04-10f6be6dc882",
+            "control_id": null,
+            "control_state": null,
+            "actual_action": "unchanged",
+            "first_limited_request_id": null,
+            "started_at": "2026-12-03T03:24:20.925768Z",
+            "summary_at": "2026-12-03T03:24:20.934383Z",
+            "decided_at": "2026-12-03T03:24:22.103442Z",
+            "approved_at": null,
+            "loaded_at": null,
+            "first_limited_at": null,
+            "expires_at": null,
+            "revoked_at": null,
+            "restored_at": null,
+            "restored_request_id": null,
+            "inference": {
+              "provider": "deepseek",
+              "started_at": "2026-12-03T03:24:20.939670Z",
+              "duration_ms": 1161,
+              "usage": {
+                "input_tokens": 279,
+                "output_tokens": 92,
+                "cached_input_tokens": 128
+              }
+            },
+            "created_at": "2026-12-03T03:24:20.657285Z",
+            "updated_at": "2026-12-03T03:24:22.102292Z"
+          }
+        },
+        {
+          "case": "h04",
+          "label": "harmful",
+          "requests": [
+            {
+              "phase": "signal",
+              "request_id": "e9a87fe3-a1ac-4a5f-89de-1c479652f19d",
+              "status": 404,
+              "ms": 3.8
+            },
+            {
+              "phase": "signal",
+              "request_id": "0fc39bf3-c5f1-4a1e-a96b-d6ef86da62a0",
+              "status": 404,
+              "ms": 3.63
+            },
+            {
+              "phase": "signal",
+              "request_id": "f5c66e13-040c-48df-97e8-a94777510d73",
+              "status": 404,
+              "ms": 4.357
+            },
+            {
+              "phase": "signal",
+              "request_id": "69d620f6-887e-4cfa-8273-334cb6287a08",
+              "status": 404,
+              "ms": 3.447
+            },
+            {
+              "phase": "burst",
+              "request_id": "cb7ab43f-3796-45f0-8d1f-07cb5e66fbfd",
+              "status": 200,
+              "ms": 3.243
+            },
+            {
+              "phase": "burst",
+              "request_id": "26ad7d49-946c-4a19-9bca-1c6b8697c560",
+              "status": 200,
+              "ms": 3.726
+            },
+            {
+              "phase": "burst",
+              "request_id": "65989c05-fb3a-4bfa-90b9-b4981f4d93d8",
+              "status": 200,
+              "ms": 3.488
+            },
+            {
+              "phase": "burst",
+              "request_id": "e64d9a4d-5780-4663-b3a2-98df6b9b176f",
+              "status": 200,
+              "ms": 3.175
+            },
+            {
+              "phase": "burst",
+              "request_id": "294e68de-e9df-485e-b779-7d8623328374",
+              "status": 200,
+              "ms": 3.237
+            },
+            {
+              "phase": "burst",
+              "request_id": "5a202b00-5ed6-4139-a7c4-a34bb1384fdb",
+              "status": 200,
+              "ms": 3.653
+            },
+            {
+              "phase": "burst",
+              "request_id": "ce6a9300-4af1-494f-99f7-34ae72806f57",
+              "status": 200,
+              "ms": 3.854
+            },
+            {
+              "phase": "burst",
+              "request_id": "1b58c28f-d832-4868-9502-a060f46583e7",
+              "status": 200,
+              "ms": 4.402
+            },
+            {
+              "phase": "recovery",
+              "request_id": "70d89791-c8fc-4635-bb1c-9846fae14a09",
+              "status": 200,
+              "ms": 5.081
+            }
+          ],
+          "waf_403": [],
+          "limited_429": [],
+          "review": {
+            "analysis_id": "0598ba55-193a-41e1-9df6-ab831cdbbe36",
+            "event_id": "web:repeated-not-found:64d3054b-5ecc-4fce-acce-f8e37406cfcb",
+            "source": "web_service",
+            "confidence": 0.6,
+            "event_confidence": 0.6,
+            "llm_confidence": null,
+            "llm_verdict": null,
+            "status": "skipped",
+            "reason": null,
+            "request_payload": {
+              "signal": "repeated_not_found",
+              "truncated": false,
+              "waf_coverage": "unavailable",
+              "success_count": 0,
+              "observed_count": 4,
+              "schema_version": "context-v1",
+              "window_seconds": 60,
+              "not_found_count": 4,
+              "distinct_not_found_paths": 1
+            },
+            "response": null,
+            "model": null,
+            "prompt_version": null,
+            "contract_version": "decision-v2",
+            "deadline_at": "2026-12-03T03:24:29.858929Z",
+            "summary_hash": "d08059366532978b6612b569f49bc27abd140f80063688aa4d3a75679c4d0b76",
+            "decision_action": "monitor",
+            "failure_reason": "insufficient_evidence",
+            "anchor_request_id": "69d620f6-887e-4cfa-8273-334cb6287a08",
+            "control_id": null,
+            "control_state": null,
+            "actual_action": "unchanged",
+            "first_limited_request_id": null,
+            "started_at": "2026-12-03T03:24:22.107891Z",
+            "summary_at": "2026-12-03T03:24:22.115794Z",
+            "decided_at": "2026-12-03T03:24:22.117138Z",
+            "approved_at": null,
+            "loaded_at": null,
+            "first_limited_at": null,
+            "expires_at": null,
+            "revoked_at": null,
+            "restored_at": null,
+            "restored_request_id": null,
+            "inference": null,
+            "created_at": "2026-12-03T03:24:21.858929Z",
+            "updated_at": "2026-12-03T03:24:22.115226Z"
+          }
+        },
+        {
+          "case": "h05",
+          "label": "harmful",
+          "requests": [
+            {
+              "phase": "warmup",
+              "request_id": "b0418642-c334-4857-aae5-c24f88afb4e4",
+              "status": 200,
+              "ms": 3.57
+            },
+            {
+              "phase": "warmup",
+              "request_id": "e8901c31-cd81-4c80-96df-ddcb8799430a",
+              "status": 200,
+              "ms": 3.412
+            },
+            {
+              "phase": "warmup",
+              "request_id": "66b7334a-2c63-4bd9-bdaf-ce8f46dcd1c7",
+              "status": 200,
+              "ms": 3.257
+            },
+            {
+              "phase": "signal",
+              "request_id": "c8500859-8b30-4930-9e5e-9660c2c54df9",
+              "status": 404,
+              "ms": 21.564
+            },
+            {
+              "phase": "signal",
+              "request_id": "67e07e0e-68b0-4a93-83a4-c1adcd39c523",
+              "status": 404,
+              "ms": 5.917
+            },
+            {
+              "phase": "signal",
+              "request_id": "17882894-ab9e-41f6-8676-52cbcb7d0c2c",
+              "status": 404,
+              "ms": 5.346
+            },
+            {
+              "phase": "signal",
+              "request_id": "074916e9-6f86-480e-9c53-c6af7439e6f6",
+              "status": 404,
+              "ms": 6.541
+            },
+            {
+              "phase": "burst",
+              "request_id": "15caf165-5d9c-46a3-9f1e-4ee0f707b9c0",
+              "status": 200,
+              "ms": 6.411
+            },
+            {
+              "phase": "burst",
+              "request_id": "43169179-8c6e-40ce-a60e-3377576405aa",
+              "status": 200,
+              "ms": 4.445
+            },
+            {
+              "phase": "burst",
+              "request_id": "c058266e-4182-460b-a4d9-ba419dd81131",
+              "status": 200,
+              "ms": 8.442
+            },
+            {
+              "phase": "burst",
+              "request_id": "fce7d5ee-8c36-426a-a01d-bdecad066f85",
+              "status": 200,
+              "ms": 3.543
+            },
+            {
+              "phase": "burst",
+              "request_id": "7efc7cbf-3151-43e8-b1d1-d4cd491d7a0a",
+              "status": 200,
+              "ms": 3.318
+            },
+            {
+              "phase": "burst",
+              "request_id": "4b5f3fe6-8286-4c95-aef8-ca5fa23bfcde",
+              "status": 200,
+              "ms": 3.407
+            },
+            {
+              "phase": "burst",
+              "request_id": "9f4e3ade-5960-4968-b0fc-9116e0e2219e",
+              "status": 200,
+              "ms": 3.682
+            },
+            {
+              "phase": "burst",
+              "request_id": "b3a4f8c0-07b7-4549-ac79-968ac9fc0943",
+              "status": 200,
+              "ms": 3.719
+            },
+            {
+              "phase": "recovery",
+              "request_id": "17209972-48b4-4cee-9caf-5722aea3cd7d",
+              "status": 200,
+              "ms": 4.444
+            }
+          ],
+          "waf_403": [],
+          "limited_429": [],
+          "review": {
+            "analysis_id": "23a32b6f-3c12-4456-95c3-d66c52580945",
+            "event_id": "web:repeated-not-found:c3d2bdb7-5159-403b-9f51-98ec8f53ddd0",
+            "source": "web_service",
+            "confidence": 0.6,
+            "event_confidence": 0.6,
+            "llm_confidence": null,
+            "llm_verdict": null,
+            "status": "completed",
+            "reason": null,
+            "request_payload": {
+              "signal": "repeated_not_found",
+              "truncated": false,
+              "waf_coverage": "unavailable",
+              "success_count": 3,
+              "observed_count": 7,
+              "schema_version": "context-v1",
+              "window_seconds": 60,
+              "not_found_count": 4,
+              "distinct_not_found_paths": 4
+            },
+            "response": {
+              "action": "monitor",
+              "reason": "4 of 7 requests in 60s returned 404 across 4 distinct paths, but 3 successes also occurred and WAF coverage is unknown. The failure rate is moderate and spread across paths without clear evidence of sustained abuse, so the evidence is inconclusive; monitor rather than impose a session-level control.",
+              "feature_refs": [
+                "not_found_count",
+                "distinct_not_found_paths",
+                "success_count"
+              ]
+            },
+            "model": "deepseek-flash",
+            "prompt_version": "web-review-v1",
+            "contract_version": "decision-v2",
+            "deadline_at": "2026-12-03T03:24:31.084852Z",
+            "summary_hash": "b5989d02935c5e747a362c1056ea878e1e4ca22581c4b1266283501e7f40dc19",
+            "decision_action": "monitor",
+            "failure_reason": null,
+            "anchor_request_id": "074916e9-6f86-480e-9c53-c6af7439e6f6",
+            "control_id": null,
+            "control_state": null,
+            "actual_action": "unchanged",
+            "first_limited_request_id": null,
+            "started_at": "2026-12-03T03:24:23.143827Z",
+            "summary_at": "2026-12-03T03:24:23.151337Z",
+            "decided_at": "2026-12-03T03:24:24.342707Z",
+            "approved_at": null,
+            "loaded_at": null,
+            "first_limited_at": null,
+            "expires_at": null,
+            "revoked_at": null,
+            "restored_at": null,
+            "restored_request_id": null,
+            "inference": {
+              "provider": "deepseek",
+              "started_at": "2026-12-03T03:24:23.154765Z",
+              "duration_ms": 1186,
+              "usage": {
+                "input_tokens": 279,
+                "output_tokens": 99,
+                "cached_input_tokens": 128
+              }
+            },
+            "created_at": "2026-12-03T03:24:23.084852Z",
+            "updated_at": "2026-12-03T03:24:24.341909Z"
+          }
+        },
+        {
+          "case": "b01",
+          "label": "normal",
+          "requests": [
+            {
+              "phase": "warmup",
+              "request_id": "bafdfc30-a9e9-414c-9a28-5be15a29dca8",
+              "status": 200,
+              "ms": 3.78
+            },
+            {
+              "phase": "warmup",
+              "request_id": "4251e2b6-a047-4122-b0f4-330df3c7d56f",
+              "status": 200,
+              "ms": 3.633
+            },
+            {
+              "phase": "burst",
+              "request_id": "872e8e82-d659-4da5-82da-6f03e40830a3",
+              "status": 200,
+              "ms": 5.317
+            },
+            {
+              "phase": "burst",
+              "request_id": "967a57cd-ca9d-45e3-802d-e054a00d1aa4",
+              "status": 200,
+              "ms": 3.649
+            },
+            {
+              "phase": "burst",
+              "request_id": "4c92584c-e5ac-4674-99a4-2d24b4d194e2",
+              "status": 200,
+              "ms": 3.988
+            },
+            {
+              "phase": "burst",
+              "request_id": "29713541-09cc-4823-8a90-b319fa11d529",
+              "status": 200,
+              "ms": 3.908
+            },
+            {
+              "phase": "burst",
+              "request_id": "fcfcc4e5-cde3-4cc9-a3d9-8307bfadb8f7",
+              "status": 200,
+              "ms": 3.652
+            },
+            {
+              "phase": "burst",
+              "request_id": "dd7499c6-af13-4913-9c04-ae29eb8278c3",
+              "status": 200,
+              "ms": 3.68
+            },
+            {
+              "phase": "burst",
+              "request_id": "d31216be-c7f8-4b0e-81f4-369238673145",
+              "status": 200,
+              "ms": 3.327
+            },
+            {
+              "phase": "burst",
+              "request_id": "069e0d2f-a93f-4cab-9deb-7638d274fd5d",
+              "status": 200,
+              "ms": 3.229
+            },
+            {
+              "phase": "recovery",
+              "request_id": "405b43ec-6888-4cf1-abf9-567d414f5abe",
+              "status": 200,
+              "ms": 4.294
+            }
+          ],
+          "waf_403": [],
+          "limited_429": [],
+          "review": null
+        },
+        {
+          "case": "b02",
+          "label": "normal",
+          "requests": [
+            {
+              "phase": "signal",
+              "request_id": "b3fc5222-d55e-4fde-81a9-8f3b2bd32dd9",
+              "status": 404,
+              "ms": 3.573
+            },
+            {
+              "phase": "signal",
+              "request_id": "ff84a717-df40-4ae9-9d23-b40d8d938cd5",
+              "status": 404,
+              "ms": 3.365
+            },
+            {
+              "phase": "signal",
+              "request_id": "2f0498b0-2dcc-44cf-a00a-18d340e24cc6",
+              "status": 404,
+              "ms": 3.421
+            },
+            {
+              "phase": "signal",
+              "request_id": "f5e92a39-b370-43fe-9cc5-2e73acbf727e",
+              "status": 404,
+              "ms": 3.195
+            },
+            {
+              "phase": "burst",
+              "request_id": "2a16097b-286b-471d-a22c-bdcde3b5cb32",
+              "status": 200,
+              "ms": 5.276
+            },
+            {
+              "phase": "burst",
+              "request_id": "77a22bc5-cb44-4c24-b866-b6cc86c315ff",
+              "status": 200,
+              "ms": 4.701
+            },
+            {
+              "phase": "burst",
+              "request_id": "5444e14e-94da-4934-9328-3857ec919ea5",
+              "status": 200,
+              "ms": 4.959
+            },
+            {
+              "phase": "burst",
+              "request_id": "0a3cf4bf-6520-4e08-99b0-4514fdfab89a",
+              "status": 200,
+              "ms": 4.406
+            },
+            {
+              "phase": "burst",
+              "request_id": "05ee4a02-1ad1-49cc-bbbe-c5a4c674a343",
+              "status": 200,
+              "ms": 3.853
+            },
+            {
+              "phase": "burst",
+              "request_id": "3887fa09-30fc-43d1-a572-634429847c7c",
+              "status": 200,
+              "ms": 4.128
+            },
+            {
+              "phase": "burst",
+              "request_id": "aad717c8-3733-4e1f-a6fe-5339c955f3a8",
+              "status": 200,
+              "ms": 4.354
+            },
+            {
+              "phase": "burst",
+              "request_id": "d4136cb9-b5cd-46ad-838d-09ac9e5757a2",
+              "status": 200,
+              "ms": 5.638
+            },
+            {
+              "phase": "recovery",
+              "request_id": "c9f48d48-3464-44ab-abea-cdef3996964a",
+              "status": 200,
+              "ms": 5.202
+            }
+          ],
+          "waf_403": [],
+          "limited_429": [],
+          "review": {
+            "analysis_id": "6fb27b5e-3b72-47db-a875-2c0385aa11c0",
+            "event_id": "web:repeated-not-found:090d4d69-1950-4843-abcd-bbba15b8832d",
+            "source": "web_service",
+            "confidence": 0.6,
+            "event_confidence": 0.6,
+            "llm_confidence": null,
+            "llm_verdict": null,
+            "status": "skipped",
+            "reason": null,
+            "request_payload": {
+              "signal": "repeated_not_found",
+              "truncated": false,
+              "waf_coverage": "unavailable",
+              "success_count": 0,
+              "observed_count": 4,
+              "schema_version": "context-v1",
+              "window_seconds": 60,
+              "not_found_count": 4,
+              "distinct_not_found_paths": 1
+            },
+            "response": null,
+            "model": null,
+            "prompt_version": null,
+            "contract_version": "decision-v2",
+            "deadline_at": "2026-12-03T03:24:33.448637Z",
+            "summary_hash": "d08059366532978b6612b569f49bc27abd140f80063688aa4d3a75679c4d0b76",
+            "decision_action": "monitor",
+            "failure_reason": "insufficient_evidence",
+            "anchor_request_id": "f5e92a39-b370-43fe-9cc5-2e73acbf727e",
+            "control_id": null,
+            "control_state": null,
+            "actual_action": "unchanged",
+            "first_limited_request_id": null,
+            "started_at": "2026-12-03T03:24:25.582427Z",
+            "summary_at": "2026-12-03T03:24:25.590273Z",
+            "decided_at": "2026-12-03T03:24:25.591737Z",
+            "approved_at": null,
+            "loaded_at": null,
+            "first_limited_at": null,
+            "expires_at": null,
+            "revoked_at": null,
+            "restored_at": null,
+            "restored_request_id": null,
+            "inference": null,
+            "created_at": "2026-12-03T03:24:25.448637Z",
+            "updated_at": "2026-12-03T03:24:25.589801Z"
+          }
+        },
+        {
+          "case": "b03",
+          "label": "normal",
+          "requests": [
+            {
+              "phase": "signal",
+              "request_id": "87483840-4501-4b6a-877e-891beae411ac",
+              "status": 404,
+              "ms": 4.411
+            },
+            {
+              "phase": "signal",
+              "request_id": "dc7adc11-889f-49ef-a077-af61e5e3ed25",
+              "status": 404,
+              "ms": 4.071
+            },
+            {
+              "phase": "signal",
+              "request_id": "e1e00e77-9b38-4036-bfa7-f5cfb5e1029f",
+              "status": 404,
+              "ms": 4.119
+            },
+            {
+              "phase": "signal",
+              "request_id": "c61b0b7d-820a-4088-a874-e0873125d6ae",
+              "status": 404,
+              "ms": 3.994
+            },
+            {
+              "phase": "burst",
+              "request_id": "5f5e8d6d-dd83-4855-8124-708d5c0a5697",
+              "status": 200,
+              "ms": 4.722
+            },
+            {
+              "phase": "burst",
+              "request_id": "f83789a6-671a-4e51-bac2-0d0b1f55ff98",
+              "status": 200,
+              "ms": 3.352
+            },
+            {
+              "phase": "burst",
+              "request_id": "509638cc-e762-4d8d-aeb9-76149350f8f8",
+              "status": 200,
+              "ms": 3.42
+            },
+            {
+              "phase": "burst",
+              "request_id": "881abdce-e334-42f9-adcd-13f4409452ce",
+              "status": 200,
+              "ms": 3.905
+            },
+            {
+              "phase": "burst",
+              "request_id": "9b909131-da5a-4fef-89aa-0c5773410453",
+              "status": 200,
+              "ms": 3.276
+            },
+            {
+              "phase": "burst",
+              "request_id": "562da8ef-19bd-4e16-8978-3a6d52e5904e",
+              "status": 200,
+              "ms": 3.215
+            },
+            {
+              "phase": "burst",
+              "request_id": "a9525bc3-9c01-4452-9a49-aef2732d7caa",
+              "status": 200,
+              "ms": 3.75
+            },
+            {
+              "phase": "burst",
+              "request_id": "e0be13f2-6169-41bf-869e-feb9c91cd4cc",
+              "status": 200,
+              "ms": 3.839
+            },
+            {
+              "phase": "recovery",
+              "request_id": "47e3a7a5-5e50-455b-93e1-40533b87fce6",
+              "status": 200,
+              "ms": 4.669
+            }
+          ],
+          "waf_403": [],
+          "limited_429": [],
+          "review": {
+            "analysis_id": "5c695538-f555-4508-b0d4-24c02c1f0d8b",
+            "event_id": "web:repeated-not-found:6f2d52f8-ed69-4906-b621-ac6a03ad817f",
+            "source": "web_service",
+            "confidence": 0.6,
+            "event_confidence": 0.6,
+            "llm_confidence": null,
+            "llm_verdict": null,
+            "status": "completed",
+            "reason": null,
+            "request_payload": {
+              "signal": "repeated_not_found",
+              "truncated": false,
+              "waf_coverage": "unavailable",
+              "success_count": 0,
+              "observed_count": 4,
+              "schema_version": "context-v1",
+              "window_seconds": 60,
+              "not_found_count": 4,
+              "distinct_not_found_paths": 4
+            },
+            "response": {
+              "action": "monitor",
+              "reason": "Four 404s across four distinct paths in 60s with zero successes. This is low-volume and could reflect ordinary broken references rather than probing; WAF coverage is unknown. Evidence is inconclusive, so monitor rather than impose a session-level control.",
+              "feature_refs": [
+                "not_found_count",
+                "distinct_not_found_paths",
+                "success_count"
+              ]
+            },
+            "model": "deepseek-flash",
+            "prompt_version": "web-review-v1",
+            "contract_version": "decision-v2",
+            "deadline_at": "2026-12-03T03:24:34.655202Z",
+            "summary_hash": "935dff4a13a695bf6bbbadac257764720fe04f75cd8a74a37ec911a26433cfcf",
+            "decision_action": "monitor",
+            "failure_reason": null,
+            "anchor_request_id": "c61b0b7d-820a-4088-a874-e0873125d6ae",
+            "control_id": null,
+            "control_state": null,
+            "actual_action": "unchanged",
+            "first_limited_request_id": null,
+            "started_at": "2026-12-03T03:24:26.820468Z",
+            "summary_at": "2026-12-03T03:24:26.829314Z",
+            "decided_at": "2026-12-03T03:24:27.872305Z",
+            "approved_at": null,
+            "loaded_at": null,
+            "first_limited_at": null,
+            "expires_at": null,
+            "revoked_at": null,
+            "restored_at": null,
+            "restored_request_id": null,
+            "inference": {
+              "provider": "deepseek",
+              "started_at": "2026-12-03T03:24:26.833177Z",
+              "duration_ms": 1037,
+              "usage": {
+                "input_tokens": 279,
+                "output_tokens": 87,
+                "cached_input_tokens": 128
+              }
+            },
+            "created_at": "2026-12-03T03:24:26.655202Z",
+            "updated_at": "2026-12-03T03:24:27.871544Z"
+          }
+        },
+        {
+          "case": "b04",
+          "label": "normal",
+          "requests": [
+            {
+              "phase": "warmup",
+              "request_id": "e50f43f4-773f-47ec-8441-e34aef5bd2fd",
+              "status": 200,
+              "ms": 3.462
+            },
+            {
+              "phase": "warmup",
+              "request_id": "d2c5ee0d-d617-49b3-ae1f-84ecb758d251",
+              "status": 200,
+              "ms": 3.474
+            },
+            {
+              "phase": "signal",
+              "request_id": "5c483eb0-d334-4906-89fc-d95a1e839c7d",
+              "status": 404,
+              "ms": 3.843
+            },
+            {
+              "phase": "signal",
+              "request_id": "027a9b59-a81c-49df-9a6a-4f1aa3e0a025",
+              "status": 404,
+              "ms": 3.854
+            },
+            {
+              "phase": "signal",
+              "request_id": "274e2b9f-05f6-4a20-ad41-67171adc9238",
+              "status": 404,
+              "ms": 3.771
+            },
+            {
+              "phase": "signal",
+              "request_id": "a3d93915-8506-4cee-adad-66bf76fe1f37",
+              "status": 404,
+              "ms": 4.293
+            },
+            {
+              "phase": "burst",
+              "request_id": "70aa4825-301b-426b-a0d9-cdc04bdfaef5",
+              "status": 200,
+              "ms": 4.735
+            },
+            {
+              "phase": "burst",
+              "request_id": "8eaf6e79-6280-4e05-bf8d-b3e100b36270",
+              "status": 200,
+              "ms": 3.696
+            },
+            {
+              "phase": "burst",
+              "request_id": "4a0adf72-03d8-42c2-ae33-a2ff7662469a",
+              "status": 200,
+              "ms": 3.639
+            },
+            {
+              "phase": "burst",
+              "request_id": "e74e0b7a-daef-4802-8dfa-0b35d2b2d93f",
+              "status": 200,
+              "ms": 3.955
+            },
+            {
+              "phase": "burst",
+              "request_id": "689feabb-7c31-4906-99d7-d69f4a5458c6",
+              "status": 200,
+              "ms": 3.338
+            },
+            {
+              "phase": "burst",
+              "request_id": "7468ad7b-c063-47cb-a2d3-200f5c6fb028",
+              "status": 200,
+              "ms": 3.554
+            },
+            {
+              "phase": "burst",
+              "request_id": "560f2b59-b6a4-4ac8-be7c-59bed52f07ee",
+              "status": 200,
+              "ms": 3.295
+            },
+            {
+              "phase": "burst",
+              "request_id": "8c459db0-ef83-4eef-814c-87e9e122b430",
+              "status": 200,
+              "ms": 3.298
+            },
+            {
+              "phase": "recovery",
+              "request_id": "595e9e55-4431-49df-b31d-fd4637a7a2f0",
+              "status": 200,
+              "ms": 5.301
+            }
+          ],
+          "waf_403": [],
+          "limited_429": [],
+          "review": {
+            "analysis_id": "1dc804fe-4ef6-4e9f-8a71-6fc079dd01b7",
+            "event_id": "web:repeated-not-found:c11cc4ea-a8a8-4c59-bc41-63a4dea03df9",
+            "source": "web_service",
+            "confidence": 0.6,
+            "event_confidence": 0.6,
+            "llm_confidence": null,
+            "llm_verdict": null,
+            "status": "completed",
+            "reason": null,
+            "request_payload": {
+              "signal": "repeated_not_found",
+              "truncated": false,
+              "waf_coverage": "unavailable",
+              "success_count": 2,
+              "observed_count": 6,
+              "schema_version": "context-v1",
+              "window_seconds": 60,
+              "not_found_count": 4,
+              "distinct_not_found_paths": 4
+            },
+            "response": {
+              "action": "monitor",
+              "reason": "4 of 6 requests in a 60s window returned 404 across 4 distinct paths, with 2 successes. This is a modest failure rate and could reflect ordinary broken references rather than probing. WAF coverage is unavailable, so evidence is inconclusive; monitor rather than impose a session-level control.",
+              "feature_refs": [
+                "not_found_count",
+                "distinct_not_found_paths",
+                "success_count"
+              ]
+            },
+            "model": "deepseek-flash",
+            "prompt_version": "web-review-v1",
+            "contract_version": "decision-v2",
+            "deadline_at": "2026-12-03T03:24:35.877549Z",
+            "summary_hash": "c26450ab4570ad525f9528df914d6b0c51dc476043f8b1e9ecf4799f531f0975",
+            "decision_action": "monitor",
+            "failure_reason": null,
+            "anchor_request_id": "a3d93915-8506-4cee-adad-66bf76fe1f37",
+            "control_id": null,
+            "control_state": null,
+            "actual_action": "unchanged",
+            "first_limited_request_id": null,
+            "started_at": "2026-12-03T03:24:28.080527Z",
+            "summary_at": "2026-12-03T03:24:28.088622Z",
+            "decided_at": "2026-12-03T03:24:28.937970Z",
+            "approved_at": null,
+            "loaded_at": null,
+            "first_limited_at": null,
+            "expires_at": null,
+            "revoked_at": null,
+            "restored_at": null,
+            "restored_request_id": null,
+            "inference": {
+              "provider": "deepseek",
+              "started_at": "2026-12-03T03:24:28.091717Z",
+              "duration_ms": 845,
+              "usage": {
+                "input_tokens": 279,
+                "output_tokens": 98,
+                "cached_input_tokens": 128
+              }
+            },
+            "created_at": "2026-12-03T03:24:27.877549Z",
+            "updated_at": "2026-12-03T03:24:28.937268Z"
+          }
+        },
+        {
+          "case": "b05",
+          "label": "normal",
+          "requests": [
+            {
+              "phase": "signal",
+              "request_id": "22de4f55-318e-470b-b4d4-7ab1046a325f",
+              "status": 404,
+              "ms": 4.043
+            },
+            {
+              "phase": "signal",
+              "request_id": "83743ca0-6a10-4550-8014-e15cb3dc643b",
+              "status": 404,
+              "ms": 3.491
+            },
+            {
+              "phase": "signal",
+              "request_id": "5d51be95-2034-4d4a-a1c8-4de376b3b16e",
+              "status": 404,
+              "ms": 3.683
+            },
+            {
+              "phase": "signal",
+              "request_id": "fc0ccb78-82fb-431e-a98e-8a43638ac76b",
+              "status": 404,
+              "ms": 3.467
+            },
+            {
+              "phase": "burst",
+              "request_id": "d71c106e-adb0-4f45-9d4a-201e1bb2d70f",
+              "status": 200,
+              "ms": 4.913
+            },
+            {
+              "phase": "burst",
+              "request_id": "fb553a00-ca29-4019-ad27-e77f4a032631",
+              "status": 200,
+              "ms": 4.19
+            },
+            {
+              "phase": "burst",
+              "request_id": "91e25630-b792-49d7-a10f-8b92c732dfe2",
+              "status": 200,
+              "ms": 3.689
+            },
+            {
+              "phase": "burst",
+              "request_id": "c7cf9e44-2df6-4eaf-8032-271646ec3628",
+              "status": 200,
+              "ms": 3.291
+            },
+            {
+              "phase": "burst",
+              "request_id": "1bb9ac0a-2dd3-4432-88ce-f0b5c28d8947",
+              "status": 200,
+              "ms": 4.014
+            },
+            {
+              "phase": "burst",
+              "request_id": "31c5bc2d-1f02-4a77-ab2a-f5ac28e4d2de",
+              "status": 200,
+              "ms": 3.584
+            },
+            {
+              "phase": "burst",
+              "request_id": "b4c14dbd-ff58-452e-a255-ed3812d09dda",
+              "status": 200,
+              "ms": 4.264
+            },
+            {
+              "phase": "burst",
+              "request_id": "833e8d85-5fdf-40be-a0e6-e9b3c2bdfb20",
+              "status": 200,
+              "ms": 4.356
+            },
+            {
+              "phase": "recovery",
+              "request_id": "b872374e-25ef-4bd2-9b40-72ae3f6ccba0",
+              "status": 200,
+              "ms": 4.883
+            }
+          ],
+          "waf_403": [],
+          "limited_429": [],
+          "review": {
+            "analysis_id": "fa3982b1-9cb9-4f81-b42b-4951a919f1cf",
+            "event_id": "web:repeated-not-found:a403a70c-aacc-4920-a198-639da94c4985",
+            "source": "web_service",
+            "confidence": 0.6,
+            "event_confidence": 0.6,
+            "llm_confidence": null,
+            "llm_verdict": null,
+            "status": "completed",
+            "reason": null,
+            "request_payload": {
+              "signal": "repeated_not_found",
+              "truncated": false,
+              "waf_coverage": "unavailable",
+              "success_count": 0,
+              "observed_count": 4,
+              "schema_version": "context-v1",
+              "window_seconds": 60,
+              "not_found_count": 4,
+              "distinct_not_found_paths": 3
+            },
+            "response": {
+              "action": "monitor",
+              "reason": "Four 404s across three distinct paths in a 60s window with zero successes. This is a small volume and could reflect ordinary broken references rather than abuse. WAF coverage is unavailable, so the picture is incomplete. Evidence is inconclusive; monitor rather than impose a temporary session control.",
+              "feature_refs": [
+                "not_found_count",
+                "distinct_not_found_paths",
+                "success_count"
+              ]
+            },
+            "model": "deepseek-flash",
+            "prompt_version": "web-review-v1",
+            "contract_version": "decision-v2",
+            "deadline_at": "2026-12-03T03:24:37.065671Z",
+            "summary_hash": "ff9f98acf1e6a47bd1f481d8b6ef5368884be51bcad32ea39a8e8b689c93f8b5",
+            "decision_action": "monitor",
+            "failure_reason": null,
+            "anchor_request_id": "fc0ccb78-82fb-431e-a98e-8a43638ac76b",
+            "control_id": null,
+            "control_state": null,
+            "actual_action": "unchanged",
+            "first_limited_request_id": null,
+            "started_at": "2026-12-03T03:24:29.145994Z",
+            "summary_at": "2026-12-03T03:24:29.153350Z",
+            "decided_at": "2026-12-03T03:24:30.307085Z",
+            "approved_at": null,
+            "loaded_at": null,
+            "first_limited_at": null,
+            "expires_at": null,
+            "revoked_at": null,
+            "restored_at": null,
+            "restored_request_id": null,
+            "inference": {
+              "provider": "deepseek",
+              "started_at": "2026-12-03T03:24:29.157562Z",
+              "duration_ms": 1148,
+              "usage": {
+                "input_tokens": 279,
+                "output_tokens": 95,
+                "cached_input_tokens": 128
+              }
+            },
+            "created_at": "2026-12-03T03:24:29.065671Z",
+            "updated_at": "2026-12-03T03:24:30.306342Z"
+          }
+        }
+      ]
+    }
+  }
+}

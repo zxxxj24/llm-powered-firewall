@@ -1,0 +1,28 @@
+{
+  "result": "PASS",
+  "allowed": {
+    "request_id": "c38fed11-2007-4787-b11c-82b13afff1f7",
+    "http_status": 200,
+    "edge_statuses": [
+      200
+    ],
+    "target_receipts": 1,
+    "response_request_id": "c38fed11-2007-4787-b11c-82b13afff1f7"
+  },
+  "blocked": {
+    "request_id": "14599d67-4921-442a-bf44-415dad416008",
+    "http_status": 403,
+    "edge_statuses": [
+      403
+    ],
+    "target_receipts": 0,
+    "coraza_transaction_ids": [
+      "BvOrpnxXJSEKZlyO"
+    ],
+    "crs_rule_ids": [
+      "913100",
+      "949110",
+      "980170"
+    ]
+  }
+}

@@ -19,6 +19,115 @@
 
 ## 1. 部署模式：只选一种
 
+### Web 首发 WAF 隔离验收
+
+从仓库根目录执行以下命令。独立 Compose 项目使用现有 Coraza/CRS 镜像和规则配置，
+由 Caddy 在 `127.0.0.1:8180` 接收 HTTP，FastAPI 业务容器只加入内部网络。
+端口冲突时可用 `WEB_WAF_PORT` 指定其他本地端口。
+
+```bash
+docker compose -f gateway/lab/compose.web-waf.yml up --build --detach --wait
+python gateway/lab/test-web-waf.py
+docker compose -f gateway/lab/compose.web-waf.yml down
+```
+
+脚本给两次请求各分配一个 UUID，打印 HTTP 响应、Caddy 入口状态和 FastAPI 到达次数。
+正常请求必须返回 `200` 且业务端收到一次。带静态扫描器标识的请求必须返回 `403`，
+Coraza 审计事务应标记中断并能关联 CRS `913100`，业务端收到零次。
+此 Lab 只运行 WAF 和目标服务。管理面 Compose 默认使用 `FIREWALL_MODE=shadow`，
+关闭旧 verdict 写入和旧 Worker，历史研判仍可读。若另起 Zeek 行为进程，
+传入相同的 `FIREWALL_MODE=shadow`，数据库故障时也只记录观察。
+历史二层 Lab 可用 `FIREWALL_MODE=legacy` 复跑旧联动回归。
+
+### Web 会话限速隔离验收
+
+从仓库根目录运行下列命令。限速 Lab 复用同一个 WAF 入口端口，并通过内部网络接入
+策略中心、PostgreSQL 和 Redis。运行前先停止占用该端口的 WAF 基线 Lab，或为本次实验
+设置不同的 `WEB_WAF_PORT`。
+
+```bash
+docker compose -f gateway/lab/compose.web-waf.yml -f gateway/lab/compose.web-rate-limit.yml up --build --detach --wait
+python gateway/lab/test-web-rate-limit.py
+python gateway/lab/test-web-waf.py --with-rate-limit
+docker compose -f gateway/lab/compose.web-waf.yml -f gateway/lab/compose.web-rate-limit.yml down --volumes
+```
+
+测试脚本通过同一个 WAF 入口向测试应用领取两枚签名 Cookie，分别保存在 A 和 B 的
+CookieJar。应用在处理请求后上报服务端生成的观测证据。策略中心通过服务身份确认
+证据范围，在同一服务的同一可信会话 10 秒内有 6 条新鲜观测时批准限速。
+应用在业务处理器前用 Redis 执行每秒 2 个令牌、突发容量 4 的令牌桶。
+
+限速 Lab 显式启用 `soft_actions`，策略 TTL 默认 12 秒以缩短验收。脚本通过策略中心
+容器内的运维命令撤销第一轮策略，第二轮等策略自然到期。每轮用入口日志、目标端处理
+日志和请求 ID 核验 A 的 `429`、B 的 `200`，以及 A 恢复后的五次突发访问。
+`/lab/session` 用于隔离环境签发模拟会话。测试应用重启后需重新领取 Cookie。
+
+### Web 异步研判隔离验收
+
+研判 Lab 在会话限速 Lab 上增加独立 Worker。默认 `WEB_REVIEW_MODE=shadow` 与
+`WEB_REVIEW_PROVIDER=stub`。策略中心按服务和可信会话入队，固定 PostgreSQL 查询
+计算最近 60 秒内的访问数、`404` 次数和不同缺失路径数。模型输入的
+`waf_coverage=unavailable` 表示此摘要当前使用业务观测。Coraza 继续同步处理请求。
+
+从仓库根目录执行。以下 Bash 命令显式开启本地测试桩限速，用于验证执行链路。
+
+```bash
+export WEB_REVIEW_MODE=enforce WEB_REVIEW_STUB_DELAY=2.5
+export COMPOSE_FILE=gateway/lab/compose.web-waf.yml:gateway/lab/compose.web-rate-limit.yml:gateway/lab/compose.web-review.yml
+docker compose up --build --detach --wait
+python gateway/lab/test-web-review.py stub
+WEB_REVIEW_STUB_DELAY=6 docker compose up --detach --no-deps review-worker
+python gateway/lab/test-web-review.py timeout
+python gateway/lab/test-web-waf.py --with-review
+docker compose down --volumes
+```
+
+在 Windows PowerShell 下，可用三个显式 `-f` 参数代替 `COMPOSE_FILE`，
+并用 `$env:WEB_REVIEW_MODE`、`$env:WEB_REVIEW_STUB_DELAY` 设置环境变量。
+接入真实模型时使用 `WEB_REVIEW_MODE=shadow`、`WEB_REVIEW_PROVIDER=deepseek`，
+通过本机 `WEB_REVIEW_API_KEY` 提供凭据。OpenAI 兼容配置可选
+`WEB_REVIEW_PROVIDER=openai`、`WEB_REVIEW_MODEL` 和 `WEB_REVIEW_BASE_URL`。
+
+通过管理面 `GET /api/v1/analysis/requests/{analysis_id}` 查询摘要、建议、验证结果、
+控制状态及首条实际限速请求 ID。告警通过 `event_id` 关联。只有收到业务入口对
+实际 `429` 的报告，研判详情才显示 `actual_action=rate_limit`。
+
+### 三组对照实验与研判工作台
+
+从仓库根目录执行，`WEB_REVIEW_API_KEY` 由本机安全配置提供。也可用
+`--key-stdin` 直接从本机凭据文件传入。
+
+```bash
+python gateway/lab/compare-web-policies.py --output docs/evidence/web-waf/web-comparison.json
+```
+
+脚本为仅 WAF、WAF＋固定阈值、WAF＋真实 DeepSeek 分别创建和清理独立 Compose 项目。
+输入是在 [标注清单](lab/web-evaluation-sessions.json) 中预先定义的 10 条模拟会话，
+5 条有害、5 条正常。两种软处置共享摘要、资格验证、TTL 与 Redis 参数。
+固定阈值读取摘要，在不同缺失路径达到 4 个且成功请求至多 1 次时建议限速。
+三组使用相同的会话发起间隔、信号后 6 秒的访问突发，以及信号后 22 秒的恢复探针。
+
+单条会话出现经核验的 WAF `403` 或会话 `429` 即计为已处置。
+脚本逐一核对入口状态、目标处理日志、WAF 事务中断和恢复请求。
+正常会话的 `429` 与 WAF `403` 分别统计。
+请求 p95 来自客户端实测；研判 p95 从告警入队计到研判结论；
+首次限速 p95 从告警入队计到第一条实际 `429`，含本次实验的探针间隔。
+模型费用按服务商返回的 token 用量与 2026-12-03 的公开 DeepSeek Flash 美元价格估算。
+缺少计价所需用量时保留已知部分并标记总额缺失。
+[公开价格](https://api-docs.deepseek.com/quick_start/pricing)
+
+正常前端的「研判工作台」展示已归档的实验结果。要在隔离 Lab 同时查看实时研判，
+使用以下 Bash 命令。前端只绑定 `127.0.0.1:8185`。
+
+```bash
+export WEB_REVIEW_MODE=enforce WEB_REVIEW_STUB_DELAY=2.5
+export COMPOSE_FILE=gateway/lab/compose.web-waf.yml:gateway/lab/compose.web-rate-limit.yml:gateway/lab/compose.web-review.yml:gateway/lab/compose.web-workbench.yml
+docker compose up --build --detach --wait
+python gateway/lab/test-web-review.py stub
+# 打开 http://127.0.0.1:8185/analysis
+docker compose down --volumes
+```
+
 ### 1.1 已实现并验证：纯二层透明桥接
 
 ```text

@@ -1,0 +1,285 @@
+{
+  "result": "PASS",
+  "cases": [
+    {
+      "case": "revoked",
+      "a_session_id": "c4e1bbcc-67e4-480d-b361-412754a9f5a7",
+      "b_session_id": "2d5b215b-b9aa-4b4a-a561-2762a219c4c3",
+      "shared_ingress_ip": "172.23.0.1",
+      "authorization": {
+        "control_id": "de701c71-1ded-4610-9773-011b2194bdb2",
+        "service_id": "web-lab",
+        "session_id": "c4e1bbcc-67e4-480d-b361-412754a9f5a7",
+        "evidence_observation_id": "2345159c-59f2-4116-86f2-c5baa3454321",
+        "evidence_count": 6,
+        "state": "active",
+        "approved_at": "2026-12-02T13:57:40.616413Z",
+        "expires_at": "2026-12-02T13:57:52.616413Z",
+        "loaded_at": "2026-12-02T13:57:41.103263Z",
+        "revoked_at": null
+      },
+      "terminal_control": {
+        "control_id": "de701c71-1ded-4610-9773-011b2194bdb2",
+        "service_id": "web-lab",
+        "session_id": "c4e1bbcc-67e4-480d-b361-412754a9f5a7",
+        "evidence_observation_id": "2345159c-59f2-4116-86f2-c5baa3454321",
+        "evidence_count": 6,
+        "state": "revoked",
+        "approved_at": "2026-12-02T13:57:40.616413Z",
+        "expires_at": "2026-12-02T13:57:52.616413Z",
+        "loaded_at": "2026-12-02T13:57:41.103263Z",
+        "revoked_at": "2026-12-02T13:57:43.344087Z"
+      },
+      "recovery_seconds": 0.078,
+      "initial_a": {
+        "request_id": "c0421e25-fae8-44a2-b477-ff8d9f455d61",
+        "status": 200,
+        "retry_after": null,
+        "ingress_peer_ip": "172.23.0.1",
+        "handler_receipts": 1
+      },
+      "initial_b": {
+        "request_id": "bc822ca7-2a70-4535-a105-b915b46fa847",
+        "status": 200,
+        "retry_after": null,
+        "ingress_peer_ip": "172.23.0.1",
+        "handler_receipts": 1
+      },
+      "a_limited": [
+        {
+          "request_id": "a26f4f62-4f80-46da-a628-24d57767a38d",
+          "status": 429,
+          "retry_after": "1",
+          "ingress_peer_ip": "172.23.0.1",
+          "handler_receipts": 0
+        },
+        {
+          "request_id": "236485d2-5b43-4810-8b8e-4b8f0d642362",
+          "status": 429,
+          "retry_after": "1",
+          "ingress_peer_ip": "172.23.0.1",
+          "handler_receipts": 0
+        },
+        {
+          "request_id": "602eefb8-9089-4601-8936-04192d5d3f82",
+          "status": 429,
+          "retry_after": "1",
+          "ingress_peer_ip": "172.23.0.1",
+          "handler_receipts": 0
+        },
+        {
+          "request_id": "34aac0ea-795d-4ea4-8837-af281c6a2587",
+          "status": 429,
+          "retry_after": "1",
+          "ingress_peer_ip": "172.23.0.1",
+          "handler_receipts": 0
+        },
+        {
+          "request_id": "e9213d52-57ba-4c71-a91b-11a11467da38",
+          "status": 429,
+          "retry_after": "1",
+          "ingress_peer_ip": "172.23.0.1",
+          "handler_receipts": 0
+        }
+      ],
+      "b_during": {
+        "request_id": "be21bab0-7bd7-4295-b73b-f1d9230f80e7",
+        "status": 200,
+        "retry_after": null,
+        "ingress_peer_ip": "172.23.0.1",
+        "handler_receipts": 1
+      },
+      "a_restored": [
+        {
+          "request_id": "d370dfa8-ffc7-4e93-aac8-324b1732ad54",
+          "status": 200,
+          "retry_after": null,
+          "ingress_peer_ip": "172.23.0.1",
+          "handler_receipts": 1
+        },
+        {
+          "request_id": "2f0f49ba-abec-4699-8453-1b9208478d75",
+          "status": 200,
+          "retry_after": null,
+          "ingress_peer_ip": "172.23.0.1",
+          "handler_receipts": 1
+        },
+        {
+          "request_id": "679a5fe4-c706-4cfa-841e-f545b001cd15",
+          "status": 200,
+          "retry_after": null,
+          "ingress_peer_ip": "172.23.0.1",
+          "handler_receipts": 1
+        },
+        {
+          "request_id": "eec9bd76-7274-4f71-b907-5d3af5ef4140",
+          "status": 200,
+          "retry_after": null,
+          "ingress_peer_ip": "172.23.0.1",
+          "handler_receipts": 1
+        },
+        {
+          "request_id": "df1b697f-6b7b-4a03-898f-98303ad6e219",
+          "status": 200,
+          "retry_after": null,
+          "ingress_peer_ip": "172.23.0.1",
+          "handler_receipts": 1
+        }
+      ]
+    },
+    {
+      "case": "expired",
+      "a_session_id": "6b2b52c7-820f-4478-8950-9b94f7969c52",
+      "b_session_id": "b4897929-0a31-4031-887b-33a91a00d8a0",
+      "shared_ingress_ip": "172.23.0.1",
+      "authorization": {
+        "control_id": "b414d3cf-141d-486d-a95b-46722df51a33",
+        "service_id": "web-lab",
+        "session_id": "6b2b52c7-820f-4478-8950-9b94f7969c52",
+        "evidence_observation_id": "79b4987d-b614-497b-9082-662adcf81233",
+        "evidence_count": 6,
+        "state": "active",
+        "approved_at": "2026-12-02T13:57:45.418969Z",
+        "expires_at": "2026-12-02T13:57:57.418969Z",
+        "loaded_at": "2026-12-02T13:57:45.68366Z",
+        "revoked_at": null
+      },
+      "terminal_control": {
+        "control_id": "b414d3cf-141d-486d-a95b-46722df51a33",
+        "service_id": "web-lab",
+        "session_id": "6b2b52c7-820f-4478-8950-9b94f7969c52",
+        "evidence_observation_id": "79b4987d-b614-497b-9082-662adcf81233",
+        "evidence_count": 6,
+        "state": "expired",
+        "approved_at": "2026-12-02T13:57:45.418969Z",
+        "expires_at": "2026-12-02T13:57:57.418969Z",
+        "loaded_at": "2026-12-02T13:57:45.68366Z",
+        "revoked_at": null
+      },
+      "recovery_seconds": 0.031,
+      "initial_a": {
+        "request_id": "baf44f5c-17f0-45d5-bfb6-02aca56a7f59",
+        "status": 200,
+        "retry_after": null,
+        "ingress_peer_ip": "172.23.0.1",
+        "handler_receipts": 1
+      },
+      "initial_b": {
+        "request_id": "499e5f78-0c2d-4b24-9d4e-4da0b9d63d20",
+        "status": 200,
+        "retry_after": null,
+        "ingress_peer_ip": "172.23.0.1",
+        "handler_receipts": 1
+      },
+      "a_limited": [
+        {
+          "request_id": "aad1ddad-e241-4803-be3d-c2ed6ec5cc73",
+          "status": 429,
+          "retry_after": "1",
+          "ingress_peer_ip": "172.23.0.1",
+          "handler_receipts": 0
+        },
+        {
+          "request_id": "d5070b29-d8ae-42b2-8e20-4f04ae4b64d0",
+          "status": 429,
+          "retry_after": "1",
+          "ingress_peer_ip": "172.23.0.1",
+          "handler_receipts": 0
+        },
+        {
+          "request_id": "3fa52dce-2cb8-4d35-8085-de0bd5cd044a",
+          "status": 429,
+          "retry_after": "1",
+          "ingress_peer_ip": "172.23.0.1",
+          "handler_receipts": 0
+        },
+        {
+          "request_id": "f56f25d8-a366-43fa-bde9-f0879c0e0949",
+          "status": 429,
+          "retry_after": "1",
+          "ingress_peer_ip": "172.23.0.1",
+          "handler_receipts": 0
+        },
+        {
+          "request_id": "fb5681ee-3819-4b1f-8728-3b24e99eed29",
+          "status": 429,
+          "retry_after": "1",
+          "ingress_peer_ip": "172.23.0.1",
+          "handler_receipts": 0
+        }
+      ],
+      "b_during": {
+        "request_id": "af168ff3-b56e-45cd-9451-2d48ee0e303b",
+        "status": 200,
+        "retry_after": null,
+        "ingress_peer_ip": "172.23.0.1",
+        "handler_receipts": 1
+      },
+      "a_restored": [
+        {
+          "request_id": "9e41ba63-0979-422f-85c1-e17c6fe7b33a",
+          "status": 200,
+          "retry_after": null,
+          "ingress_peer_ip": "172.23.0.1",
+          "handler_receipts": 1
+        },
+        {
+          "request_id": "6319728f-d63b-4201-a34a-8347c80c1c11",
+          "status": 200,
+          "retry_after": null,
+          "ingress_peer_ip": "172.23.0.1",
+          "handler_receipts": 1
+        },
+        {
+          "request_id": "6d836af3-c0f0-45ec-958f-68de2c6438fb",
+          "status": 200,
+          "retry_after": null,
+          "ingress_peer_ip": "172.23.0.1",
+          "handler_receipts": 1
+        },
+        {
+          "request_id": "2d9edacb-4227-48fd-b940-396e4be52016",
+          "status": 200,
+          "retry_after": null,
+          "ingress_peer_ip": "172.23.0.1",
+          "handler_receipts": 1
+        },
+        {
+          "request_id": "2692c278-b90a-4370-8aee-741ce1cb4049",
+          "status": 200,
+          "retry_after": null,
+          "ingress_peer_ip": "172.23.0.1",
+          "handler_receipts": 1
+        }
+      ]
+    }
+  ],
+  "waf_regression": {
+    "result": "PASS",
+    "allowed": {
+      "request_id": "10c3c87b-3776-4585-8239-dca599b81b32",
+      "http_status": 200,
+      "edge_statuses": [
+        200
+      ],
+      "target_receipts": 1,
+      "response_request_id": "10c3c87b-3776-4585-8239-dca599b81b32"
+    },
+    "blocked": {
+      "request_id": "b445fa55-415f-4f9e-8c45-4253a16c9723",
+      "http_status": 403,
+      "edge_statuses": [
+        403
+      ],
+      "target_receipts": 0,
+      "coraza_transaction_ids": [
+        "oWZphjzqTztJsCrg"
+      ],
+      "crs_rule_ids": [
+        "913100",
+        "949110",
+        "980170"
+      ]
+    }
+  }
+}

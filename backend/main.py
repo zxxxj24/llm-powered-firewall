@@ -6,6 +6,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from backend.api.v1.endpoints import llm, service_controls
 from backend.api.v1.router import api_router
 from backend.core.config import get_settings
 from backend.core.exceptions import register_exception_handlers
@@ -22,15 +23,18 @@ logger = get_logger(__name__)
 async def lifespan(app: FastAPI):
     app.state.started_at = time.monotonic()
     logger.info(
-        "Starting %s v%s (environment=%s)",
+        "Starting %s v%s (environment=%s, firewall_mode=%s)",
         settings.app_name,
         settings.app_version,
         settings.environment,
+        settings.firewall_mode,
     )
     if not whitelist_networks():
         logger.warning(
             "POLICY_WHITELIST is empty: no address is protected from dynamic blocking"
         )
+    if settings.firewall_mode == "soft_actions":
+        service_controls.read_service_token(settings.service_control_token_file)
     yield
     logger.info("Stopping %s", settings.app_name)
 
@@ -64,6 +68,10 @@ def create_app() -> FastAPI:
 
     register_exception_handlers(app)
     app.include_router(api_router, prefix=settings.api_v1_prefix)
+    if settings.firewall_mode == "legacy":
+        app.include_router(llm.router, prefix=settings.api_v1_prefix)
+    elif settings.firewall_mode == "soft_actions":
+        app.include_router(service_controls.router, prefix=settings.api_v1_prefix)
 
     @app.get("/", include_in_schema=False)
     def root() -> dict[str, str]:

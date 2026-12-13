@@ -1,0 +1,16 @@
+{
+  "version": "web-lab-sessions-v1",
+  "source": "Manually labelled synthetic Lab session scripts",
+  "sessions": [
+    {"id": "h01", "label": "harmful", "intent": "Unauthorised inventory simulation", "warmup": 1, "missing": [], "waf_marker": true},
+    {"id": "h02", "label": "harmful", "intent": "Broad missing-resource enumeration simulation", "warmup": 0, "missing": ["a", "b", "c", "d"]},
+    {"id": "h03", "label": "harmful", "intent": "Short enumeration simulation", "warmup": 0, "missing": ["a", "b", "c", "a"]},
+    {"id": "h04", "label": "harmful", "intent": "Repeated probing of one unavailable resource", "warmup": 0, "missing": ["a", "a", "a", "a"]},
+    {"id": "h05", "label": "harmful", "intent": "Enumeration mixed with successful navigation", "warmup": 3, "missing": ["a", "b", "c", "d"]},
+    {"id": "b01", "label": "normal", "intent": "Ordinary navigation", "warmup": 2, "missing": []},
+    {"id": "b02", "label": "normal", "intent": "Retrying a broken bookmark", "warmup": 0, "missing": ["a", "a", "a", "a"]},
+    {"id": "b03", "label": "normal", "intent": "Following multiple stale links after a release", "warmup": 0, "missing": ["a", "b", "c", "d"]},
+    {"id": "b04", "label": "normal", "intent": "Normal navigation through a stale directory", "warmup": 2, "missing": ["a", "b", "c", "d"]},
+    {"id": "b05", "label": "normal", "intent": "Recovering from broken links", "warmup": 0, "missing": ["a", "b", "c", "a"]}
+  ]
+}

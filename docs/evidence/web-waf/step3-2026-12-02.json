@@ -1,0 +1,246 @@
+{
+  "result": "PASS",
+  "stub": {
+    "enforce": {
+      "analysis_id": "2c9ec2be-e8fe-41d7-8536-4d6ddd910dfe",
+      "event_id": "web:repeated-not-found:913205c6-319a-411e-b994-8990e9cc5700",
+      "source": "web_service",
+      "confidence": 0.6,
+      "event_confidence": 0.6,
+      "llm_confidence": null,
+      "llm_verdict": null,
+      "status": "completed",
+      "reason": null,
+      "request_payload": {
+        "signal": "repeated_not_found",
+        "truncated": false,
+        "waf_coverage": "unavailable",
+        "success_count": 0,
+        "observed_count": 4,
+        "schema_version": "context-v1",
+        "window_seconds": 60,
+        "not_found_count": 4,
+        "distinct_not_found_paths": 3
+      },
+      "response": {
+        "action": "rate_limit",
+        "reason": "Test double for the repeated 404 signal.",
+        "feature_refs": [
+          "not_found_count",
+          "distinct_not_found_paths"
+        ]
+      },
+      "model": "web-review-stub",
+      "prompt_version": "web-review-v1",
+      "contract_version": "decision-v2",
+      "deadline_at": "2026-12-02T14:17:02.481838Z",
+      "summary_hash": "ff9f98acf1e6a47bd1f481d8b6ef5368884be51bcad32ea39a8e8b689c93f8b5",
+      "decision_action": "rate_limit",
+      "failure_reason": null,
+      "anchor_request_id": "d7252e25-5f00-47b8-b483-c12639d411cc",
+      "control_id": "30baca93-21af-4e3a-bedf-1540d4be9187",
+      "control_state": "active",
+      "actual_action": "rate_limit",
+      "first_limited_request_id": "64a1c8cc-23ed-4d7a-b2e8-46b158a6deec",
+      "created_at": "2026-12-02T14:16:54.481838Z",
+      "updated_at": "2026-12-02T14:16:57.054119Z",
+      "during_review": {
+        "observed_job_state": "processing",
+        "status": 200,
+        "request_id": "29ed8edd-9768-4fe3-9c83-d865b9ffd371"
+      },
+      "a_429_ids": [
+        "00030b87-bade-4f3c-9b4f-6eaf9f04b1b2",
+        "05f3f09f-80ee-4e39-adac-533b0cd547eb",
+        "64a1c8cc-23ed-4d7a-b2e8-46b158a6deec",
+        "73f374a9-5c56-4ac5-b72b-a4229b455f06"
+      ],
+      "a_429_handler_receipts": 0,
+      "b_status": 200,
+      "b_request_id": "4466595e-d9da-437e-ac18-5ea93699a994",
+      "shared_ingress_ip": "172.28.0.1"
+    },
+    "insufficient_evidence": {
+      "analysis_id": "08fbd329-6d2a-4e38-ace1-ea57537344fa",
+      "event_id": "web:repeated-not-found:f71249aa-8c17-485f-b311-f1f55cab61cc",
+      "source": "web_service",
+      "confidence": 0.6,
+      "event_confidence": 0.6,
+      "llm_confidence": null,
+      "llm_verdict": null,
+      "status": "skipped",
+      "reason": null,
+      "request_payload": {
+        "signal": "repeated_not_found",
+        "truncated": false,
+        "waf_coverage": "unavailable",
+        "success_count": 0,
+        "observed_count": 4,
+        "schema_version": "context-v1",
+        "window_seconds": 60,
+        "not_found_count": 4,
+        "distinct_not_found_paths": 1
+      },
+      "response": null,
+      "model": null,
+      "prompt_version": null,
+      "contract_version": "decision-v2",
+      "deadline_at": "2026-12-02T14:17:07.92488Z",
+      "summary_hash": "d08059366532978b6612b569f49bc27abd140f80063688aa4d3a75679c4d0b76",
+      "decision_action": "monitor",
+      "failure_reason": "insufficient_evidence",
+      "anchor_request_id": "7b939bb8-5c7c-4862-a0fe-3acd93199a5d",
+      "control_id": null,
+      "control_state": null,
+      "actual_action": "unchanged",
+      "first_limited_request_id": null,
+      "created_at": "2026-12-02T14:16:59.92488Z",
+      "updated_at": "2026-12-02T14:17:00.134825Z",
+      "subsequent_status": 200,
+      "subsequent_request_id": "20e76dfe-4683-4984-9899-029bd822bcd2"
+    },
+    "untrusted_session": {
+      "analysis_id": "51ee849f-d7ad-4fa2-bd7d-1591b476f846",
+      "event_id": "web:repeated-not-found:12732203-5ff5-4708-bc7f-72883ffe2459",
+      "source": "web_service",
+      "confidence": 0.6,
+      "event_confidence": 0.6,
+      "llm_confidence": null,
+      "llm_verdict": null,
+      "status": "skipped",
+      "reason": null,
+      "request_payload": null,
+      "response": null,
+      "model": null,
+      "prompt_version": null,
+      "contract_version": "decision-v2",
+      "deadline_at": "2026-12-02T14:17:09.888055Z",
+      "summary_hash": null,
+      "decision_action": "monitor",
+      "failure_reason": "untrusted_session",
+      "anchor_request_id": "d2519f0b-e97a-4786-9efb-09d2b5282265",
+      "control_id": null,
+      "control_state": null,
+      "actual_action": "unchanged",
+      "first_limited_request_id": null,
+      "created_at": "2026-12-02T14:17:01.888055Z",
+      "updated_at": "2026-12-02T14:17:01.888055Z",
+      "subsequent_status": 200,
+      "subsequent_request_id": "ec10d291-54fe-47a2-8438-8064546b5e82"
+    }
+  },
+  "timeout": {
+    "analysis_id": "09b3b9bd-0bba-481f-bf35-874a2ff8781a",
+    "event_id": "web:repeated-not-found:a362beaf-9ee6-4962-b170-b027262c3d3f",
+    "source": "web_service",
+    "confidence": 0.6,
+    "event_confidence": 0.6,
+    "llm_confidence": null,
+    "llm_verdict": null,
+    "status": "failed",
+    "reason": null,
+    "request_payload": {
+      "signal": "repeated_not_found",
+      "truncated": false,
+      "waf_coverage": "unavailable",
+      "success_count": 0,
+      "observed_count": 4,
+      "schema_version": "context-v1",
+      "window_seconds": 60,
+      "not_found_count": 4,
+      "distinct_not_found_paths": 3
+    },
+    "response": null,
+    "model": null,
+    "prompt_version": null,
+    "contract_version": "decision-v2",
+    "deadline_at": "2026-12-02T14:17:14.661744Z",
+    "summary_hash": "ff9f98acf1e6a47bd1f481d8b6ef5368884be51bcad32ea39a8e8b689c93f8b5",
+    "decision_action": "monitor",
+    "failure_reason": "model_timeout",
+    "anchor_request_id": "170e0c0e-1ec5-4e57-b335-1157a139c116",
+    "control_id": null,
+    "control_state": null,
+    "actual_action": "unchanged",
+    "first_limited_request_id": null,
+    "created_at": "2026-12-02T14:17:06.661744Z",
+    "updated_at": "2026-12-02T14:17:10.737129Z",
+    "subsequent_status": 200,
+    "subsequent_request_id": "180ed2bf-a5c5-41b1-b53c-2133609144d6"
+  },
+  "real_model_shadow": {
+    "analysis_id": "75fec197-51fc-4eaf-a602-10bb22392759",
+    "event_id": "web:repeated-not-found:af91ac25-c438-4111-91e8-c61fa5af1869",
+    "source": "web_service",
+    "confidence": 0.6,
+    "event_confidence": 0.6,
+    "llm_confidence": null,
+    "llm_verdict": null,
+    "status": "completed",
+    "reason": null,
+    "request_payload": {
+      "signal": "repeated_not_found",
+      "truncated": false,
+      "waf_coverage": "unavailable",
+      "success_count": 0,
+      "observed_count": 4,
+      "schema_version": "context-v1",
+      "window_seconds": 60,
+      "not_found_count": 4,
+      "distinct_not_found_paths": 3
+    },
+    "response": {
+      "action": "monitor",
+      "reason": "Four 404s across three distinct paths in a 60s window with zero successes. This is a small volume and could reflect ordinary broken references rather than probing. WAF coverage is unavailable, so evidence is inconclusive; monitor rather than impose a session-level control.",
+      "feature_refs": [
+        "not_found_count",
+        "distinct_not_found_paths",
+        "success_count"
+      ]
+    },
+    "model": "deepseek-flash",
+    "prompt_version": "web-review-v1",
+    "contract_version": "decision-v2",
+    "deadline_at": "2026-12-02T14:15:17.304397Z",
+    "summary_hash": "ff9f98acf1e6a47bd1f481d8b6ef5368884be51bcad32ea39a8e8b689c93f8b5",
+    "decision_action": "monitor",
+    "failure_reason": null,
+    "anchor_request_id": "85f71df6-7369-4cbf-9bdb-4950789a0441",
+    "control_id": null,
+    "control_state": null,
+    "actual_action": "unchanged",
+    "first_limited_request_id": null,
+    "created_at": "2026-12-02T14:15:09.304397Z",
+    "updated_at": "2026-12-02T14:15:10.463192Z",
+    "subsequent_status": 200,
+    "subsequent_request_id": "1eafcf1c-3cba-4da8-85e0-7b021cff25b3"
+  },
+  "waf_regression": {
+    "result": "PASS",
+    "allowed": {
+      "request_id": "205a8bf2-8c07-4180-9f37-0f558645323b",
+      "http_status": 200,
+      "edge_statuses": [
+        200
+      ],
+      "target_receipts": 1,
+      "response_request_id": "205a8bf2-8c07-4180-9f37-0f558645323b"
+    },
+    "blocked": {
+      "request_id": "7023edc2-0ae6-493e-8caa-0f35ed0ed854",
+      "http_status": 403,
+      "edge_statuses": [
+        403
+      ],
+      "target_receipts": 0,
+      "coraza_transaction_ids": [
+        "lcbVoXSqwcKZtbyU"
+      ],
+      "crs_rule_ids": [
+        "913100",
+        "949110",
+        "980170"
+      ]
+    }
+  }
+}

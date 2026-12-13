@@ -70,6 +70,8 @@ def _verdict_payload(row: AnalysisRequest, verdict: dict) -> LLMVerdictCreate:
 
 def run_once(limit: int = 20, *, client=None, event_id: str | None = None) -> dict:
     settings = get_settings()
+    if settings.firewall_mode != "legacy":
+        return {"status": "disabled", "processed": 0}
     with SessionLocal() as db:
         queued = (
             db.scalar(

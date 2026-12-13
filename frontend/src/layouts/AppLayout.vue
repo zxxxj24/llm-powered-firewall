@@ -31,6 +31,10 @@
           <el-icon><SwitchButton /></el-icon>
           <span>响应策略</span>
         </router-link>
+        <router-link to="/analysis" class="nav-item">
+          <el-icon><ChatLineSquare /></el-icon>
+          <span>研判工作台</span>
+        </router-link>
 
         <p class="nav-caption nav-caption-spaced">能力扩展</p>
         <div
@@ -103,6 +107,5 @@ const futureNav = [
   { label: '流量监控', icon: Connection },
   { label: '攻击检测', icon: Aim },
   { label: '事件关联', icon: DataLine },
-  { label: 'AI 研判', icon: ChatLineSquare },
 ]
 </script>

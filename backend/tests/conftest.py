@@ -36,6 +36,7 @@ if test_url.database in {"llm_firewall", "postgres"}:
 os.environ["DATABASE_URL"] = TEST_DATABASE_URL
 os.environ["CORS_ORIGINS"] = "http://testserver"
 os.environ["ENVIRONMENT"] = "test"
+os.environ["FIREWALL_MODE"] = "legacy"
 os.environ["LOG_LEVEL"] = "WARNING"
 os.environ["POLICY_WHITELIST"] = "127.0.0.0/8,10.0.0.1/32"
 

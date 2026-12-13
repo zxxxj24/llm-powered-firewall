@@ -7,6 +7,7 @@ from uuid import UUID
 from pydantic import Field
 
 from backend.schemas.common import ApiModel
+from backend.schemas.web_review import InferenceRead
 
 AnalysisStatus = Literal["queued", "processing", "completed", "failed", "skipped"]
 
@@ -25,6 +26,27 @@ class AnalysisRequestRead(ApiModel):
     response: dict[str, Any] | None
     model: str | None
     prompt_version: str | None
+    contract_version: str | None = None
+    deadline_at: datetime | None = None
+    summary_hash: str | None = None
+    decision_action: str | None = None
+    failure_reason: str | None = None
+    anchor_request_id: UUID | None = None
+    control_id: UUID | None = None
+    control_state: str | None = None
+    actual_action: Literal["rate_limit", "unchanged"] | None = None
+    first_limited_request_id: UUID | None = None
+    started_at: datetime | None = None
+    summary_at: datetime | None = None
+    decided_at: datetime | None = None
+    approved_at: datetime | None = None
+    loaded_at: datetime | None = None
+    first_limited_at: datetime | None = None
+    expires_at: datetime | None = None
+    revoked_at: datetime | None = None
+    restored_at: datetime | None = None
+    restored_request_id: UUID | None = None
+    inference: InferenceRead | None = None
     created_at: datetime
     updated_at: datetime
 

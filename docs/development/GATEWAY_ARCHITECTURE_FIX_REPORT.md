@@ -198,8 +198,7 @@ backend CorazaClient → coraza:8080（Caddy + CRS）→ echo:80
 1. 文档没有明确离线/测试部署边界；
 2. Coraza 健康状态把 TCP 可达错误显示为“规则已加载”。
 
-其余能力属于尚未实现，不能靠修改文案或增加空接口解决；按
-[GATEWAY_IMPLEMENTATION_ROADMAP.md](GATEWAY_IMPLEMENTATION_ROADMAP.md) 分阶段实施。
+其余能力属于尚未实现，不能靠修改文案或增加空接口解决。后续工作见[防火墙实施计划](VERIFIED_FIREWALL_IMPLEMENTATION_PLAN.md)。
 
 ---
 

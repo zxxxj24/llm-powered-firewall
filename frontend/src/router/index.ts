@@ -61,6 +61,12 @@ const router = createRouter({
             subtitle: 'Zeek 联动策略、Suricata 动态数据集封禁与执行审计',
           },
         },
+        {
+          path: 'analysis',
+          name: 'analysis',
+          component: () => import('@/views/AnalysisWorkbench.vue'),
+          meta: { title: '研判工作台', subtitle: '会话证据、策略决定与实际处置' },
+        },
       ],
     },
     {

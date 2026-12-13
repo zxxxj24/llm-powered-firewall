@@ -1,6 +1,6 @@
 # Project Global Memory — LLM-Powered Intelligent Firewall
 
-**Updated**: 2026-11-17  
+**Updated**: 2026-12-02\
 **Status**: target baseline + current implementation snapshot; **code/tests win over this file**.
 
 ## 1. What we are building
@@ -10,9 +10,13 @@ A **software-only** LLM-enhanced intelligent firewall platform:
 - software network detection and inline defense in Linux/VM/container/WSL/netns;
 - Suricata / Zeek / Coraza as native detection engines;
 - unified events with engine-native IDs and raw evidence;
-- confidence routing: high-confidence enforcement, ambiguous events to LLM review;
-- LLM Agent as an analyst, not a data-plane component and not an executor;
-- policy centre as the authorization point for **dynamic** policies;
+- pre-authorized high-confidence rules enforce inline; ambiguous actionable alerts enter asynchronous review;
+- the first Web release uses Coraza/CRS for inline HTTP rejection and Zeek as optional passive context;
+- application-owned, predefined PostgreSQL aggregation over normalized telemetry and rule hits;
+- one model call receives a compact, de-identified, typed summary and proposes `allow`,
+  `monitor`, `rate_limit`, or `challenge`;
+- policy centre validates service-level actions. Temporary whole-IP blocking is an optional
+  operator-initiated response for a verified direct source with independent high-confidence evidence;
 - software executors for dynamic policies.
 
 **Hardware is out of scope.** We do not design, procure, install, or validate physical NICs,
@@ -28,19 +32,23 @@ software interfaces (`veth`/`netns`/containers).
    - Suricata native `drop` rules and Coraza CRS are **pre-authorized static enforcement**;
    - Zeek behavior policies, LLM recommendations, and manual dynamic policies go through
      the policy centre;
+   - the first Web release keeps Zeek passive and disables the historical Zeek and LLM
+     auto-approval paths before serving traffic;
    - policy centre is the **dynamic-policy** authority, not the per-packet approver of
      native static rules.
 3. **Native identifiers are separate**: `suricata_flow_id`, `zeek_uid`,
    `coraza_transaction_id`. `flow_id` is legacy compatibility only. Never map one engine's
    ID onto another.
-4. **LLM never directly** accesses the database/filesystem/shell or executes a block.
-   It may only use bounded, read-only platform tools.
+4. **The model receives only the backend-generated aggregate summary.** It has no tools,
+   raw traffic, SQL access or generation role, filesystem/shell access, or execution authority.
+   Existing platform tools serve application and operator workflows.
 5. **No fabricated evidence or success**: no fake PCAP, no fake drops, no fake LLM verdicts,
    no "policy created = blocked", no "alert seen = traffic dropped".
 6. **Two confidences, never merged**:
    - `event_confidence` drives `auto_block` / `llm_review` / `record`;
    - `llm_confidence` is the LLM verdict confidence;
-   - never write one into the other; never use LLM confidence to re-drive event routing.
+   - never write one into the other; never use LLM confidence to re-drive event routing
+     or substitute for the target chain's evidence checks.
 7. **Dynamic policy state machine**: `proposed → pending → validated → approved → active →
    expired/revoked`; only `approved` may be consumed by an executor. A `pending` policy
    must never execute. (Implemented in Step 1: `approved_policies()` is the only executor
@@ -51,6 +59,12 @@ software interfaces (`veth`/`netns`/containers).
 9. **No HTTPS decryption, PCAP capture, HA/bypass, auth/RBAC, or production dual-NIC
    claims** unless actually implemented and verified.
 10. Do not expand Suricata/Zeek/Coraza rule sets silently; reuse and configure existing rules.
+11. **Review is asynchronous.** An ambiguous alert stays pending as a decision. Traffic
+    follows existing forwarding policy until a dynamic policy becomes active. `allow` closes
+    review with no added policy, and `monitor` keeps observing. Neither overrides existing rules.
+12. **Shared egress and proxy addresses cannot enter the IP block dataset.** An attributable
+    session may receive rate limiting or a web challenge at a supported HTTP service.
+    A direct-source IP block requires operator authorization and a TTL, starting at one hour by default.
 
 ## 3. Current implementation snapshot (2026-11-17)
 
@@ -84,11 +98,11 @@ Implemented / lab-verified:
   produced no target-log line while the control client produced one, and revoke
   restored access. This is the first run that covers model -> policy -> real block;
 - **first accuracy baseline** (`docs/evidence/step4/eval-20261117-130429*.md`), 200
-  synthetic HTTP requests, `deepseek-flash`, `policy-v1`: precision **1.0** (zero
-  false blocks), recall **0.283**, flagged rate 0.69, silent miss 0.31. Misses
+  synthetic HTTP requests, `deepseek-flash`, `policy-v1`: precision **1.0** (no
+  benign request classified malicious), recall **0.283**, flagged rate 0.69, silent miss 0.31. Misses
   cluster in attacks that are only visible across time (scan, brute force, C2,
   exfiltration); SQLi/XSS, which show up in one request, score 0.84/0.50. The
-  verdict input is a single request, so this is an evidence gap, not a prompt bug.
+  verdict input is a single request. Whether aggregate context closes this gap needs a controlled evaluation.
 
 Exists but not production-ready:
 
@@ -111,12 +125,15 @@ Exists but not production-ready:
   `deepseek-chat` has produced both smoke verdicts and one real end-to-end policy.
   No key is configured in this environment by default;
 - Step 2 tool layer (`backend/llm/tools.py`): `get_event`, `query_events`, `get_evidence`,
-  `get_timeline`, all bounded and audited; not yet exposed to a multi-turn agent;
+  `get_timeline`, all bounded and audited for platform queries. The current worker sends
+  a single-event payload that includes `native_evidence`. The current intake uses the
+  legacy verdict, model score, and policy checks to assess auto-approval.
 - Compose management plane; lab data plane.
 
 Not implemented:
 
-- LLM Agent tool loop (bounded multi-turn);
+- fixed SQL context assembly, summary-only input, service rate limiting and challenge,
+  and deterministic checks for direct-source IP blocks;
 - frontend LLM review page;
 - auth/RBAC/multi-tenancy;
 - HTTPS decryption;
@@ -125,30 +142,22 @@ Not implemented:
 
 ## 4. Next implementation phase
 
-Do **not** start with a fully autonomous Agent. Build the software closed loop first:
+Steps 0–4 established the single-event baseline. `deepseek-chat` drove the
+verified lab block, and the request-level synthetic evaluation used `deepseek-flash`.
 
-1. `LLMVerdict` schema + schema validation; **done in Step 1**
-2. policy centre intake for LLM verdicts, with whitelist/TTL/scope/dedup checks;
-   **done in Step 1** (`POST /internal/llm/verdicts`)
-3. bounded read-only tools: get event, query events, get evidence, timeline;
-   **done in Step 2** (`backend/llm/tools.py`)
-4. stub LLM client (clearly labelled test double; never called a real LLM);
-   **done in Step 3** (`backend/llm/stub.py`, `llm_provider=stub`)
-5. end-to-end test: low-confidence event → verdict → policy → dynamic executor →
-   independent target-side block; benign verdict → no block; failure → no block;
-   **done** — lab check #17 proves the block via the target's own log (blocked client
-   adds no line, control client adds one)
-6. real model only after the contract and regression are stable;
-   **done in Step 4** — `deepseek-flash` drove a verified block in the lab, and a
-   first accuracy baseline exists on the synthetic set (precision 1.0 / recall 0.28).
-   What is still missing is a **labelled real-traffic** set, so there is no
-   real-world accuracy number;
-7. Agent multi-turn loop and evaluation after that.
+1. Assemble versioned, bounded PostgreSQL summaries of application sessions and WAF
+   rule hits. Include network aggregates when the observation source is available.
+2. Send only the de-identified typed summary to the model and validate its service-level recommendation.
+3. Verify evidence binding, freshness, source and session attribution before service
+   controls. Keep engine detection and policy authorization separate. Validate enforcement at the target.
+4. Compare WAF alone, WAF with deterministic thresholds, and WAF with the verified LLM path
+   on labelled sessions. Measure end-to-end latency and validate effects independently at the target.
 
 ## 5. Canonical documents
 
-- Requirements: `docs/requirements/SRS-LLMFW-001.md`
-- LLM implementation steps: `docs/requirements/LLM_IMPLEMENTATION_PLAN.md`
+- Requirements, design, and acceptance criteria: `docs/architecture/VERIFIED_FIREWALL_SYSTEM_DESIGN.md`
+- Implementation work packages: `docs/development/VERIFIED_FIREWALL_IMPLEMENTATION_PLAN.md`
+- Competition research and technology options: `docs/reports/INNOVATION_COMPETITION_TECH_DECISION_2026-12-02.md`
 - Data foundation audit: `docs/reports/DSH_DATA_FOUNDATION_AUDIT.md`
 - Data foundation fix: `docs/reports/DATA_FOUNDATION_FIX_REPORT.md`
 - Native rules/confidence: `docs/reports/phase4/PHASE4_NATIVE_RULES_ACCEPTANCE.md`

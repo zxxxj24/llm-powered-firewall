@@ -15,7 +15,9 @@ from sqlalchemy import (
     CheckConstraint,
     DateTime,
     Float,
+    ForeignKey,
     Index,
+    Integer,
     String,
     Text,
     Uuid,
@@ -58,6 +60,21 @@ class AnalysisRequest(Base):
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now(), onupdate=func.now()
     )
+    contract_version: Mapped[str | None] = mapped_column(String(16))
+    anchor_observation_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("service_observations.observation_id")
+    )
+    deadline_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    claim_token: Mapped[uuid.UUID | None]
+    lease_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    attempts: Mapped[int] = mapped_column(Integer, server_default="0")
+    summary_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    summary_hash: Mapped[str | None] = mapped_column(String(64))
+    decision_action: Mapped[str | None] = mapped_column(String(16))
+    failure_reason: Mapped[str | None] = mapped_column(String(40))
+    started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    inference: Mapped[dict | None] = mapped_column(JSONType)
 
     __table_args__ = (
         CheckConstraint(
@@ -78,6 +95,7 @@ class AnalysisRequest(Base):
             name="ck_analysis_requests_llm_verdict",
         ),
         Index("ix_analysis_requests_status_created_at", "status", "created_at"),
+        Index("ix_analysis_requests_contract_status_created", "contract_version", "status", "created_at"),
     )
 
     def __repr__(self) -> str:  # pragma: no cover - debugging aid

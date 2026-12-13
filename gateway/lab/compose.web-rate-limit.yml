@@ -1,0 +1,93 @@
+name: llm-firewall-web-rate-lab
+
+services:
+  service-demo:
+    environment:
+      SERVICE_CONTROL_SERVICE_ID: web-lab
+      SERVICE_CONTROL_TOKEN_FILE: /run/lab-access/policy-token
+      SERVICE_CONTROL_API_URL: http://policy-center:8000/api/v1/
+      WEB_REDIS_URL: redis://rate-counters:6379/0
+    volumes:
+      - lab-access:/run/lab-access:ro
+    networks: [upstream, management, counters]
+    depends_on:
+      policy-center:
+        condition: service_healthy
+      rate-counters:
+        condition: service_healthy
+
+  lab-access-init:
+    image: python:3.12-slim
+    network_mode: none
+    command:
+      - python
+      - -c
+      - |
+        import os
+        from pathlib import Path
+        from secrets import token_urlsafe
+        os.umask(0o077)
+        token_file = Path("/run/lab-access/policy-token")
+        if not token_file.exists():
+            token_file.write_text(token_urlsafe(36), encoding="utf-8")
+    volumes:
+      - lab-access:/run/lab-access
+
+  policy-center:
+    build: ../../backend
+    environment:
+      DATABASE_URL: postgresql+psycopg://test:lab-postgres@policy-db:5432/web_lab
+      FIREWALL_MODE: soft_actions
+      LLM_ENABLED: "false"
+      LLM_PROVIDER: disabled
+      SERVICE_CONTROL_SERVICE_ID: web-lab
+      SERVICE_CONTROL_TOKEN_FILE: /run/lab-access/policy-token
+      SERVICE_CONTROL_TTL_SECONDS: ${WEB_LAB_CONTROL_TTL_SECONDS:-12}
+      SERVICE_DETERMINISTIC_LIMITS: ${SERVICE_DETERMINISTIC_LIMITS:-true}
+    volumes:
+      - lab-access:/run/lab-access:ro
+    networks: [management, storage]
+    depends_on:
+      lab-access-init:
+        condition: service_completed_successfully
+      policy-db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health', timeout=2)"]
+      interval: 2s
+      timeout: 3s
+      retries: 25
+
+  policy-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: web_lab
+      POSTGRES_USER: test
+      POSTGRES_PASSWORD: lab-postgres
+    networks: [storage]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "test", "-d", "web_lab"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+  rate-counters:
+    image: redis:7.4-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    networks: [counters]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 10
+
+networks:
+  management:
+    internal: true
+  counters:
+    internal: true
+  storage:
+    internal: true
+
+volumes:
+  lab-access:

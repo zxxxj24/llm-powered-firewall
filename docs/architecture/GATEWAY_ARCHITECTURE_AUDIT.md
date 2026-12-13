@@ -375,6 +375,6 @@ Coraza 的 403 仍只在测试反代路径验证；生产 Nginx TLS + 上游未�
 
 相关文档：
 
-- [目标架构设计](INTELLIGENT_FIREWALL_GATEWAY_DESIGN.md)
+- [当前完整技术设计](VERIFIED_FIREWALL_SYSTEM_DESIGN.md)
 - [错误修正记录](../development/GATEWAY_ARCHITECTURE_FIX_REPORT.md)
-- [实施路线图](../development/GATEWAY_IMPLEMENTATION_ROADMAP.md)
+- [当前实施计划](../development/VERIFIED_FIREWALL_IMPLEMENTATION_PLAN.md)

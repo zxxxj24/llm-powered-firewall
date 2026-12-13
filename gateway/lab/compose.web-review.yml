@@ -1,0 +1,33 @@
+name: llm-firewall-web-review-lab
+
+services:
+  policy-center:
+    environment:
+      WEB_REVIEW_MODE: ${WEB_REVIEW_MODE:-shadow}
+
+  review-worker:
+    build: ../../backend
+    entrypoint: ["python", "-m", "backend.llm.web_worker"]
+    command: []
+    environment:
+      DATABASE_URL: postgresql+psycopg://test:lab-postgres@policy-db:5432/web_lab
+      FIREWALL_MODE: soft_actions
+      SERVICE_CONTROL_SERVICE_ID: web-lab
+      SERVICE_CONTROL_TOKEN_FILE: /run/lab-access/policy-token
+      SERVICE_CONTROL_TTL_SECONDS: ${WEB_LAB_CONTROL_TTL_SECONDS:-12}
+      WEB_REVIEW_MODE: ${WEB_REVIEW_MODE:-shadow}
+      WEB_REVIEW_PROVIDER: ${WEB_REVIEW_PROVIDER:-stub}
+      WEB_REVIEW_MODEL: ${WEB_REVIEW_MODEL:-}
+      WEB_REVIEW_BASE_URL: ${WEB_REVIEW_BASE_URL:-}
+      WEB_REVIEW_API_KEY: ${WEB_REVIEW_API_KEY:-}
+      WEB_REVIEW_MODEL_TIMEOUT: ${WEB_REVIEW_MODEL_TIMEOUT:-4}
+      WEB_REVIEW_STUB_DELAY: ${WEB_REVIEW_STUB_DELAY:-1.5}
+    depends_on:
+      policy-center:
+        condition: service_healthy
+    volumes:
+      - ../../configs/llm:/app/configs/llm:ro
+    networks: [storage, model-egress]
+
+networks:
+  model-egress:

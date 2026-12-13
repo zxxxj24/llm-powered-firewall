@@ -84,6 +84,13 @@ def _record_verdict(db, payload: LLMVerdictCreate, event: SecurityEvent) -> Anal
 
 def submit_llm_verdict(db, payload: LLMVerdictCreate) -> LLMVerdictRead:
     """Record a verdict and, if justified, hand a policy to the policy centre."""
+    settings = get_settings()
+    if settings.firewall_mode != "legacy":
+        raise AppError(
+            "Legacy LLM verdict submission is disabled in Web mode",
+            code="legacy_llm_verdict_disabled",
+            status_code=403,
+        )
     event = _load_event(db, payload.event_id)
 
     for ref in payload.evidence_refs:
@@ -123,7 +130,6 @@ def submit_llm_verdict(db, payload: LLMVerdictCreate) -> LLMVerdictRead:
             status_code=409,
         )
 
-    settings = get_settings()
     auto_approve = payload.llm_confidence >= LLM_AUTO_APPROVE_CONFIDENCE
     policy = submit_policy(
         db,

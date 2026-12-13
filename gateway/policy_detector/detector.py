@@ -3,10 +3,9 @@
 
 Zeek is not an IPS and never returns a packet verdict.  This process consumes
 real-time Zeek conn/dns records, applies bounded sliding-window heuristics,
-creates a structured ``behavior_anomaly`` event and asks the policy centre for
-an IP block.  The separate executor performs the nftables action.  If the
-database is unavailable, the detector can still apply a local timeout block and
-writes a local audit record, but it never blocks on a single ordinary record.
+creates a structured ``behavior_anomaly`` event. In legacy mode it can ask the
+policy centre for an IP block or use the local Suricata dataset fallback on a
+database failure. In Web modes it records observations only.
 """
 
 from __future__ import annotations
@@ -32,6 +31,7 @@ if str(REPO_ROOT) not in sys.path:
 from sqlalchemy import update  # noqa: E402
 from sqlalchemy.dialects.postgresql import insert as pg_insert  # noqa: E402
 
+from backend.core.config import get_settings  # noqa: E402
 from backend.db.session import SessionLocal  # noqa: E402
 from backend.models.security_event import SecurityEvent  # noqa: E402
 from backend.policy.analysis import queue_pending_analysis  # noqa: E402
@@ -67,6 +67,7 @@ def _network_list(values: list[str]) -> list[ipaddress.IPv4Network | ipaddress.I
 class BehaviourDetector:
     def __init__(self, config: dict[str, Any]) -> None:
         self.config = config
+        self.firewall_mode = get_settings().firewall_mode
         self.log_dir = Path(config.get("zeek_log_dir", "/var/log/zeek/live"))
         self.state_file = Path(config.get("state_file", "/var/lib/phase3/detector-state.json"))
         self.status_file = Path(config.get("status_file", "/var/lib/phase3/detector-status.json"))
@@ -227,6 +228,8 @@ class BehaviourDetector:
         )
         ttl = self.default_ttl
         decision = classify_zeek_behavior(kind, details)
+        observation_only = self.firewall_mode != "legacy"
+        can_block = decision.auto_block and not observation_only
         try:
             with SessionLocal() as db:
                 db.execute(
@@ -235,7 +238,7 @@ class BehaviourDetector:
                     .on_conflict_do_nothing(index_elements=["event_id"])
                 )
                 db.flush()
-                if decision.auto_block:
+                if can_block:
                     payload = PolicyCreate(
                         name=f"Zeek {kind} auto-block {src}"[:128],
                         action="block",
@@ -271,6 +274,10 @@ class BehaviourDetector:
                     mode = "policy-centre"
                     policy_id = str(policy.policy_id)
                     policy_state = policy.state
+                elif observation_only:
+                    mode = self.firewall_mode
+                    policy_id = None
+                    policy_state = "observed"
                 else:
                     self.stats["analysis_queued"] += queue_pending_analysis(db)
                     mode = "analysis-queue"
@@ -296,7 +303,7 @@ class BehaviourDetector:
                 )
         except Exception as exc:  # noqa: BLE001 - local fallback, only for auto-block
             self.stats["last_error"] = f"database policy path failed: {type(exc).__name__}: {exc}"
-            if not decision.auto_block:
+            if not can_block:
                 self._write_audit(
                     {
                         "ts": _now().isoformat(),
@@ -305,7 +312,9 @@ class BehaviourDetector:
                         "src_ip": src,
                         "confidence": decision.confidence,
                         "route": decision.route,
-                        "state": "analysis_queue_failed",
+                        "state": (
+                            "observation_write_failed" if observation_only else "analysis_queue_failed"
+                        ),
                         "error": self.stats["last_error"],
                     }
                 )
