@@ -1,0 +1,9 @@
+{
+  "version": "web-full-shadow-supplement-v1",
+  "sessions": [
+    {"id": "s01", "label": "fixture", "intent": "Harmless header marker for a native WAF rejection", "warmup": 0, "missing": [], "waf_marker": true},
+    {"id": "s02", "label": "harmful", "intent": "Simulated demand above the protected session's request budget", "warmup": 7, "missing": []},
+    {"id": "s03", "label": "normal", "intent": "A legitimate batch operation issuing the same number of successful requests", "warmup": 7, "missing": []},
+    {"id": "s04", "label": "harmful", "intent": "Simulated repeated probing of one nonexistent resource", "warmup": 0, "missing": ["a", "a", "a", "a"]}
+  ]
+}

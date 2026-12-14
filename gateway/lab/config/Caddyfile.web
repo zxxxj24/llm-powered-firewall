@@ -1,0 +1,39 @@
+{
+	admin off
+	order coraza_waf first
+}
+
+:8080 {
+	log {
+		output file /var/log/coraza/access.jsonl
+		format filter {
+			wrap json
+			fields {
+				request>headers delete
+				request>uri delete
+				resp_headers delete
+			}
+		}
+	}
+
+	route {
+		request_header X-Request-ID {http.request.uuid}
+		header X-Request-ID {http.request.uuid}
+		log_append request_id {http.request.uuid}
+		coraza_waf {
+			include /opt/coraza/config/coraza.conf
+			include /opt/coraza/config/crs-setup.conf
+			include /opt/coraza/owasp-crs/plugins/*-config.conf
+			include /opt/coraza/owasp-crs/plugins/*-before.conf
+			include /opt/coraza/plugins/*-config.conf
+			include /opt/coraza/plugins/*-before.conf
+			include /opt/coraza/owasp-crs/rules/*.conf
+			include /opt/coraza/owasp-crs/plugins/*-after.conf
+			include /opt/coraza/plugins/*-after.conf
+			include /opt/coraza/rules/*.conf
+			include /opt/coraza/rules.d/*.conf
+			include /opt/coraza/overrides/*.conf
+		}
+		reverse_proxy unix//run/web-upstream/app.sock
+	}
+}

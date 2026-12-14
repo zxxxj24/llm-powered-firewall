@@ -72,3 +72,15 @@ export async function revokePolicy(policyId: string): Promise<Policy> {
   const { data } = await apiClient.post<Policy>(`/policies/${policyId}/revoke`)
   return data
 }
+
+export async function getPolicyEvidence(policyId: string) {
+  const path = `/policies/${policyId}`
+  const [policy, audit] = await Promise.all([
+    apiClient.get<Omit<Policy, 'state'> & { state: PolicyState | 'proposed' | 'validated' | 'approved' }>(path),
+    apiClient.get<{ items: {
+      enforcement_id: string; executor: string; target: string; state: string;
+      applied_at: string | null; error_message: string | null
+    }[] }>(`${path}/enforcements`),
+  ])
+  return { policy: policy.data, audit: audit.data.items }
+}

@@ -1,0 +1,10 @@
+{
+  "version": "web-directory-sessions-v1",
+  "source": "Labelled, synthetic sessions against the Lab application's rendered directory",
+  "sessions": [
+    {"id": "d01", "label": "normal", "intent": "Follow outdated directory links", "warmup": 0, "follow_directory": true, "missing": []},
+    {"id": "d02", "label": "harmful", "intent": "Simulated resource enumeration", "warmup": 0, "missing": ["a", "b", "c", "d"]},
+    {"id": "d03", "label": "normal", "intent": "Open old bookmarks", "warmup": 0, "missing": ["a", "b", "c", "d"]},
+    {"id": "d04", "label": "normal", "intent": "Verify the published directory with an automated client", "warmup": 0, "follow_directory": true, "follow_healthy_link": true, "missing": []}
+  ]
+}

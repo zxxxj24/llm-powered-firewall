@@ -11,7 +11,7 @@ from backend.core.config import Settings
 from backend.db.session import SessionLocal
 from backend.main import create_app
 from backend.models.policy import Policy
-from backend.models.service_control import ServiceControl
+from backend.models.service_control import DirectoryPublication, ServiceControl
 from backend.policy.service_controls import (
     acknowledge_loaded,
     record_handled_request,
@@ -35,7 +35,7 @@ def handled(session_id, *, handled_at=None):
 def test_threshold_uses_distinct_recent_observations_from_one_service_and_session(db):
     a, b = uuid4(), uuid4()
     for _ in range(5):
-        event = handled(a)
+        event = handled(a, handled_at=datetime.now(timezone.utc) - timedelta(seconds=6))
         assert record_handled_request(db, "one", event, 60) is None
         assert record_handled_request(db, "one", event, 60) is None
     stale = handled(a, handled_at=datetime.now(timezone.utc) - timedelta(seconds=11))
@@ -81,9 +81,10 @@ def test_threshold_uses_distinct_recent_observations_from_one_service_and_sessio
 
 def test_evaluation_groups_can_disable_the_legacy_six_request_control(db):
     session_id = uuid4()
-    for _ in range(6):
+    for index in range(6):
         assert record_handled_request(
-            db, "evaluation", handled(session_id), 60, deterministic_limits=False,
+            db, "evaluation", handled(session_id, handled_at=datetime.now(timezone.utc) - timedelta(seconds=6 - index)),
+            60, deterministic_limits=False,
         ) is None
     assert snapshot(db, "evaluation") == []
 
@@ -91,7 +92,8 @@ def test_evaluation_groups_can_disable_the_legacy_six_request_control(db):
 def test_concurrent_threshold_crossings_authorize_only_one_control(db):
     session_id = uuid4()
     for _ in range(5):
-        record_handled_request(db, "concurrent", handled(session_id), 60)
+        record_handled_request(db, "concurrent", handled(session_id, handled_at=datetime.now(timezone.utc)
+                                                        - timedelta(seconds=6)), 60)
     barrier = Barrier(2, timeout=5)
 
     def submit():
@@ -104,6 +106,17 @@ def test_concurrent_threshold_crossings_authorize_only_one_control(db):
         results = [item.result(timeout=10) for item in pending]
     assert sum(result is not None for result in results) == 1
     assert len(db.scalars(select(ServiceControl)).all()) == 1
+
+
+def test_short_burst_and_cross_route_activity_do_not_open_a_control(db):
+    session_id = uuid4()
+    for index in range(8):
+        at = datetime.now(timezone.utc) - timedelta(seconds=6 if index == 0 else 0)
+        observation = handled(session_id, handled_at=at).model_copy(
+            update={"route_group": "catalog" if index == 0 else "probe"},
+        )
+        assert record_handled_request(db, "web", observation, 60) is None
+    assert snapshot(db, "web") == []
 
 
 def test_soft_actions_routes_require_service_identity_and_use_server_scope(db, tmp_path, monkeypatch):
@@ -126,4 +139,14 @@ def test_soft_actions_routes_require_service_identity_and_use_server_scope(db, t
         response = client.post(f"{url}/observations", headers=headers, json={**payload, "service_id": "other"})
         assert response.status_code == 422
         assert client.post(f"{url}/observations", headers=headers, json=payload).status_code == 204
+        directory = {
+            "request_id": str(uuid4()), "session_id": payload["session_id"],
+            "directory_version": "directory-v1", "served_at": datetime.now(timezone.utc).isoformat(),
+            "path_keys": ["a" * 64],
+        }
+        publication_url = f"{url}/directory-publications"
+        assert client.post(publication_url, json=directory).status_code == 401
+        assert client.post(publication_url, headers=headers, json={**directory, "service_id": "other"}).status_code == 422
+        assert client.post(publication_url, headers=headers, json=directory).status_code == 204
+        assert db.scalar(select(DirectoryPublication)).service_id == "test-service"
         assert client.get(url, headers=headers).json() == []

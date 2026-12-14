@@ -6,7 +6,10 @@ from sqlalchemy import func, select
 from backend.api.deps import DbSession
 from backend.core.exceptions import AppError
 from backend.models.analysis import AnalysisRequest
+from backend.models.security_event import SecurityEvent
 from backend.models.service_control import ServiceControl, ServiceObservation
+from backend.policy.web_alerts import directory_alert_id
+from backend.policy.web_evidence import outcome
 from backend.schemas.analysis import AnalysisRequestListResponse, AnalysisRequestRead
 from backend.schemas.web_review import CONTRACT
 
@@ -64,6 +67,14 @@ def get_analysis_request(analysis_id: str, db: DbSession) -> AnalysisRequestRead
         anchor = db.get(ServiceObservation, row.anchor_observation_id)
         control = db.scalar(select(ServiceControl).where(ServiceControl.review_id == row.analysis_id))
         detail.anchor_request_id = anchor.request_id if anchor else None
+        detail.route_group = anchor.route_group if anchor else None
+        if row.failure_reason == "stale_directory_links" and anchor is not None:
+            alert = db.scalar(select(SecurityEvent).where(
+                SecurityEvent.event_id == directory_alert_id(anchor.observation_id),
+            ))
+            if alert is not None:
+                detail.directory_alert_event_id = alert.event_id
+                detail.directory_version = (alert.normalized_data or {}).get("directory_version")
         detail.actual_action = "unchanged"
         if control is not None:
             detail.control_id = control.control_id
@@ -76,6 +87,11 @@ def get_analysis_request(analysis_id: str, db: DbSession) -> AnalysisRequestRead
             detail.restored_at = control.restored_at
             detail.restored_request_id = control.restored_request_id
             detail.first_limited_request_id = control.first_limited_request_id
-            if control.first_limited_at is not None:
+            if outcome(db, control.service_id, control.first_limited_request_id, control.first_limited_at,
+                       control.session_id, limited=True).state == "confirmed":
                 detail.actual_action = "rate_limit"
+            detail.recovery_verified = outcome(
+                db, control.service_id, control.restored_request_id, control.restored_at,
+                control.session_id, limited=False,
+            ).state == "confirmed"
     return detail

@@ -3,7 +3,8 @@
 from datetime import datetime
 from uuid import UUID, uuid4
 
-from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Index, String, func, text
+from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Index, String, false, func, text
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from backend.db.base import Base
@@ -19,9 +20,45 @@ class ServiceObservation(Base):
     handled_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     status_code: Mapped[int] = mapped_column(server_default="200")
     path_key: Mapped[str | None] = mapped_column(String(64))
+    permission_decision: Mapped[str | None] = mapped_column(String(16))
+    route_group: Mapped[str | None] = mapped_column(String(64))
+    missing_resource_state: Mapped[str | None] = mapped_column(String(12))
+    profile_only: Mapped[bool] = mapped_column(server_default=false())
     ingested_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
-    __table_args__ = (Index("ix_service_observations_window", "service_id", "session_id", "handled_at"),)
+    __table_args__ = (
+        Index("ix_service_observations_window", "service_id", "session_id", "handled_at"),
+        Index("ix_service_observations_request", "service_id", "request_id"),
+        Index("ix_service_observations_routes", "service_id", "handled_at",
+              postgresql_where=text("route_group IS NOT NULL")),
+        CheckConstraint("NOT profile_only OR (route_group IS NOT NULL AND permission_decision IS NULL)",
+                        name="ck_service_observation_profile"),
+        CheckConstraint("missing_resource_state IS NULL OR (status_code = 404 AND path_key IS NOT NULL "
+                        "AND missing_resource_state IN ('retired', 'unlisted') AND NOT profile_only)",
+                        name="ck_missing_resource_state"),
+        CheckConstraint(
+            "permission_decision IS NULL OR (session_id IS NOT NULL AND path_key IS NOT NULL AND "
+            "((permission_decision = 'allowed' AND status_code = 200) OR "
+            "(permission_decision IN ('denied', 'expired_share', 'revoked_grant') AND status_code = 403)))",
+            name="ck_service_observation_permission",
+        ),
+    )
+
+
+class DirectoryPublication(Base):
+    __tablename__ = "service_directory_publications"
+
+    service_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    request_id: Mapped[UUID] = mapped_column(primary_key=True)
+    session_id: Mapped[UUID]
+    directory_version: Mapped[str] = mapped_column(String(64))
+    served_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    ingested_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.clock_timestamp())
+    path_keys: Mapped[list[str]] = mapped_column(ARRAY(String(64)))
+
+    __table_args__ = (
+        Index("ix_directory_publications_window", "service_id", "session_id", "served_at"),
+    )
 
 
 class ServiceControl(Base):
@@ -44,6 +81,11 @@ class ServiceControl(Base):
     first_limited_request_id: Mapped[UUID | None]
     restored_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     restored_request_id: Mapped[UUID | None]
+    approval_evidence: Mapped[dict | None] = mapped_column(JSONB)
+    comparison_observation_id: Mapped[UUID | None] = mapped_column(
+        ForeignKey("service_observations.observation_id")
+    )
+    comparison_registered_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
     __table_args__ = (
         CheckConstraint(

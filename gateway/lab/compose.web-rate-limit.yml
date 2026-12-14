@@ -9,11 +9,30 @@ services:
       WEB_REDIS_URL: redis://rate-counters:6379/0
     volumes:
       - lab-access:/run/lab-access:ro
-    networks: [upstream, management, counters]
+    network_mode: !reset null
+    networks: [management, counters]
     depends_on:
       policy-center:
         condition: service_healthy
       rate-counters:
+        condition: service_healthy
+
+  waf-evidence:
+    build: ../../backend
+    entrypoint: ["python", "-m", "backend.realtime.web_waf"]
+    command: []
+    restart: on-failure
+    environment:
+      DATABASE_URL: postgresql+psycopg://test:lab-postgres@policy-db:5432/web_lab
+      SERVICE_CONTROL_SERVICE_ID: web-lab
+      CORAZA_AUDIT_LOG: /var/log/coraza/audit.log
+      WEB_INGRESS_LOG: /var/log/coraza/access.jsonl
+      WEB_AUDIT_LAB_TARGETS: "true"
+    volumes:
+      - web-audit:/var/log/coraza:ro
+    networks: [storage]
+    depends_on:
+      policy-center:
         condition: service_healthy
 
   lab-access-init:
@@ -44,8 +63,10 @@ services:
       SERVICE_CONTROL_TOKEN_FILE: /run/lab-access/policy-token
       SERVICE_CONTROL_TTL_SECONDS: ${WEB_LAB_CONTROL_TTL_SECONDS:-12}
       SERVICE_DETERMINISTIC_LIMITS: ${SERVICE_DETERMINISTIC_LIMITS:-true}
+      WEB_OPERATOR_AUDIT_PATH: /var/log/coraza/audit.log
     volumes:
       - lab-access:/run/lab-access:ro
+      - web-audit:/var/log/coraza:ro
     networks: [management, storage]
     depends_on:
       lab-access-init:

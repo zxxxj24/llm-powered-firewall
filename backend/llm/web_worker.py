@@ -6,23 +6,29 @@ import logging
 import sys
 import time
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Protocol
 
 import httpx
 from pydantic import ValidationError
+from sqlalchemy import func, select
 from sqlalchemy.exc import SQLAlchemyError
 
 from backend.core.config import Settings, get_settings
 from backend.db.session import SessionLocal
 from backend.llm.client import PROVIDER_DEFAULTS, _endpoint
 from backend.llm.prompts import load_prompt
+from backend.policy.protected_services import scan_protected_routes
 from backend.policy.web_review import claim_one, finish, prepare
 from backend.schemas.web_review import (
-    PROMPT_VERSION, InferenceRead, TokenUsage, WebRecommendation, WebSummary,
+    PROMPT_VERSIONS, InferenceRead, PermissionFinding, PermissionSummary, RouteDeviationSummary,
+    RouteRecommendation, StoredWebSummary,
+    TokenUsage, WebBehaviorFinding, WebBehaviorSummary, WebRecommendation, WebSummary, prompt_version,
 )
 
 LOGGER = logging.getLogger(__name__)
+AUDIT_GRACE = timedelta(milliseconds=750)
+ROUTE_SCAN_SECONDS = 5
 
 
 @dataclass(frozen=True)
@@ -33,11 +39,53 @@ class Result:
 
 
 class Model(Protocol):
-    async def analyze(self, summary: WebSummary) -> Result: ...
+    async def analyze(self, summary: StoredWebSummary) -> Result: ...
+
+
+def assess_permission_threshold(summary: PermissionSummary) -> PermissionFinding:
+    if summary.distinct_unexplained_resources >= 3:
+        assessment, reason, refs = (
+            "suspicious", "至少三个不同资源的权限拒绝没有过期或撤销说明。",
+            ["distinct_unexplained_resources"],
+        )
+    elif summary.expired_share_denial_count + summary.revoked_grant_denial_count == summary.permission_denial_count:
+        assessment, reason, refs = (
+            "explained", "拒绝均由应用确认的分享过期或授权撤销解释。",
+            ["expired_share_denial_count", "revoked_grant_denial_count"],
+        )
+    else:
+        assessment, reason, refs = (
+            "inconclusive", "独立的无解释资源拒绝不足三个。", ["distinct_unexplained_resources"],
+        )
+    return PermissionFinding(
+        action="monitor", assessment=assessment, reason=reason, feature_refs=refs,
+    )
 
 
 class FixedThreshold:
-    async def analyze(self, summary: WebSummary) -> Result:
+    async def analyze(self, summary: StoredWebSummary) -> Result:
+        if isinstance(summary, RouteDeviationSummary):
+            return Result(RouteRecommendation(
+                action="rate_limit" if summary.eligible() else "monitor",
+                reason="会话在两个半窗口持续超过路由访问基线。",
+                feature_refs=["first_half_requests", "second_half_requests", "baseline_p95_per_half"],
+            ), "fixed-route-v1")
+        if isinstance(summary, PermissionSummary):
+            return Result(assess_permission_threshold(summary), "fixed-permission-v1")
+        if isinstance(summary, WebBehaviorSummary):
+            confirmed = summary.rapid_unlisted() or summary.persistent_target()
+            retired = summary.retired_404_count == summary.not_found_count
+            return Result(WebBehaviorFinding(
+                action="monitor", assessment="suspicious" if confirmed else "explained" if retired else "inconclusive",
+                reason=("应用未登记的资源访问呈短时广度或跨时重复。" if confirmed
+                        else "应用记录为退役资源。" if retired else "未找到足够的资源访问行为信号。"),
+                feature_refs=["retired_404_count"] if retired else ["distinct_unlisted_paths", "unlisted_span_ms"],
+            ), "fixed-web-behavior-v1")
+        if isinstance(summary, WebSummary):
+            return Result(WebRecommendation(
+                action="monitor", reason="缺失路径不足以单独授权会话限速，保留观察。",
+                feature_refs=["not_found_count", "unknown_link_404_count"],
+            ), "fixed-threshold-v2")
         eligible = summary.distinct_not_found_paths >= 4 and summary.success_count <= 1
         return Result(WebRecommendation(
             action="rate_limit" if eligible else "monitor",
@@ -50,8 +98,21 @@ class ReviewStub:
     def __init__(self, delay: float) -> None:
         self.delay = delay
 
-    async def analyze(self, summary: WebSummary) -> Result:
+    async def analyze(self, summary: StoredWebSummary) -> Result:
         await asyncio.sleep(self.delay)
+        if isinstance(summary, PermissionSummary):
+            return Result(PermissionFinding(
+                action="monitor", assessment="inconclusive", reason="Test double.",
+                feature_refs=["permission_denial_count"],
+            ), "web-review-stub")
+        if isinstance(summary, WebBehaviorSummary):
+            return Result(WebBehaviorFinding(action="monitor", assessment="inconclusive", reason="Test double.",
+                                              feature_refs=["unlisted_404_count"]), "web-review-stub")
+        if isinstance(summary, RouteDeviationSummary):
+            return Result(RouteRecommendation(
+                action="monitor", reason="Test double for route deviation.",
+                feature_refs=["second_half_requests"],
+            ), "web-review-stub")
         return Result(WebRecommendation(
             action="rate_limit", reason="Test double for the repeated 404 signal.",
             feature_refs=["not_found_count", "distinct_not_found_paths"],
@@ -85,23 +146,26 @@ class SummaryModel:
         self.url = _endpoint(settings.web_review_base_url or defaults["base_url"])
         self.model = settings.web_review_model or defaults["model"]
         self.api_key = (api_key or settings.web_review_api_key.get_secret_value()).lstrip("\ufeff").strip()
+        self.openai_reasoning_effort = settings.web_review_openai_reasoning_effort
         if not self.api_key or not self.model:
             raise ValueError("Configure the Web review provider credentials and model")
-        self.prompt = load_prompt(PROMPT_VERSION)
+        self.prompts = {version: load_prompt(version) for version in PROMPT_VERSIONS.values()}
 
-    async def analyze(self, summary: WebSummary) -> Result:
+    async def analyze(self, summary: StoredWebSummary) -> Result:
         body = {
             "model": self.model,
             "temperature": 0,
-            "max_tokens": 384,
+            "max_tokens": 96 if isinstance(summary, PermissionSummary) else 384,
             "response_format": {"type": "json_object"},
             "messages": [
-                {"role": "system", "content": self.prompt},
+                {"role": "system", "content": self.prompts[prompt_version(summary)]},
                 {"role": "user", "content": summary.model_dump_json()},
             ],
         }
         if self.provider == "deepseek":
             body["thinking"] = {"type": "disabled"}
+        elif self.openai_reasoning_effort:
+            body["reasoning_effort"] = self.openai_reasoning_effort
         async with httpx.AsyncClient(trust_env=False, follow_redirects=False) as client:
             response = await client.post(
                 self.url,
@@ -117,7 +181,15 @@ class SummaryModel:
         try:
             choice = data["choices"][0]
             content = choice["message"]["content"]
-            result = WebRecommendation.model_validate_json(content)
+            if isinstance(summary, PermissionSummary):
+                schema = PermissionFinding
+            elif isinstance(summary, WebBehaviorSummary):
+                schema = WebBehaviorFinding
+            elif isinstance(summary, RouteDeviationSummary):
+                schema = RouteRecommendation
+            else:
+                schema = WebRecommendation
+            result = schema.model_validate_json(content)
         except (ValueError, KeyError, IndexError, TypeError):
             LOGGER.warning("Provider returned an invalid Web recommendation")
             result = None
@@ -127,7 +199,7 @@ class SummaryModel:
 async def run_once(settings: Settings, model: Model) -> bool:
     service_id = settings.service_control_service_id
     with SessionLocal() as db:
-        claim = claim_one(db, service_id)
+        claim = claim_one(db, service_id, audit_grace=AUDIT_GRACE)
     if claim is None:
         return False
 
@@ -135,21 +207,35 @@ async def run_once(settings: Settings, model: Model) -> bool:
     try:
         with SessionLocal() as db:
             summary = prepare(db, claim, service_id)
+            review_now = db.scalar(select(func.clock_timestamp())) if summary is not None else None
     except (SQLAlchemyError, ValidationError):
         failure = "context_unavailable"
     else:
         if summary is None:
             return True
-        remaining = (claim.expires_at - datetime.now(timezone.utc)).total_seconds()
+        remaining = (claim.expires_at - review_now).total_seconds()
         # Keep time for fenced writeback inside the same lease.
         budget = min(settings.web_review_model_timeout, remaining - 0.2)
         if budget <= 0:
             failure = "model_timeout"
         else:
             started_at, monotonic = datetime.now(timezone.utc), time.monotonic()
+            provider = settings.web_review_provider
             usage = None
             try:
-                result = await asyncio.wait_for(model.analyze(summary), budget)
+                fixed = None
+                if provider in ("deepseek", "openai"):
+                    if isinstance(summary, PermissionSummary):
+                        finding = assess_permission_threshold(summary)
+                        if finding.assessment != "inconclusive" or summary.distinct_unexplained_resources < 2:
+                            fixed = Result(finding, "fixed-permission-v1")
+                    elif isinstance(summary, WebBehaviorSummary):
+                        # This signal's deterministic evidence gate settles all three shadow assessments.
+                        fixed = await FixedThreshold().analyze(summary)
+                if fixed is not None:
+                    result, provider = fixed, "threshold"
+                else:
+                    result = await asyncio.wait_for(model.analyze(summary), budget)
                 recommendation, served_model, usage = result.recommendation, result.model, result.usage
                 if recommendation is None:
                     failure = "invalid_model_output"
@@ -160,7 +246,7 @@ async def run_once(settings: Settings, model: Model) -> bool:
             except (ValueError, KeyError, IndexError, TypeError):
                 failure = "invalid_model_output"
             inference = InferenceRead(
-                provider=settings.web_review_provider, started_at=started_at, usage=usage,
+                provider=provider, started_at=started_at, usage=usage,
                 duration_ms=round((time.monotonic() - monotonic) * 1000),
             )
 
@@ -173,7 +259,15 @@ async def run_once(settings: Settings, model: Model) -> bool:
 
 
 async def run(settings: Settings, model: Model, once: bool = False) -> None:
+    next_route_scan = 0.0
     while True:
+        if time.monotonic() >= next_route_scan:
+            next_route_scan = time.monotonic() + ROUTE_SCAN_SECONDS
+            try:
+                with SessionLocal() as db:
+                    scan_protected_routes(db, settings.service_control_service_id)
+            except SQLAlchemyError as exc:
+                LOGGER.warning("Protected service scan failed (%s)", type(exc).__name__)
         try:
             processed = await run_once(settings, model)
         except SQLAlchemyError as exc:

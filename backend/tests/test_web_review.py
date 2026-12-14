@@ -1,29 +1,34 @@
 import asyncio
+import json
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from threading import Barrier
 from uuid import uuid4
 
+import httpx
 from sqlalchemy import select, update
 
+from backend.core.config import Settings
 from backend.db.session import SessionLocal
-from backend.llm.web_worker import FixedThreshold, read_usage
+from backend.llm.web_worker import FixedThreshold, SummaryModel, read_usage, run_once
 from backend.models.analysis import AnalysisRequest
-from backend.models.service_control import ServiceControl
-from backend.policy.service_controls import record_handled_request
+from backend.models.security_event import SecurityEvent
+from backend.models.service_control import DirectoryPublication, ServiceControl
+from backend.policy.service_controls import record_directory_publication, record_handled_request
 from backend.policy.web_review import claim_one, finish, prepare
-from backend.schemas.service_controls import HandledObservation
-from backend.schemas.web_review import WebRecommendation, WebSummary
+from backend.schemas.service_controls import HandledObservation, PublishedDirectory
+from backend.schemas.web_review import LegacyWebSummary, PermissionFinding, PermissionSummary, WebRecommendation
 
 SERVICE = "web-test"
 
 
-def observe(db, session_id, status=404, path=0, when=None, service=SERVICE):
+def observe(db, session_id, status=404, path=0, when=None, service=SERVICE, missing_state=None):
     return record_handled_request(
         db, service, HandledObservation(
             observation_id=uuid4(), request_id=uuid4(), session_id=session_id,
             handled_at=when or datetime.now(timezone.utc), status_code=status,
             path_key=f"{path:064x}",
+            missing_resource_state=missing_state,
         ),
         600, review_mode="enforce",
     )
@@ -36,7 +41,7 @@ RECOMMENDATION = WebRecommendation(
 
 
 def test_threshold_uses_the_same_summary_and_provider_usage_is_typed():
-    summary = WebSummary(
+    summary = LegacyWebSummary(
         observed_count=5, not_found_count=4, distinct_not_found_paths=4, success_count=1, truncated=False,
     )
     assert asyncio.run(FixedThreshold().analyze(summary)).recommendation.action == "rate_limit"
@@ -63,25 +68,33 @@ def test_fixed_summary_is_bounded_to_service_session_and_anchor(db):
     assert set(summary.model_dump()) == {
         "schema_version", "signal", "window_seconds", "observed_count", "not_found_count",
         "distinct_not_found_paths", "success_count", "truncated", "waf_coverage",
+        "waf_no_match_count", "waf_matched_count", "waf_unknown_count", "waf_rule_ids",
+        "served_link_404_count", "unknown_link_404_count",
     }
-    assert summary.waf_coverage == "unavailable"
+    assert summary.waf_coverage == "unknown"
+    assert summary.waf_unknown_count == 4
+    assert summary.waf_no_match_count == summary.waf_matched_count == 0
     assert finish(db, lease, SERVICE, "enforce", 600, recommendation=RECOMMENDATION)
     job = db.get(AnalysisRequest, lease.analysis_id)
     assert job.summary_hash == summary.digest()
-    assert job.decision_action == "rate_limit"
+    assert summary.served_link_404_count == 0 and summary.unknown_link_404_count == 4
+    assert job.decision_action == "monitor"
+    assert job.failure_reason == "missing_independent_evidence"
+    assert db.scalars(select(ServiceControl)).all() == []
 
 
 def test_async_approval_keeps_an_existing_deterministic_control(db):
     session_id = uuid4()
-    for _ in range(6):
-        existing = observe(db, session_id, status=200)
+    for index in range(6):
+        existing = observe(db, session_id, status=200,
+                           when=datetime.now(timezone.utc) - timedelta(seconds=6 if index < 5 else 0))
     for index in range(4):
         observe(db, session_id, path=index)
     lease = claim_one(db, SERVICE)
     assert prepare(db, lease, SERVICE).eligible()
     assert finish(db, lease, SERVICE, "enforce", 600, recommendation=RECOMMENDATION)
     job = db.get(AnalysisRequest, lease.analysis_id)
-    assert job.failure_reason == "existing_control"
+    assert job.failure_reason == "missing_independent_evidence"
     assert job.decision_action == "monitor"
     assert [item.control_id for item in db.scalars(select(ServiceControl))] == [existing.control_id]
 
@@ -112,5 +125,221 @@ def test_concurrent_workers_and_reclaimed_lease_reject_old_writeback(db):
     assert prepare(db, renewed, SERVICE).digest() == summary.digest()
     assert not finish(db, first, SERVICE, "enforce", 600, recommendation=RECOMMENDATION)
     assert finish(db, renewed, SERVICE, "shadow", 600, recommendation=RECOMMENDATION)
-    assert db.get(AnalysisRequest, first.analysis_id).failure_reason == "shadow_mode"
+    assert db.get(AnalysisRequest, first.analysis_id).failure_reason == "missing_independent_evidence"
     assert db.scalars(select(ServiceControl)).all() == []
+
+
+def report_directory(db, session_id, when, paths=(0, 1, 2, 3), service=SERVICE, version="directory-v1"):
+    publication = PublishedDirectory(
+        request_id=uuid4(), session_id=session_id, directory_version=version, served_at=when,
+        path_keys=[f"{path:064x}" for path in paths],
+    )
+    record_directory_publication(db, service, publication)
+    return publication
+
+
+def test_directory_alert_uses_same_service_session_and_prior_publication(db):
+    session_id = uuid4()
+    now = datetime.now(timezone.utc)
+    prior = now - timedelta(seconds=1)
+    publication = report_directory(db, session_id, prior)
+    record_directory_publication(db, SERVICE, publication)
+    for path in range(4):
+        observe(db, session_id, path=path, when=now - timedelta(milliseconds=100 - path))
+    lease = claim_one(db, SERVICE)
+    assert prepare(db, lease, SERVICE) is None
+    job = db.get(AnalysisRequest, lease.analysis_id)
+    assert job.status == "skipped" and job.decision_action == "monitor"
+    assert job.failure_reason == "stale_directory_links"
+    assert job.request_payload["served_link_404_count"] == 4
+    assert job.request_payload["unknown_link_404_count"] == 0
+    assert publication.directory_version not in str(job.request_payload)
+    alert = db.scalar(select(SecurityEvent).where(SecurityEvent.event_type == "stale_directory_links"))
+    assert alert.normalized_data["directory_version"] == publication.directory_version
+    assert alert.normalized_data["review_event_id"] == job.event_id
+    assert len(db.scalars(select(DirectoryPublication)).all()) == 1
+
+
+def test_unrelated_publications_are_unknown_and_snapshot_stays_frozen(db):
+    session_id = uuid4()
+    now = datetime.now(timezone.utc)
+    prior = now - timedelta(seconds=1)
+    report_directory(db, uuid4(), prior)
+    report_directory(db, session_id, prior, service="other-service")
+    report_directory(db, session_id, now)  # Served after all of the 404s.
+    for path in range(4):
+        observe(db, session_id, path=path, when=now - timedelta(milliseconds=100 - path))
+    lease = claim_one(db, SERVICE)
+    summary = prepare(db, lease, SERVICE)
+    assert (summary.served_link_404_count, summary.unknown_link_404_count) == (0, 4)
+    report_directory(db, session_id, prior)  # Ingested after the snapshot was frozen.
+    assert prepare(db, lease, SERVICE).digest() == summary.digest()
+    assert db.scalar(select(SecurityEvent).where(SecurityEvent.event_type == "stale_directory_links")) is None
+
+
+def observe_permission(db, session, path, decision, when, service=SERVICE):
+    observation = HandledObservation(
+        observation_id=uuid4(), request_id=uuid4(), session_id=session, handled_at=when,
+        path_key=f"{path:064x}", status_code=200 if decision == "allowed" else 403,
+        permission_decision=decision,
+    )
+    record_handled_request(db, service, observation, 600, review_mode="enforce")
+    return observation
+
+
+def test_permission_review_uses_separate_session_evidence_and_never_escalates(db):
+    session_id, other = uuid4(), uuid4()
+    now = datetime.now(timezone.utc) - timedelta(seconds=1)
+    observe_permission(db, other, 0, "denied", now)
+    observe_permission(db, session_id, 0, "denied", now, service="another-service")
+    for path in range(4):
+        observe(db, session_id, path=path, when=now + timedelta(milliseconds=path))
+    observe_permission(db, session_id, 0, "allowed", now)
+    observe_permission(db, session_id, 1, "denied", now + timedelta(milliseconds=1))
+    observe_permission(db, session_id, 1, "denied", now + timedelta(milliseconds=2))
+    anchor = observe_permission(db, session_id, 2, "revoked_grant", now + timedelta(milliseconds=3))
+    first = claim_one(db, SERVICE)
+    assert prepare(db, first, SERVICE).signal == "repeated_not_found"
+    finish(db, first, SERVICE, "enforce", 600, recommendation=RECOMMENDATION)
+    lease = claim_one(db, SERVICE)
+    summary = prepare(db, lease, SERVICE)
+    assert isinstance(summary, PermissionSummary)
+    assert summary.permission_denial_count == 3 and summary.permission_allowed_count == 1
+    assert summary.distinct_denied_resources == 2 and summary.distinct_unexplained_resources == 1
+    assert summary.revoked_grant_denial_count == 1 and summary.expired_share_denial_count == 0
+    assert all(secret not in summary.model_dump_json() for secret in (
+        str(session_id), str(anchor.request_id), anchor.path_key,
+    ))
+    assert finish(db, lease, SERVICE, "enforce", 600, recommendation=RECOMMENDATION)
+    job = db.get(AnalysisRequest, lease.analysis_id)
+    assert job.status == "failed" and job.failure_reason == "invalid_model_output"
+    assert job.response is None and job.decision_action == "monitor"
+    assert db.scalars(select(ServiceControl)).all() == []
+
+
+def test_permission_fixed_findings_follow_typed_application_evidence():
+    summary = PermissionSummary(
+        permission_denial_count=3, permission_allowed_count=0, distinct_denied_resources=3,
+        distinct_unexplained_resources=3, expired_share_denial_count=0, revoked_grant_denial_count=0,
+        truncated=False,
+    )
+    result = asyncio.run(FixedThreshold().analyze(summary)).recommendation
+    assert isinstance(result, PermissionFinding) and result.assessment == "suspicious"
+    for expected, changes in (
+        ("explained", {"distinct_unexplained_resources": 0, "expired_share_denial_count": 3}),
+        ("inconclusive", {"distinct_unexplained_resources": 1, "distinct_denied_resources": 1}),
+    ):
+        finding = asyncio.run(FixedThreshold().analyze(summary.model_copy(update=changes))).recommendation
+        assert finding.assessment == expected and finding.action == "monitor"
+
+
+def test_permission_worker_sends_only_unresolved_summary_to_deepseek(db, monkeypatch):
+    recent = datetime.now(timezone.utc) - timedelta(seconds=2)
+    for decision in ("expired_share", "denied"):
+        session = uuid4()
+        for index in range(3):
+            observe_permission(db, session, 0, decision, recent + timedelta(milliseconds=index))
+    mixed = uuid4()
+    for index, decision in enumerate(("revoked_grant", "denied", "denied")):
+        observe_permission(db, mixed, index, decision, recent + timedelta(milliseconds=index))
+    with db.begin():
+        db.execute(update(AnalysisRequest).values(created_at=recent))
+
+    calls = []
+    def respond(request):
+        body = json.loads(request.content)
+        assert body["model"] == "deepseek-flash"
+        assert body["thinking"] == {"type": "disabled"} and "tools" not in body
+        summary = PermissionSummary.model_validate_json(body["messages"][1]["content"])
+        assert summary.distinct_unexplained_resources == 2 and summary.revoked_grant_denial_count == 1
+        calls.append(summary.digest())
+        finding = PermissionFinding(
+            action="monitor", assessment="suspicious", reason="Two unexplained resources.",
+            feature_refs=["distinct_unexplained_resources"],
+        )
+        return httpx.Response(200, json={"model": "deepseek-flash", "choices": [
+            {"message": {"content": finding.model_dump_json()}},
+        ]})
+
+    client = httpx.AsyncClient
+    monkeypatch.setattr("backend.llm.web_worker.httpx.AsyncClient",
+                        lambda **kwargs: client(transport=httpx.MockTransport(respond), **kwargs))
+    settings = Settings(
+        firewall_mode="soft_actions", service_control_service_id=SERVICE, service_control_token_file="fixture-token",
+        web_review_mode="shadow", web_review_provider="deepseek", web_review_model="deepseek-flash",
+    )
+    model = SummaryModel(settings, "fixture-key")
+    assert asyncio.run(run_once(settings, model))
+    assert asyncio.run(run_once(settings, model))
+    assert asyncio.run(run_once(settings, model))
+    jobs = list(db.scalars(select(AnalysisRequest)))
+    fixed = {job.response["assessment"] for job in jobs if job.inference["provider"] == "threshold"}
+    assert fixed == {"explained", "inconclusive"}
+    model_job, = [job for job in jobs if job.inference["provider"] == "deepseek"]
+    assert model_job.response["assessment"] == "suspicious"
+    assert calls == [model_job.summary_hash]
+    assert all(job.decision_action == "monitor" for job in jobs)
+    assert db.scalars(select(ServiceControl)).all() == []
+
+
+def test_single_unlisted_target_can_be_reviewed_again_after_persisting(db, monkeypatch):
+    now, session = datetime.now(timezone.utc), uuid4()
+
+    class EarlierClock:
+        @staticmethod
+        def now(_timezone):
+            return now - timedelta(seconds=3)
+
+    with monkeypatch.context() as patch:
+        patch.setattr("backend.policy.service_controls.datetime", EarlierClock)
+        for index in range(4):
+            observe(db, session, when=now - timedelta(seconds=11) + timedelta(milliseconds=index),
+                    missing_state="unlisted")
+    initial = claim_one(db, SERVICE)
+    assert initial is not None
+    assert prepare(db, initial, SERVICE) is None
+    observe(db, session, when=now, missing_state="unlisted")
+    persistent = claim_one(db, SERVICE)
+    assert persistent is not None
+    summary = prepare(db, persistent, SERVICE)
+    assert summary.schema_version == "context-v4" and summary.persistent_target()
+    finding = asyncio.run(FixedThreshold().analyze(summary)).recommendation
+    assert finish(db, persistent, SERVICE, "enforce", 600, recommendation=finding)
+    job = db.get(AnalysisRequest, persistent.analysis_id)
+    assert job.response["assessment"] == "suspicious" and job.decision_action == "monitor"
+    assert db.scalars(select(ServiceControl)).all() == []
+
+
+def test_permission_policy_downgrades_a_single_resource_suspicion(db):
+    session = uuid4()
+    now = datetime.now(timezone.utc)
+    for _ in range(3):
+        observe_permission(db, session, 0, "denied", now)
+    lease = claim_one(db, SERVICE)
+    assert prepare(db, lease, SERVICE).distinct_unexplained_resources == 1
+    finding = PermissionFinding(action="monitor", assessment="suspicious", reason="Repeated access",
+                                feature_refs=["permission_denial_count"])
+    assert finish(db, lease, SERVICE, "shadow", 600, recommendation=finding)
+    job = db.get(AnalysisRequest, lease.analysis_id)
+    assert job.response["assessment"] == "inconclusive"
+    assert job.failure_reason == "missing_independent_evidence"
+
+
+def test_404_with_no_positive_behavior_signal_finishes_without_model(db):
+    now, session = datetime.now(timezone.utc), uuid4()
+    for index in range(4):
+        observe(db, session, path=index, when=now - timedelta(seconds=4 - index), missing_state="unlisted")
+    with db.begin():
+        db.execute(update(AnalysisRequest).values(created_at=now - timedelta(seconds=2)))
+
+    class UnexpectedModel:
+        async def analyze(self, _summary):
+            raise AssertionError("The fixed evidence gate already determined the outcome")
+
+    settings = Settings(firewall_mode="soft_actions", service_control_service_id=SERVICE,
+                        service_control_token_file="fixture-token", web_review_mode="shadow",
+                        web_review_provider="openai")
+    assert asyncio.run(run_once(settings, UnexpectedModel()))
+    job = db.scalars(select(AnalysisRequest)).one()
+    assert job.inference["provider"] == "threshold"
+    assert job.response["assessment"] == "inconclusive"

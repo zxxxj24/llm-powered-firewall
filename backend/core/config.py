@@ -48,6 +48,7 @@ class Settings(BaseSettings):
     web_review_model: str = ""
     web_review_base_url: str = ""
     web_review_api_key: SecretStr = SecretStr("")
+    web_review_openai_reasoning_effort: Literal["", "none"] = ""
     web_review_model_timeout: float = Field(default=4, gt=0, le=4)
     web_review_stub_delay: float = Field(default=1.5, ge=0, le=10)
 
@@ -59,6 +60,9 @@ class Settings(BaseSettings):
     zeek_url: str = "http://zeek:8090"
     coraza_url: str = "http://coraza:8080"
     coraza_audit_log: str = "/data/raw/coraza/audit.log"
+    web_ingress_log: str = ""
+    web_audit_lab_targets: bool = False
+    web_operator_audit_path: str = ""
     coraza_version: str = "4.25.2"
     # Comma-separated CIDRs of proxies allowed to supply X-Forwarded-For.
     # Empty means never trust a forwarded client IP.

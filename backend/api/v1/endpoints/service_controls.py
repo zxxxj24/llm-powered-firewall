@@ -11,9 +11,11 @@ from backend.api.deps import DbSession
 from backend.core.config import get_settings
 from backend.core.exceptions import AppError
 from backend.policy.service_controls import (
-    acknowledge_loaded, record_handled_request, record_limited, record_restored, snapshot,
+    acknowledge_loaded, record_directory_publication, record_handled_request, record_limited, record_restored, snapshot,
 )
-from backend.schemas.service_controls import ControlRecovery, HandledObservation, RateLimitHit, ServiceControlRead
+from backend.schemas.service_controls import (
+    ControlRecovery, HandledObservation, PublishedDirectory, RateLimitHit, ServiceControlRead,
+)
 
 router = APIRouter(prefix="/internal/service-controls", include_in_schema=False)
 
@@ -47,6 +49,11 @@ def observe(observation: HandledObservation, db: DbSession, service_id: ServiceI
         review_mode=settings.web_review_mode,
         deterministic_limits=settings.service_deterministic_limits,
     )
+
+
+@router.post("/directory-publications", status_code=204)
+def publish_directory(publication: PublishedDirectory, db: DbSession, service_id: ServiceIdentity) -> None:
+    record_directory_publication(db, service_id, publication)
 
 
 @router.get("", response_model=list[ServiceControlRead])

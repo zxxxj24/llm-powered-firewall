@@ -3,13 +3,12 @@
 import argparse
 import json
 import time
-from datetime import datetime, timezone
 from http.cookiejar import CookieJar
 from urllib.error import HTTPError
 from urllib.request import HTTPCookieProcessor, ProxyHandler, Request, build_opener
 from uuid import uuid4
 
-from web_lab_tools import compose, json_lines, request_ids, waf_port
+from web_lab_tools import compose, ingress_response_id, json_lines, waf_port
 
 
 def require(condition, message):
@@ -38,7 +37,7 @@ class Client:
         except HTTPError as error:
             response = error
         with response:
-            return response.code, request_id, response.headers.get("Retry-After")
+            return response.code, ingress_response_id(response.headers, request_id), response.headers.get("Retry-After")
 
 
 def api(path):
@@ -95,43 +94,15 @@ def candidate(port, names, *, trusted=True, pending_check=False):
 
 
 def enforce(port):
-    a, detail, pending, path = candidate(port, ("one", "two", "three", "one"), pending_check=True)
-    require(detail["decision_action"] == "rate_limit" and detail["model"] == "web-review-stub", detail)
-    require(detail["actual_action"] == "unchanged", "Approval incorrectly recorded actual enforcement")
-    wait_for(lambda: api(path), lambda row: row["control_state"] == "active")
-    b = Client(port)
-    burst = [a.request() for _ in range(8)]
-    limited = {request_id for status, request_id, retry_after in burst
-               if status == 429 and int(retry_after or 0) > 0}
-    require(limited, "No actual A request showed HTTP 429")
-    b_status, b_id, _ = b.request()
-    require(b_status == 200, "B failed during A's limit")
-    detail = wait_for(lambda: api(path), lambda row: row["actual_action"] == "rate_limit")
-    require(detail["first_limited_request_id"] in limited, "API did not bind to a real 429 request")
-    expires = datetime.fromisoformat(detail["expires_at"].replace("Z", "+00:00"))
-    time.sleep(max(0, (expires - datetime.now(timezone.utc)).total_seconds()))
-    wait_for(service_logs, lambda rows: any(
-        row.get("event") == "control_removed" and row.get("control_id") == detail["control_id"]
-        for row in rows
-    ))
-    recovered_status, recovered_id, _ = a.request()
-    require(recovered_status == 200, "A did not recover after expiry")
-    detail = wait_for(lambda: api(path), lambda row: row["restored_request_id"] == recovered_id)
-    require(detail["control_state"] == "expired", "Recovered control was not marked expired")
-    target = service_logs()
-    handled = {row.get("request_id") for row in target if row.get("event") == "probe_handled"}
-    require(
-        limited.isdisjoint(handled) and {b_id, pending["request_id"], recovered_id} <= handled,
-        "Business handler mismatch",
-    )
-    ingress = json_lines(compose("logs", "--no-color", "--no-log-prefix", "coraza", review=True))
-    peers = {row["request"]["remote_ip"] for row in ingress if (
-        limited | {b_id}
-    ).intersection(request_ids(row.get("request", {}).get("headers", {})))}
-    require(len(peers) == 1, "A and B did not share an ingress peer")
-    return {**detail, "during_review": pending, "a_429_ids": sorted(limited), "a_429_handler_receipts": 0,
-            "b_status": b_status, "b_request_id": b_id, "shared_ingress_ip": peers.pop(),
-            "recovery_status": recovered_status}
+    client, detail, pending, _ = candidate(port, ("one", "two", "three", "one"), pending_check=True)
+    require(detail["model"] == "web-review-stub" and detail["response"]["assessment"] == "inconclusive", detail)
+    require(detail["decision_action"] == "monitor" and detail["failure_reason"] is None, detail)
+    require(detail["control_id"] is None and detail["actual_action"] == "unchanged", detail)
+    status, subsequent_id, _ = client.request()
+    require(status == 200, "The unsupported recommendation altered forwarding")
+    handled = {row.get("request_id") for row in service_logs() if row.get("event") == "probe_handled"}
+    require({pending["request_id"], subsequent_id} <= handled, "Missing business handler evidence")
+    return {**detail, "during_review": pending, "subsequent_status": status, "subsequent_request_id": subsequent_id}
 
 
 def no_control(port, scenario):

@@ -89,6 +89,19 @@ class EventCreate(EventBase):
 class EventRead(EventBase):
     id: UUID
     created_at: datetime
+    event_confidence: float | None = None
+    disposition: str | None = None
+
+
+class EventInvestigation(ApiModel):
+    event: EventRead
+    request_id: UUID | None = None
+    web_review_id: UUID | None = None
+    control_id: UUID | None = None
+    review_action: str | None = None
+    review_reason: str | None = None
+    review_assessment: str | None = None
+    reviewed_at: datetime | None = None
 
 
 class EventListResponse(ApiModel):

@@ -1,330 +1,188 @@
 <template>
-  <div class="dashboard page-stack" v-loading="loading">
-    <div class="section-heading">
-      <div>
-        <h2>运行态势</h2>
-        <p>数据来自后端 API 与 PostgreSQL 实时查询；空库时所有计数为 0。</p>
+  <div class="dashboard page-stack">
+    <div class="panel dashboard-toolbar">
+      <div class="toolbar-heading">
+        <h2>监测概览</h2>
+        <a class="recent-link" href="#recent-events" @click.prevent="showRecent">最近事件 <el-icon><ArrowDown /></el-icon></a>
       </div>
-      <el-button :icon="Refresh" :loading="refreshing" @click="refresh">刷新数据</el-button>
+      <div class="toolbar-controls">
+        <el-radio-group :model-value="timeWindow" aria-label="统计时间范围" @change="selectWindow($event as ThreatWindow)">
+          <el-radio-button value="24h">24 小时</el-radio-button>
+          <el-radio-button value="7d">7 天</el-radio-button>
+          <el-radio-button value="30d">30 天</el-radio-button>
+        </el-radio-group>
+        <el-button :icon="Refresh" :loading="busy || trendBusy" circle title="刷新数据" aria-label="刷新数据" @click="refresh" />
+      </div>
     </div>
 
-    <el-alert
-      v-if="error"
-      :title="error"
-      type="warning"
-      show-icon
-      :closable="false"
-      class="inline-alert"
-    />
-
-    <el-alert
-      v-if="stats && stats.total_events === 0"
-      title="当前数据库为空：统计为 0，事件列表为空。请在检测任务页提交受控 PCAP 或明文 HTTP 检测任务。"
-      type="info"
-      show-icon
-      :closable="false"
-      class="inline-alert"
-    />
-
-    <div class="stats-grid">
-      <article class="stat-card">
-        <div class="stat-top">
-          <span class="stat-label">后端 API</span>
-          <el-icon class="stat-icon"><Odometer /></el-icon>
+    <el-alert v-if="error" :title="error" type="warning" :closable="false" show-icon />
+    <div class="metrics-grid" v-loading="(busy || trendBusy) && !activity">
+      <article v-for="group in groups" :key="group.label" class="panel metric-group" :aria-label="group.label">
+        <div v-for="item in group.items" :key="item.label" class="metric">
+          <span class="metric-label" :title="item.hint">{{ item.label }} <el-icon :class="'metric-icon ' + item.tone"><component :is="item.icon" /></el-icon></span>
+          <strong class="metric-value" :class="{ 'metric-text': typeof item.value === 'string' }">{{ item.value }}</strong>
         </div>
-        <div class="stat-value-row">
-          <span class="stat-value" :class="apiOnline ? 'text-success' : healthError ? 'text-danger' : 'text-muted'">
-            {{ health ? (apiOnline ? '运行中' : '异常') : healthError ? '不可用' : '检查中' }}
-          </span>
-          <span class="status-dot" :class="apiOnline ? 'is-online' : healthError ? 'is-offline' : ''" />
-        </div>
-        <p class="stat-hint">
-          {{ health ? `${health.service} · v${health.version}` : '等待 /api/v1/health 响应' }}
-        </p>
-      </article>
-
-      <article class="stat-card">
-        <div class="stat-top">
-          <span class="stat-label">数据库</span>
-          <el-icon class="stat-icon"><Connection /></el-icon>
-        </div>
-        <div class="stat-value-row">
-          <span class="stat-value" :class="dbOnline ? 'text-success' : readyError ? 'text-danger' : 'text-muted'">
-            {{ ready ? (dbOnline ? '已连接' : '未连接') : readyError ? '不可用' : '检查中' }}
-          </span>
-          <el-icon v-if="ready || readyError" class="stat-state-icon" :class="dbOnline ? 'text-success' : 'text-danger'">
-            <component :is="dbOnline ? CircleCheck : CircleClose" />
-          </el-icon>
-        </div>
-        <p class="stat-hint">
-          {{ ready?.detail || (readyError ? '数据库连接检查失败' : 'PostgreSQL readiness · /api/v1/ready') }}
-        </p>
-      </article>
-
-      <article class="stat-card">
-        <div class="stat-top">
-          <span class="stat-label">安全事件总数</span>
-          <el-icon class="stat-icon"><DataLine /></el-icon>
-        </div>
-        <div class="stat-value-row">
-          <span class="stat-value">{{ stats ? stats.total_events : '—' }}</span>
-        </div>
-        <p class="stat-hint">security_events 表实时计数</p>
-      </article>
-
-      <article class="stat-card stat-card-attack">
-        <div class="stat-top">
-          <span class="stat-label">攻击事件</span>
-          <el-icon class="stat-icon"><Warning /></el-icon>
-        </div>
-        <div class="stat-value-row">
-          <span class="stat-value text-danger">{{ stats ? stats.attack_events : '—' }}</span>
-          <el-tag v-if="stats && stats.attack_events > 0" type="danger" effect="dark" size="small">
-            需关注
-          </el-tag>
-        </div>
-        <p class="stat-hint">label = attack</p>
       </article>
     </div>
 
-    <div class="dashboard-grid">
-      <section class="panel composition-panel">
-        <div class="panel-heading">
-          <div>
-            <h3>事件构成</h3>
-            <p>normal / attack / unknown</p>
-          </div>
-        </div>
-        <div class="composition-body">
-          <div class="donut-wrap">
-            <div class="donut" :style="donutStyle">
-              <div class="donut-hole">
-                <strong>{{ stats ? stats.total_events : '—' }}</strong>
-                <span>总事件</span>
-              </div>
-            </div>
-          </div>
-          <ul class="legend">
-            <li v-for="item in composition" :key="item.label">
-              <span class="legend-dot" :style="{ background: item.color }" />
-              <span class="legend-label">{{ item.label }}</span>
-              <strong>{{ item.value }}</strong>
-            </li>
-          </ul>
-        </div>
-        <p v-if="stats && stats.total_events === 0" class="panel-empty-hint">
-          空数据库：环形图为灰色占位。
-        </p>
-      </section>
+    <ThreatActivityPanel :activity="activity" :busy="trendBusy" :error="trendError" />
 
-      <section class="panel">
-        <div class="panel-heading">
-          <div>
-            <h3>严重程度分布</h3>
-            <p>0–10，按事件数量排序</p>
-          </div>
-          <span class="panel-meta">{{ severityTotal }} 条</span>
-        </div>
-        <div class="severity-list">
-          <div v-for="row in severityRows" :key="row.level" class="severity-row">
-            <span class="severity-level">{{ row.level }}</span>
-            <div class="severity-track">
-              <span
-                class="severity-bar"
-                :style="{ width: row.width, background: severityColor(row.level) }"
-              />
-            </div>
-            <span class="severity-count">{{ row.count }}</span>
-          </div>
-        </div>
-      </section>
-    </div>
-
-    <section class="panel">
+    <section id="recent-events" ref="recentSection" class="panel" tabindex="-1">
       <div class="panel-heading">
-        <div>
-          <h3>最近事件</h3>
-          <p>按发生时间倒序，最多 5 条</p>
-        </div>
-        <router-link to="/events" class="panel-link">查看全部 →</router-link>
+        <div><h3>最近事件</h3><p>按发生时间倒序 · 点击任意事件查看处置与流量证据</p></div>
+        <router-link to="/events" class="panel-link">查看全部事件 →</router-link>
       </div>
-      <el-table :data="recentEvents" class="recent-table" empty-text="暂无安全事件">
-        <el-table-column prop="event_id" label="事件 ID" min-width="190">
-          <template #default="{ row }">
-            <span class="mono">{{ row.event_id }}</span>
-          </template>
-        </el-table-column>
-        <el-table-column prop="event_time" label="发生时间" width="180">
-          <template #default="{ row }">{{ formatTime(row.event_time) }}</template>
-        </el-table-column>
-        <el-table-column prop="source" label="来源" width="120" />
-        <el-table-column prop="event_type" label="类型" width="130" />
-        <el-table-column prop="severity" label="严重度" width="90" align="center">
-          <template #default="{ row }">
-            <span class="severity-pill" :class="severityClass(row.severity)">
-              {{ row.severity }}
-            </span>
-          </template>
-        </el-table-column>
-        <el-table-column prop="label" label="标签" width="100" align="center">
-          <template #default="{ row }">
-            <el-tag :type="labelType(row.label)" effect="dark" size="small">
-              {{ labelText(row.label) }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <template #empty>
-          <el-empty description="暂无安全事件" :image-size="70" />
-        </template>
-      </el-table>
+      <EventTriageTable :events="stats?.recent_events || []" @open="eventId = $event" />
     </section>
 
-    <p class="data-footnote">
-      最后刷新：{{ lastUpdated ? formatTime(lastUpdated.toISOString()) : '—' }} ·
-      本页不包含任何前端写死的统计或模拟事件。
-    </p>
+    <section v-if="stats" class="panel">
+      <div class="panel-heading"><div><h3>严重程度分布</h3><p>全部事件 · 严重度 0–10</p></div></div>
+      <div class="severity-bands">
+        <div v-for="level in severity" :key="level.score" :title="'严重度 ' + level.score + ' · ' + level.count + ' 条'">
+          <strong>{{ level.count }}</strong>
+          <span class="severity-pill" :class="severityClass(level.score)">{{ level.score }}</span>
+        </div>
+      </div>
+    </section>
+    <p v-if="stats" class="data-footnote">最近刷新 {{ formatTime(stats.generated_at) }}</p>
+    <EventInvestigationDrawer :event-id="eventId" @close="eventId = null" />
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import {
-  CircleCheck,
-  CircleClose,
-  Connection,
-  DataLine,
-  Odometer,
-  Refresh,
-  Warning,
-} from '@element-plus/icons-vue'
-
+import type { Component } from 'vue'
+import { ArrowDown, Bell, Connection, DataLine, Lock, Odometer, Refresh, Warning, WarningFilled } from '@element-plus/icons-vue'
 import { getApiErrorMessage } from '@/api/client'
 import { getHealth, getReady } from '@/api/health'
-import { getOverview } from '@/api/stats'
-import type { EventLabel, HealthResponse, OverviewStats, ReadyResponse } from '@/api/types'
+import { getOverview, getThreatActivity } from '@/api/stats'
+import type { HealthResponse, OverviewStats, ReadyResponse, ThreatActivity, ThreatWindow } from '@/api/types'
+import EventInvestigationDrawer from './EventInvestigationDrawer.vue'
+import EventTriageTable from './EventTriageTable.vue'
+import ThreatActivityPanel from './ThreatActivityPanel.vue'
+import { formatTime, severityClass } from './eventPresentation'
 
-const loading = ref(true)
-const refreshing = ref(false)
-const error = ref('')
+const stats = ref<OverviewStats | null>(null)
 const health = ref<HealthResponse | null>(null)
 const ready = ref<ReadyResponse | null>(null)
-const stats = ref<OverviewStats | null>(null)
-const healthError = ref(false)
-const readyError = ref(false)
-const lastUpdated = ref<Date | null>(null)
+const activity = ref<ThreatActivity | null>(null)
+const timeWindow = ref<ThreatWindow>('24h')
+const busy = ref(false)
+const trendBusy = ref(false)
+const error = ref('')
+const trendError = ref('')
+const eventId = ref<string | null>(null)
+const recentSection = ref<HTMLElement | null>(null)
+let trendRevision = 0
 
-const apiOnline = computed(() => health.value?.status === 'ok')
-const dbOnline = computed(() => ready.value?.status === 'ready')
-
-const composition = computed(() => [
-  { label: '正常', value: stats.value?.normal_events ?? 0, color: '#22c55e' },
-  { label: '攻击', value: stats.value?.attack_events ?? 0, color: '#ef4444' },
-  { label: '未知', value: stats.value?.unknown_events ?? 0, color: '#94a3b8' },
+type Metric = { label: string; value: number | string; icon: Component; tone: 'teal' | 'orange' | 'rose'; hint?: string }
+const groups = computed<{ label: string; items: Metric[] }[]>(() => [
+  { label: '事件统计', items: [
+    { label: '入库事件', value: activity.value?.total_events ?? '—', icon: DataLine, tone: 'teal' },
+    { label: '攻击事件', value: sum('attacks'), icon: Warning, tone: 'orange' },
+    { label: '行为告警', value: sum('behavioral_alerts'), icon: Bell, tone: 'teal' },
+  ] },
+  { label: '处置与风险', items: [
+    { label: '入口拒绝', value: sum('waf_rejections'), icon: Lock, tone: 'teal' },
+    { label: '高危攻击', hint: '严重度 ≥ 8 的攻击事件', value: activity.value?.high_severity_attacks ?? '—', icon: WarningFilled, tone: 'rose' },
+  ] },
+  { label: '平台状态', items: [
+    { label: '后端 API', value: health.value?.status === 'ok' ? '运行中' : busy.value ? '检查中' : '不可用',
+      icon: Odometer, tone: health.value?.status === 'ok' ? 'teal' : 'rose' },
+    { label: '数据库', value: ready.value?.status === 'ready' ? '已连接' : busy.value ? '检查中' : '不可用',
+      icon: Connection, tone: ready.value?.status === 'ready' ? 'teal' : 'rose' },
+  ] },
 ])
 
-const donutStyle = computed(() => {
-  const total = stats.value?.total_events ?? 0
-  if (!total) return { background: 'conic-gradient(#e2e8f0 0 100%)' }
-  let cursor = 0
-  const segments = composition.value.map((item) => {
-    const start = cursor
-    cursor += (item.value / total) * 100
-    return `${item.color} ${start}% ${cursor}%`
-  })
-  return { background: `conic-gradient(${segments.join(', ')})` }
-})
-
-const severityTotal = computed(() => {
-  if (!stats.value) return 0
-  return Object.values(stats.value.by_severity).reduce((sum, value) => sum + value, 0)
-})
-
-const severityRows = computed(() => {
-  const values = Array.from({ length: 11 }, (_, level) => ({
-    level,
-    count: Number(stats.value?.by_severity[String(level)] ?? 0),
-  }))
-  const max = Math.max(1, ...values.map((item) => item.count))
-  return values.reverse().map((item) => ({
-    ...item,
-    width: `${Math.round((item.count / max) * 100)}%`,
-  }))
-})
-
-const recentEvents = computed(() => stats.value?.recent_events ?? [])
-
-function severityColor(level: number): string {
-  if (level >= 8) return '#ef4444'
-  if (level >= 6) return '#f97316'
-  if (level >= 3) return '#eab308'
-  if (level >= 1) return '#3b82f6'
-  return '#cbd5e1'
+function sum(metric: 'attacks' | 'behavioral_alerts' | 'waf_rejections') {
+  return activity.value?.buckets.reduce((total, row) => total + row[metric], 0) ?? '—'
 }
 
-function severityClass(level: number): string {
-  if (level >= 8) return 'sev-critical'
-  if (level >= 6) return 'sev-high'
-  if (level >= 3) return 'sev-medium'
-  return 'sev-low'
-}
+const severity = computed(() => Array.from({ length: 11 }, (_, score) =>
+  ({ score, count: stats.value?.by_severity[String(score)] || 0 })))
 
-function labelType(label: EventLabel): 'danger' | 'success' | 'info' {
-  if (label === 'attack') return 'danger'
-  if (label === 'normal') return 'success'
-  return 'info'
-}
-
-function labelText(label: EventLabel): string {
-  if (label === 'attack') return '攻击'
-  if (label === 'normal') return '正常'
-  return '未知'
-}
-
-function formatTime(value: string | null | undefined): string {
-  if (!value) return '—'
-  const date = new Date(value)
-  if (Number.isNaN(date.getTime())) return value
-  return date.toLocaleString('zh-CN', { hour12: false })
-}
-
-async function load(): Promise<void> {
+async function loadOverview() {
+  busy.value = true
   error.value = ''
-  const results = await Promise.allSettled([getHealth(), getReady(), getOverview()])
-  const [healthResult, readyResult, statsResult] = results
+  const [status, database, summary] = await Promise.allSettled([getHealth(), getReady(), getOverview()])
+  health.value = status.status === 'fulfilled' ? status.value : null
+  ready.value = database.status === 'fulfilled' ? database.value : null
+  if (summary.status === 'fulfilled') stats.value = summary.value
+  else error.value = getApiErrorMessage(summary.reason)
+  busy.value = false
+}
 
-  if (healthResult.status === 'fulfilled') health.value = healthResult.value
-  if (readyResult.status === 'fulfilled') ready.value = readyResult.value
-  if (statsResult.status === 'fulfilled') stats.value = statsResult.value
-  healthError.value = healthResult.status === 'rejected'
-  readyError.value = readyResult.status === 'rejected'
-  if (healthError.value) health.value = null
-  if (readyError.value) ready.value = null
-
-  const messages: string[] = []
-  if (healthResult.status === 'rejected') messages.push(`API 状态：${getApiErrorMessage(healthResult.reason)}`)
-  if (readyResult.status === 'rejected') messages.push(`数据库状态：${getApiErrorMessage(readyResult.reason)}`)
-  if (statsResult.status === 'rejected') messages.push(`统计数据：${getApiErrorMessage(statsResult.reason)}`)
-  error.value = messages.join('；')
-
-  if (results.some((result) => result.status === 'fulfilled')) {
-    lastUpdated.value = new Date()
+async function loadActivity() {
+  const revision = ++trendRevision
+  trendBusy.value = true
+  trendError.value = ''
+  try {
+    const data = await getThreatActivity(timeWindow.value)
+    if (revision === trendRevision) activity.value = data
+  } catch (cause) {
+    if (revision === trendRevision) trendError.value = getApiErrorMessage(cause)
+  } finally {
+    if (revision === trendRevision) trendBusy.value = false
   }
 }
 
-async function refresh(): Promise<void> {
-  refreshing.value = true
-  try {
-    await load()
-  } finally {
-    refreshing.value = false
-  }
+function selectWindow(value: ThreatWindow) {
+  if (value === timeWindow.value) return
+  timeWindow.value = value
+  activity.value = null
+  void loadActivity()
 }
 
-onMounted(async () => {
-  try {
-    await load()
-  } finally {
-    loading.value = false
-  }
-})
+function showRecent() {
+  recentSection.value?.focus({ preventScroll: true })
+  recentSection.value?.scrollIntoView({ block: 'start' })
+}
+
+async function refresh() {
+  await Promise.all([loadOverview(), loadActivity()])
+}
+
+onMounted(refresh)
 </script>
+
+<style scoped>
+.dashboard { gap: 17px; }
+.dashboard-toolbar { padding: 10px 14px; min-height: 54px; justify-content: space-between; }
+.dashboard-toolbar, .toolbar-heading, .toolbar-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 9px 16px; }
+.toolbar-heading h2 { margin: 0; font-size: 14px; }
+.recent-link { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); font-size: 12px; }
+.recent-link:hover { color: var(--primary); }
+.toolbar-controls { gap: 9px; }
+.dashboard-toolbar :deep(.el-radio-group) { padding: 3px; border-radius: 8px; background: var(--content-bg); }
+.dashboard-toolbar :deep(.el-radio-button__inner) { border: 0; border-radius: 6px; padding: 7px 13px; background: transparent; box-shadow: none; font-size: 12px; }
+.dashboard-toolbar :deep(.el-radio-button.is-active .el-radio-button__inner) { background: var(--primary); color: #fff; }
+.metrics-grid { display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 17px; }
+.metric-group { display: flex; min-width: 0; padding: 15px 0; }
+.metric { display: grid; flex: 1; align-content: center; gap: 9px; min-width: 0; padding: 2px clamp(9px, 1.25vw, 21px); }
+.metric + .metric { border-left: 1px solid var(--border); }
+.metric-label { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 7px; color: var(--muted); font-size: 12px; }
+.metric-value { font-size: 28px; line-height: 1; letter-spacing: -.04em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.metric-value.metric-text { font-size: 18px; letter-spacing: 0; }
+.metric-icon { width: 19px; height: 19px; border-radius: 50%; flex: 0 0 auto; font-size: 12px; }
+.metric-icon.teal { color: #007d7c; background: #e4f7f5; }
+.metric-icon.orange { color: #9e5408; background: #fff1df; }
+.metric-icon.rose { color: #b72f4a; background: #fdeaf0; }
+#recent-events:focus { outline: none; }
+.severity-bands { display: grid; grid-template-columns: repeat(11, minmax(34px, 1fr)); gap: 6px; overflow-x: auto; }
+.severity-bands div { display: grid; justify-items: center; gap: 5px; font-variant-numeric: tabular-nums; }
+@media (max-width: 1000px) {
+  .metrics-grid { grid-template-columns: 1fr 1fr; }
+  .metric-group:first-child { grid-column: 1 / -1; }
+}
+@media (max-width: 640px) {
+  .dashboard, .metrics-grid { gap: 10px; }
+  .metric-group { padding: 10px 0; }
+  .metric { gap: 7px; padding: 2px 7px; }
+  .metric-label { font-size: 11px; }
+  .metric-value { font-size: 21px; }
+  .metric-value.metric-text { font-size: 14px; }
+  .dashboard > .panel:not(.metric-group) { padding: 12px; }
+  .dashboard-toolbar :deep(.el-radio-button__inner) { padding-inline: 7px; }
+}
+@media (max-width: 420px) { .metrics-grid { grid-template-columns: 1fr; } }
+</style>

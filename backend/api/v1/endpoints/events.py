@@ -5,7 +5,7 @@ from datetime import datetime
 from pathlib import Path
 from uuid import UUID
 
-from fastapi import APIRouter, Query, Request
+from fastapi import APIRouter, Query, Request, Response
 from sqlalchemy import func, select
 
 from backend.api.deps import DbSession
@@ -13,8 +13,10 @@ from backend.core.config import get_settings
 from backend.core.exceptions import AppError
 from backend.models.detection_task import DetectionTask
 from backend.models.security_event import SecurityEvent
+from backend.policy.event_triage import investigate_event, read_events
 from backend.schemas.event import (
     EventEvidenceResponse,
+    EventInvestigation,
     EventLabel,
     EventListResponse,
     EventRead,
@@ -50,6 +52,7 @@ def list_events(
     severity_max: int | None = Query(default=None, ge=0, le=10),
     start_time: datetime | None = Query(default=None),
     end_time: datetime | None = Query(default=None),
+    end_time_exclusive: bool = Query(default=False),
 ) -> EventListResponse:
     allowed = {
         "page",
@@ -75,6 +78,7 @@ def list_events(
         "severity_max",
         "start_time",
         "end_time",
+        "end_time_exclusive",
     }
     unknown = sorted(set(request.query_params.keys()) - allowed)
     if unknown:
@@ -119,7 +123,9 @@ def list_events(
         filters.append(SecurityEvent.decision_route == decision_route)
     if analysis_status:
         filters.append(SecurityEvent.analysis_status == analysis_status)
-    if attack_type:
+    if attack_type == "_unclassified":
+        filters.extend([SecurityEvent.label == "attack", SecurityEvent.attack_type.is_(None)])
+    elif attack_type:
         filters.append(SecurityEvent.attack_type == attack_type)
     if detection_task_id is not None:
         filters.append(SecurityEvent.detection_task_id == detection_task_id)
@@ -130,7 +136,7 @@ def list_events(
     if start_time is not None:
         filters.append(SecurityEvent.event_time >= start_time)
     if end_time is not None:
-        filters.append(SecurityEvent.event_time <= end_time)
+        filters.append(SecurityEvent.event_time < end_time if end_time_exclusive else SecurityEvent.event_time <= end_time)
 
     total = db.scalar(select(func.count()).select_from(SecurityEvent).where(*filters)) or 0
     rows = db.scalars(
@@ -142,7 +148,7 @@ def list_events(
     ).all()
 
     return EventListResponse(
-        items=[EventRead.model_validate(row) for row in rows],
+        items=read_events(db, rows),
         total=total,
         page=page,
         page_size=page_size,
@@ -155,7 +161,16 @@ def get_event(event_id: str, db: DbSession) -> EventRead:
     row = db.scalar(select(SecurityEvent).where(SecurityEvent.event_id == event_id))
     if row is None:
         raise AppError("Security event not found", status_code=404, code="event_not_found")
-    return EventRead.model_validate(row)
+    return read_events(db, [row])[0]
+
+
+@router.get("/{event_id}/investigation", response_model=EventInvestigation)
+def event_investigation(event_id: str, db: DbSession, response: Response) -> EventInvestigation:
+    row = db.scalar(select(SecurityEvent).where(SecurityEvent.event_id == event_id))
+    if row is None:
+        raise AppError("Security event not found", status_code=404, code="event_not_found")
+    response.headers["Cache-Control"] = "no-store"
+    return investigate_event(db, row, get_settings().service_control_service_id)
 
 
 def _allowed_evidence_path(path: Path) -> bool:

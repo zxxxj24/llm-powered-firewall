@@ -1,10 +1,10 @@
 """Lease and resolve Web reviews without holding a transaction during inference."""
 
 from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta
 from uuid import UUID, uuid4
 
-from sqlalchemy import and_, or_, select, update
+from sqlalchemy import and_, func, or_, select, update
 from sqlalchemy.orm import Session
 
 from backend.llm.web_context import summarize
@@ -12,8 +12,13 @@ from backend.models.analysis import AnalysisRequest
 from backend.models.security_event import SecurityEvent
 from backend.models.service_control import ServiceObservation
 from backend.policy.service_controls import approve, authorization_window, lock_subject
-from backend.policy.web_alerts import CONTEXT_WINDOW
-from backend.schemas.web_review import CONTRACT, PROMPT_VERSION, InferenceRead, WebRecommendation, WebSummary
+from backend.policy.web_alerts import CONTEXT_WINDOW, directory_alert_id
+from backend.schemas.web_evidence import ApprovalEvidence
+from backend.schemas.web_review import (
+    CONTRACT, STORED_SUMMARY, InferenceRead, PermissionFinding, PermissionSummary,
+    RouteDeviationSummary, RouteRecommendation, WebBehaviorFinding, WebBehaviorSummary,
+    StoredWebSummary, WebRecommendation, prompt_version,
+)
 
 MAX_ATTEMPTS = 2
 LEASE = timedelta(seconds=6)
@@ -32,15 +37,15 @@ def _resolve(
     job.status = status
     job.decision_action = action
     job.failure_reason = failure_reason
-    job.decided_at = datetime.now(timezone.utc)
+    job.decided_at = db.scalar(select(func.clock_timestamp()))
     job.claim_token = None
     job.lease_until = None
     db.execute(update(SecurityEvent).where(SecurityEvent.event_id == job.event_id).values(analysis_status=status))
 
 
-def claim_one(db: Session, service_id: str) -> Claim | None:
-    now = datetime.now(timezone.utc)
+def claim_one(db: Session, service_id: str, audit_grace: timedelta = timedelta(0)) -> Claim | None:
     with db.begin():
+        now = db.scalar(select(func.clock_timestamp()))
         scoped = (
             select(AnalysisRequest)
             .join(ServiceObservation, ServiceObservation.observation_id == AnalysisRequest.anchor_observation_id)
@@ -62,6 +67,7 @@ def claim_one(db: Session, service_id: str) -> Claim | None:
 
         job = db.scalar(scoped.where(
             AnalysisRequest.deadline_at > now,
+            AnalysisRequest.created_at <= now - audit_grace,
             AnalysisRequest.attempts < MAX_ATTEMPTS,
             or_(
                 AnalysisRequest.status == "queued",
@@ -99,10 +105,10 @@ def _claim_expired(job: AnalysisRequest, claim: Claim, now: datetime) -> bool:
     )
 
 
-def prepare(db: Session, claim: Claim, service_id: str) -> WebSummary | None:
+def prepare(db: Session, claim: Claim, service_id: str) -> StoredWebSummary | None:
     with db.begin():
         job = _locked_claim(db, claim)
-        now = datetime.now(timezone.utc)
+        now = db.scalar(select(func.clock_timestamp()))
         if job is None or _claim_expired(job, claim, now):
             return None
         anchor = db.get(ServiceObservation, job.anchor_observation_id)
@@ -111,16 +117,36 @@ def prepare(db: Session, claim: Claim, service_id: str) -> WebSummary | None:
             return None
         if job.request_payload is None:
             cutoff = anchor.handled_at - CONTEXT_WINDOW
-            summary = summarize(db, anchor, cutoff, now)
+            snapshot_at = db.scalar(select(func.clock_timestamp()))
+            summary, directory_version, fields = summarize(db, anchor, cutoff, snapshot_at)
             job.request_payload = summary.model_dump()
+            job.evidence_snapshot = fields
             job.summary_hash = summary.digest()
-            job.summary_at = now
+            job.summary_at = snapshot_at
+            if directory_version is not None and not isinstance(summary, PermissionSummary) and summary.eligible():
+                _record_directory_alert(db, job, anchor, directory_version, summary.not_found_count)
+                _resolve(db, job, "skipped", "monitor", "stale_directory_links")
+                return None
         else:
-            summary = WebSummary.model_validate(job.request_payload)
+            summary = STORED_SUMMARY.validate_python(job.request_payload)
         if not summary.eligible():
             _resolve(db, job, "skipped", "monitor", "insufficient_evidence")
             return None
         return summary
+
+
+def _record_directory_alert(
+    db: Session, job: AnalysisRequest, anchor: ServiceObservation, version: str, count: int,
+) -> None:
+    db.add(SecurityEvent(
+        event_id=directory_alert_id(anchor.observation_id), event_time=anchor.handled_at,
+        source="web_service", event_type="stale_directory_links", protocol="HTTP",
+        severity=2, label="unknown", action="alert", decision_route="record", analysis_status="not_required",
+        normalized_data={
+            "scope": "service", "service_id": anchor.service_id, "directory_version": version,
+            "not_found_count": count, "review_event_id": job.event_id,
+        },
+    ))
 
 
 def finish(
@@ -130,23 +156,67 @@ def finish(
 ) -> bool:
     with db.begin():
         job = _locked_claim(db, claim)
-        now = datetime.now(timezone.utc)
+        now = db.scalar(select(func.clock_timestamp()))
         if job is None or _claim_expired(job, claim, now):
             return False
         if inference is not None:
             job.inference = inference.model_dump(mode="json")
-            if inference.provider in ("deepseek", "openai"):
-                job.prompt_version = PROMPT_VERSION
+        summary = None
+        if recommendation is not None or inference is not None:
+            summary = STORED_SUMMARY.validate_python(job.request_payload)
+            if inference is None or inference.provider != "threshold":
+                job.prompt_version = prompt_version(summary)
         job.model = model
         if failure is not None:
             _resolve(db, job, "failed", "monitor", failure)
             return True
         if recommendation is None:
             raise ValueError("A recommendation or a failure code is required")
+        if isinstance(summary, PermissionSummary):
+            if summary.digest() != job.summary_hash:
+                _resolve(db, job, "failed", "monitor", "evidence_binding_failed")
+            elif not isinstance(recommendation, PermissionFinding):
+                _resolve(db, job, "failed", "monitor", "invalid_model_output")
+            elif recommendation.assessment == "suspicious" and summary.distinct_unexplained_resources < 2:
+                job.response = recommendation.model_copy(update={
+                    "assessment": "inconclusive", "reason": "不足两个不同的无解释拒绝资源，继续观察。",
+                    "feature_refs": ["distinct_unexplained_resources"],
+                }).model_dump()
+                _resolve(db, job, "completed", "monitor", "missing_independent_evidence")
+            else:
+                job.response = recommendation.model_dump()
+                _resolve(db, job, "completed", "monitor", None)
+            return True
+        if isinstance(summary, WebBehaviorSummary):
+            if summary.digest() != job.summary_hash or not summary.eligible():
+                _resolve(db, job, "failed", "monitor", "evidence_binding_failed")
+            elif not isinstance(recommendation, WebBehaviorFinding):
+                _resolve(db, job, "failed", "monitor", "invalid_model_output")
+            elif recommendation.assessment == "suspicious" and not (summary.rapid_unlisted() or summary.persistent_target()):
+                job.response = recommendation.model_copy(update={
+                    "assessment": "inconclusive", "reason": "应用目录记录与访问节奏不足以支持可疑标记。",
+                    "feature_refs": ["distinct_unlisted_paths", "unlisted_span_ms"],
+                }).model_dump()
+                _resolve(db, job, "completed", "monitor", "missing_independent_evidence")
+            else:
+                job.response = recommendation.model_dump()
+                _resolve(db, job, "completed", "monitor", None)
+            return True
+        if isinstance(summary, RouteDeviationSummary):
+            if summary.digest() != job.summary_hash or not summary.eligible():
+                _resolve(db, job, "failed", "monitor", "evidence_binding_failed")
+            elif not isinstance(recommendation, RouteRecommendation):
+                _resolve(db, job, "failed", "monitor", "invalid_model_output")
+            else:
+                job.response = recommendation.model_dump()
+                _resolve(db, job, "completed", "monitor",
+                         "shadow_mode" if recommendation.action == "rate_limit" else None)
+            return True
         job.response = recommendation.model_dump()
-        if inference is None or inference.provider == "stub":
-            job.prompt_version = PROMPT_VERSION
         action = recommendation.action
+        if job.request_payload["schema_version"] == "context-v3" and action != "monitor":
+            _resolve(db, job, "completed", "monitor", "missing_independent_evidence")
+            return True
         if action in ("allow", "monitor"):
             _resolve(db, job, "completed", action, None)
             return True
@@ -165,16 +235,15 @@ def finish(
         ):
             _resolve(db, job, "skipped", "monitor", "untrusted_session")
             return True
-        summary = WebSummary.model_validate(job.request_payload)
         if (
-            summary.digest() != job.summary_hash or job.summary_at is None
+            summary is None or summary.digest() != job.summary_hash or job.summary_at is None
             or not summary.eligible()
             or not {"not_found_count", "distinct_not_found_paths"}.issubset(recommendation.feature_refs)
         ):
             _resolve(db, job, "completed", "monitor", "evidence_binding_failed")
             return True
         lock_subject(db, service_id, anchor.session_id)
-        now = datetime.now(timezone.utc)
+        now = db.scalar(select(func.clock_timestamp()))
         if _claim_expired(job, claim, now):
             db.rollback()
             return False
@@ -184,12 +253,12 @@ def finish(
         if blocked is not None:
             _resolve(db, job, "completed", "monitor", blocked)
             return True
-        verified = summarize(db, anchor, cutoff, job.summary_at)
-        now = datetime.now(timezone.utc)
+        verified, _, verified_fields = summarize(db, anchor, cutoff, job.summary_at)
+        now = db.scalar(select(func.clock_timestamp()))
         if _claim_expired(job, claim, now):
             db.rollback()
             return False
-        if not verified.eligible():
+        if isinstance(verified, PermissionSummary) or not verified.eligible():
             _resolve(db, job, "completed", "monitor", "insufficient_evidence")
             return True
         if verified.not_found_count > summary.not_found_count:
@@ -198,6 +267,11 @@ def finish(
         approve(
             db, service_id=service_id, session_id=anchor.session_id, observation_id=anchor.observation_id,
             count=verified.not_found_count, now=now, ttl_seconds=ttl_seconds, review_id=job.analysis_id,
+            approval_evidence=ApprovalEvidence(
+                method="verified_web_review", window_start=cutoff,
+                evidence_request_ids=verified_fields["not_found_count"]["request_ids"],
+                checks=["trusted_session", "summary_hash", "no_existing_control", "recomputed_404_threshold"],
+            ),
         )
         _resolve(db, job, "completed", "rate_limit", None)
         return True

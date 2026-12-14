@@ -75,6 +75,7 @@ class AnalysisRequest(Base):
     started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     inference: Mapped[dict | None] = mapped_column(JSONType)
+    evidence_snapshot: Mapped[dict | None] = mapped_column(JSONType)
 
     __table_args__ = (
         CheckConstraint(

@@ -8,7 +8,7 @@ from urllib.error import HTTPError
 from urllib.request import HTTPCookieProcessor, ProxyHandler, Request, build_opener
 from uuid import uuid4
 
-from web_lab_tools import compose, json_lines, request_ids, waf_port
+from web_lab_tools import CADDY_ACCESS_COMMAND, compose, ingress_response_id, json_lines, waf_port
 
 
 class Client:
@@ -38,6 +38,7 @@ class Client:
         except HTTPError as error:
             response = error
         with response:
+            request_id = ingress_response_id(response.headers, request_id)
             status = response.code
             if status == 200:
                 require(json.load(response)["request_id"] == request_id, "Wrong response request ID")
@@ -65,18 +66,39 @@ def wait_for_target_event(event: str, **expected: str) -> dict:
     raise RuntimeError(f"Target did not log {event} for {expected}")
 
 
-def policy(action: str, control_id: str) -> dict:
+def policy(action: str, control_id: str, *args: str) -> dict:
     return json.loads(compose(
         "exec", "-T", "policy-center", "python", "-m", "backend.policy.service_controls",
-        action, control_id, rate_limit=True,
+        action, control_id, *args, rate_limit=True,
     ))
+
+
+def case_evidence(control_id: str) -> dict:
+    return json.loads(compose(
+        "exec", "-T", "policy-center", "python", "-c",
+        "import sys, urllib.request; print(urllib.request.urlopen("
+        "'http://127.0.0.1:8000/api/v1/web-evidence/controls/' + sys.argv[1], timeout=2).read().decode())",
+        control_id, rate_limit=True,
+    ))
+
+
+def wait_for_case(control_id: str) -> dict:
+    deadline = time.monotonic() + 8
+    while time.monotonic() < deadline:
+        evidence = case_evidence(control_id)
+        if all(evidence[key]["state"] == "confirmed" for key in ("first_limit", "recovery")):
+            return evidence
+        time.sleep(0.2)
+    raise RuntimeError(f"Application and ingress evidence did not agree: {evidence}")
 
 
 def run_case(port: int, ending: str) -> dict:
     a, b = Client(port), Client(port)
     require(a.session_id != b.session_id, "The clients must have different signed sessions")
     initial = {"a": a.probe(), "b": b.probe()}
-    trigger = [a.probe() for _ in range(5)]
+    trigger = [a.probe() for _ in range(4)]
+    time.sleep(5.2)
+    trigger.append(a.probe())
     require(all(item["status"] == 200 for item in [*initial.values(), *trigger]), "Initial probes failed")
     loaded = wait_for_target_event("control_loaded", session_id=a.session_id)
     control_id = loaded["control_id"]
@@ -116,15 +138,27 @@ def run_case(port: int, ending: str) -> dict:
         all(item["status"] == 200 for item in restored) and recovery_seconds < 0.5,
         "A did not pass a full five-request burst inside one token refill interval",
     )
+    before_peer = wait_for_case(control_id)
+    require(before_peer["comparison"]["state"] == "unrecorded", "Comparison appeared without verification")
+    policy("verify-peer", control_id, b_during["request_id"])
+    chain = case_evidence(control_id)
+    require(chain["comparison"]["state"] == "confirmed" and chain["comparison"]["request_id"] == b_during["request_id"],
+            "Platform did not retain the verified B request")
+    require(chain["first_limit"]["request_id"] in {row["request_id"] for row in blocked},
+            "Platform first limit did not match real A traffic")
+    require(chain["recovery"]["request_id"] in {row["request_id"] for row in restored},
+            "Platform recovery did not match real A traffic")
+    require(set(chain["approval"]["evidence_request_ids"]) == {row["request_id"] for row in [initial["a"], *trigger]},
+            "Approval evidence did not retain the actual observations")
 
-    edge = logs("coraza")
+    edge = json_lines(compose(*CADDY_ACCESS_COMMAND, rate_limit=True))
     target = logs("service-demo")
 
     def match(probe: dict, session_id: str) -> dict:
         request_id = probe["request_id"]
         ingress = [
             record for record in edge
-            if request_id in request_ids(record.get("request", {}).get("headers", {}))
+            if record.get("request_id") == request_id
         ]
         handled = [
             record for record in target
@@ -169,7 +203,7 @@ def run_case(port: int, ending: str) -> dict:
     return {
         "case": ending, "a_session_id": a.session_id, "b_session_id": b.session_id,
         "shared_ingress_ip": shared_ip, "authorization": authorized, "terminal_control": terminal,
-        "recovery_seconds": round(recovery_seconds, 3), **observed,
+        "recovery_seconds": round(recovery_seconds, 3), "platform_evidence": chain, **observed,
     }
 
 

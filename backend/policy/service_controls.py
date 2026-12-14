@@ -10,13 +10,29 @@ from sqlalchemy.orm import Session
 
 from backend.core.config import get_settings
 from backend.db.session import SessionLocal
-from backend.models.service_control import ServiceControl, ServiceObservation
+from backend.models.service_control import DirectoryPublication, ServiceControl, ServiceObservation
 from backend.policy import web_alerts
-from backend.schemas.service_controls import ControlRecovery, HandledObservation, RateLimitHit, ServiceControlRead
+from backend.schemas.service_controls import (
+    ControlRecovery, HandledObservation, PublishedDirectory, RateLimitHit, ServiceControlRead,
+)
+from backend.schemas.web_evidence import ApprovalEvidence
 
 WINDOW = timedelta(seconds=10)
 THRESHOLD = 6
+MIN_SUCCESS_SPAN = timedelta(seconds=5)
 OPEN_STATES = ("approved", "active")
+
+
+def record_directory_publication(db: Session, service_id: str, publication: PublishedDirectory) -> None:
+    now = datetime.now(timezone.utc)
+    if not now - web_alerts.CONTEXT_WINDOW < publication.served_at <= now:
+        return
+    with db.begin():
+        db.execute(
+            insert(DirectoryPublication)
+            .values(service_id=service_id, **publication.model_dump())
+            .on_conflict_do_nothing(index_elements=[DirectoryPublication.service_id, DirectoryPublication.request_id])
+        )
 
 
 def record_handled_request(
@@ -37,11 +53,14 @@ def record_handled_request(
             .on_conflict_do_nothing(index_elements=[ServiceObservation.observation_id])
             .returning(ServiceObservation.observation_id)
         )
-        if inserted is None:
+        if inserted is None or observation.profile_only:
             return None
         web_alerts.enqueue(db, service_id, observation, now, review_mode)
         session_id = observation.session_id
-        if not deterministic_limits or session_id is None or not 200 <= observation.status_code <= 299:
+        if (
+            not deterministic_limits or session_id is None or observation.permission_decision is not None
+            or not 200 <= observation.status_code <= 299
+        ):
             return None
         blocked_reason, cutoff = authorization_window(
             db, service_id, session_id, now, observation.handled_at, cutoff
@@ -51,25 +70,49 @@ def record_handled_request(
         if observation.handled_at <= cutoff:
             return None
 
-        evidence = (
-            select(ServiceObservation.observation_id)
-            .where(
-                ServiceObservation.service_id == service_id,
-                ServiceObservation.session_id == observation.session_id,
-                ServiceObservation.status_code.between(200, 299),
-                ServiceObservation.handled_at > cutoff,
-                ServiceObservation.handled_at <= now,
-            )
-            .limit(THRESHOLD)
-        )
-        count = db.scalar(select(func.count()).select_from(evidence.subquery()))
+        request_ids = recent_success_request_ids(db, service_id, session_id, cutoff, now,
+                                                 route_group=observation.route_group)
+        count = len(request_ids)
         if count != THRESHOLD:
             return None
 
         return approve(
             db, service_id=service_id, session_id=session_id, observation_id=observation.observation_id,
             count=count, now=now, ttl_seconds=ttl_seconds,
+            approval_evidence=ApprovalEvidence(
+                method="recent_session_successes", window_start=cutoff, evidence_request_ids=request_ids,
+                checks=["trusted_session", "fresh_window", "no_existing_control", "success_threshold", "sustained_route_window"],
+            ),
         )
+
+
+def recent_success_request_ids(
+    db: Session, service_id: str, session_id: UUID, cutoff: datetime, now: datetime,
+    *, route_group: str | None = None, visible_at: datetime | None = None,
+) -> list[UUID]:
+    evidence = select(ServiceObservation.request_id, func.max(ServiceObservation.handled_at).label("handled_at")).where(
+        ServiceObservation.service_id == service_id,
+        ServiceObservation.session_id == session_id,
+        ServiceObservation.route_group == route_group,
+        ServiceObservation.permission_decision.is_(None),
+        ServiceObservation.profile_only.is_(False),
+        ServiceObservation.status_code.between(200, 299),
+        ServiceObservation.handled_at > cutoff,
+        ServiceObservation.handled_at <= now,
+    )
+    if visible_at is not None:
+        evidence = evidence.where(ServiceObservation.ingested_at <= visible_at)
+    distinct = evidence.group_by(ServiceObservation.request_id).subquery()
+    newest = (distinct.c.handled_at.desc(), distinct.c.request_id.desc())
+    oldest = (distinct.c.handled_at, distinct.c.request_id)
+    ranked = select(distinct, func.row_number().over(order_by=newest).label("newest"),
+                    func.row_number().over(order_by=oldest).label("oldest")).subquery()
+    rows = list(db.execute(select(ranked.c.request_id, ranked.c.handled_at)
+                           .where(or_(ranked.c.newest < THRESHOLD, ranked.c.oldest == 1))
+                           .order_by(ranked.c.newest)))
+    if len(rows) < THRESHOLD or rows[0].handled_at - rows[-1].handled_at < MIN_SUCCESS_SPAN:
+        return []
+    return [row.request_id for row in rows]
 
 
 def lock_subject(db: Session, service_id: str, session_id: UUID | None) -> None:
@@ -105,11 +148,13 @@ def authorization_window(
 def approve(
     db: Session, *, service_id: str, session_id: UUID, observation_id: UUID,
     count: int, now: datetime, ttl_seconds: int, review_id: UUID | None = None,
+    approval_evidence: ApprovalEvidence | None = None,
 ) -> ServiceControl:
     control = ServiceControl(
         service_id=service_id, session_id=session_id, evidence_observation_id=observation_id,
         evidence_count=count, state="approved", approved_at=now,
         expires_at=now + timedelta(seconds=ttl_seconds), review_id=review_id,
+        approval_evidence=approval_evidence.model_dump(mode="json") if approval_evidence is not None else None,
     )
     db.add(control)
     return control
@@ -215,13 +260,23 @@ def revoke(db: Session, service_id: str, control_id: UUID) -> ServiceControl | N
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Inspect or revoke a service control")
-    parser.add_argument("action", choices=("show", "revoke"))
+    parser.add_argument("action", choices=("show", "revoke", "verify-peer"))
     parser.add_argument("control_id", type=UUID)
+    parser.add_argument("peer_request_id", type=UUID, nargs="?")
     args = parser.parse_args()
+    if (args.action == "verify-peer") != (args.peer_request_id is not None):
+        parser.error("verify-peer requires one comparison request ID")
     settings = get_settings()
     with SessionLocal() as db:
         if args.action == "revoke":
             control = revoke(db, settings.service_control_service_id, args.control_id)
+        elif args.action == "verify-peer":
+            from backend.policy.web_evidence import register_comparison
+
+            try:
+                control = register_comparison(db, settings.service_control_service_id, args.control_id, args.peer_request_id)
+            except ValueError as error:
+                parser.exit(1, f"{error}\n")
         else:
             control = db.scalar(select(ServiceControl).where(
                 ServiceControl.control_id == args.control_id,

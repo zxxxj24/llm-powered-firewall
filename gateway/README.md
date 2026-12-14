@@ -22,7 +22,7 @@
 ### Web 首发 WAF 隔离验收
 
 从仓库根目录执行以下命令。独立 Compose 项目使用现有 Coraza/CRS 镜像和规则配置，
-由 Caddy 在 `127.0.0.1:8180` 接收 HTTP，FastAPI 业务容器只加入内部网络。
+由 Caddy 在 `127.0.0.1:8180` 接收 HTTP，FastAPI 业务服务通过专用 Unix 套接字接收入口转发。
 端口冲突时可用 `WEB_WAF_PORT` 指定其他本地端口。
 
 ```bash
@@ -31,7 +31,8 @@ python gateway/lab/test-web-waf.py
 docker compose -f gateway/lab/compose.web-waf.yml down
 ```
 
-脚本给两次请求各分配一个 UUID，打印 HTTP 响应、Caddy 入口状态和 FastAPI 到达次数。
+脚本用相同的客户端请求 ID 发送两次请求，核对 Caddy 返回两个不同的入口 UUID，
+并打印 HTTP 响应、Caddy 入口状态和 FastAPI 到达次数。
 正常请求必须返回 `200` 且业务端收到一次。带静态扫描器标识的请求必须返回 `403`，
 Coraza 审计事务应标记中断并能关联 CRS `913100`，业务端收到零次。
 此 Lab 只运行 WAF 和目标服务。管理面 Compose 默认使用 `FIREWALL_MODE=shadow`，
@@ -54,7 +55,7 @@ docker compose -f gateway/lab/compose.web-waf.yml -f gateway/lab/compose.web-rat
 
 测试脚本通过同一个 WAF 入口向测试应用领取两枚签名 Cookie，分别保存在 A 和 B 的
 CookieJar。应用在处理请求后上报服务端生成的观测证据。策略中心通过服务身份确认
-证据范围，在同一服务的同一可信会话 10 秒内有 6 条新鲜观测时批准限速。
+证据范围。固定规则要求同一服务、可信会话和路由组在 10 秒内出现 6 条不同的成功请求，首末请求至少相隔 5 秒。
 应用在业务处理器前用 Redis 执行每秒 2 个令牌、突发容量 4 的令牌桶。
 
 限速 Lab 显式启用 `soft_actions`，策略 TTL 默认 12 秒以缩短验收。脚本通过策略中心
@@ -66,10 +67,22 @@ CookieJar。应用在处理请求后上报服务端生成的观测证据。策�
 
 研判 Lab 在会话限速 Lab 上增加独立 Worker。默认 `WEB_REVIEW_MODE=shadow` 与
 `WEB_REVIEW_PROVIDER=stub`。策略中心按服务和可信会话入队，固定 PostgreSQL 查询
-计算最近 60 秒内的访问数、`404` 次数和不同缺失路径数。模型输入的
-`waf_coverage=unavailable` 表示此摘要当前使用业务观测。Coraza 继续同步处理请求。
+计算最近 60 秒内的访问数、`404` 次数和不同缺失路径数。独立采集进程把 Coraza
+JSON 审计中的规则 ID、事务中断状态、入口 UUID 和原生事务 ID 写入
+`web_waf_transactions`。Caddy 在执行 Coraza 前覆盖客户端的 `X-Request-ID`，
+应用在专用 Unix 套接字上接收这个入口 UUID。聚合按服务和入口 UUID 关联业务观测，
+Worker 在异步队列中给采集 750 毫秒的到达时间，再冻结摘要。摘要区分已确认命中、
+已确认无命中和尚无完整证据。模型只读计数与规则 ID。没有可信会话归属的 WAF
+拒绝保留为服务级告警。原始审计卷留在隔离实验中，采集器只读，实验结束可随 Lab 清理。
 
-从仓库根目录执行。以下 Bash 命令显式开启本地测试桩限速，用于验证执行链路。
+Lab 应用在 `/lab/directory` 生成目录，并用已认证会话、入口 UUID、目录版本、
+返回时间和链接的服务端 HMAC 键记录发出的链接。固定 SQL 只关联同一服务、
+同一会话在冻结窗口内早于 `404` 发出的链接。摘要只包含已发布链接与来源未知的计数。
+如果所有 `404` 都关联同一版目录，固定规则记录服务级坏链告警并结束研判，
+会话继续观察。其余 `context-v3` 重复 `404` 样例继续观察并保留模型建议，
+单凭这类告警无法授权限速。
+
+从仓库根目录执行。测试桩会建议限速，以验证策略中心在缺少独立证据时保持现有转发。
 
 ```bash
 export WEB_REVIEW_MODE=enforce WEB_REVIEW_STUB_DELAY=2.5
@@ -101,11 +114,54 @@ docker compose down --volumes
 python gateway/lab/compare-web-policies.py --output docs/evidence/web-waf/web-comparison.json
 ```
 
-脚本为仅 WAF、WAF＋固定阈值、WAF＋真实 DeepSeek 分别创建和清理独立 Compose 项目。
-输入是在 [标注清单](lab/web-evaluation-sessions.json) 中预先定义的 10 条模拟会话，
-5 条有害、5 条正常。两种软处置共享摘要、资格验证、TTL 与 Redis 参数。
-固定阈值读取摘要，在不同缺失路径达到 4 个且成功请求至多 1 次时建议限速。
-三组使用相同的会话发起间隔、信号后 6 秒的访问突发，以及信号后 22 秒的恢复探针。
+只复测 `h02` 和 `b03` 的 WAF 证据与摘要时，可运行影子模式的固定阈值组，
+该模式无需真实模型凭据。
+
+```bash
+python gateway/lab/compare-web-policies.py --case h02 --case b03 --evidence-only --output /tmp/web-waf-pair.json
+```
+
+默认使用固定种子生成 100 条隔离实验会话，含 60 条正常和 40 条模拟有害会话。三组依次为仅 Coraza、
+Coraza 加固定规则和完整 Web 系统。三组回放同一份清单，固定频率只回算拟限速，研判仅记录影子结果。
+报告单独记录标记、漏标、误标和实际响应。需要复现旧的 10 条 [清单](lab/web-evaluation-sessions.json) 时指定 `--dataset original`。
+
+业务归因使用 [目录标注清单](lab/web-directory-sessions.json)。四个场景包含实际点击
+目录链接、模拟资源枚举、旧收藏夹和自动化浏览目录。可用 `--no-cloud` 只运行前两组。
+
+```bash
+python gateway/lab/compare-web-policies.py --dataset directory --no-cloud --output /tmp/web-directory-comparison.json
+```
+
+也可用本机 Ollama 的 OpenAI 兼容接口运行模型组。以下命令使用 Docker Desktop
+访问宿主机上已安装的 `qwen3.5:4b`。
+
+```bash
+WEB_REVIEW_API_KEY=local WEB_REVIEW_OPENAI_REASONING_EFFORT=none \
+python gateway/lab/compare-web-policies.py --dataset directory \
+  --model-provider openai --model qwen3.5:4b \
+  --model-base-url http://host.docker.internal:11434/v1 \
+  --output /tmp/web-directory-three-arm.json
+```
+
+### 应用权限拒绝影子实验
+
+隔离应用为签名会话创建测试授权。旧分享使用已经过期的授权，授权撤销用例先验证访问通过，
+再撤销当前会话自己的授权并重试。用户只能访问自己的测试资源，应用对归属不匹配的测试资源
+返回 `403`。未记录应用权限校验结果的 `403` 不计入权限摘要。达到三次拒绝后，固定 SQL
+聚合最近 60 秒的拒绝次数、不同资源数、过期、撤销和通过次数。模型只接收这些计数。
+
+固定组把三个及以上不同资源的无解释拒绝标为疑似异常。模型组沿用明确的固定规则结论，
+只将剩余的模糊会话送给模型，记录 `suspicious`、`explained` 或 `inconclusive`。
+两个研判组都保持 `monitor`，应用仍按
+自身权限执行 403。实验独立核对 WAF 拒绝、应用拒绝、疑似异常标记和新增处置。
+
+```bash
+python gateway/lab/compare-web-policies.py --dataset permissions --no-cloud --output /tmp/web-permission-comparison.json
+# 在当前 shell 配好 WEB_REVIEW_API_KEY 后执行 DeepSeek 组
+python gateway/lab/compare-web-policies.py --dataset permissions --arm llm --model-provider deepseek --model deepseek-flash --output /tmp/web-permission-deepseek.json
+```
+
+### 对照指标与工作台
 
 单条会话出现经核验的 WAF `403` 或会话 `429` 即计为已处置。
 脚本逐一核对入口状态、目标处理日志、WAF 事务中断和恢复请求。
@@ -127,6 +183,57 @@ python gateway/lab/test-web-review.py stub
 # 打开 http://127.0.0.1:8185/analysis
 docker compose down --volumes
 ```
+
+### 受保护服务画像
+
+工作台的「受保护服务」显示配置服务的路由组、近 60 秒应用响应分布、可信会话覆盖
+和完整 WAF 审计覆盖。覆盖以应用收到并上报的请求为分母。没有到达应用的 WAF 拒绝
+仍可在服务级事件中查看。路由组由应用从固定路由映射给出。
+
+三个及以上有历史成功观测的可信会话在同一路由同时出现 5xx 时，工作台提示
+「排查服务故障」。正常历史取当前窗口之前 14 分钟，按会话的 30 秒成功请求数计算
+p95。至少三个历史会话时才应用基线。若单个可信会话在当前两个半窗口中各达到
+`max(4, 2 × p95)`，并且该路由当前没有跨会话故障，则进入异步研判。
+路由研判处于影子模式，记录模型或固定阈值的建议，既有应用控制按原策略执行。
+
+固定规则用同样两个半窗口的阈值给出限速建议。验收按标注会话分别统计正常会话
+收到限速建议的数量和有目标端证据的实际限速数量。超过统计上限时页面显示覆盖不完整，
+扫描器暂停基于截断样本产生新告警或研判。
+
+```bash
+export WEB_REVIEW_MODE=shadow WEB_REVIEW_PROVIDER=threshold SERVICE_DETERMINISTIC_LIMITS=false
+export COMPOSE_FILE=gateway/lab/compose.web-waf.yml:gateway/lab/compose.web-rate-limit.yml:gateway/lab/compose.web-review.yml
+docker compose up --build --detach --wait
+python gateway/lab/test-protected-services.py --provider threshold
+docker compose down --volumes
+```
+
+DeepSeek 组在配置 `WEB_REVIEW_API_KEY` 后，将 `WEB_REVIEW_PROVIDER` 设为 `deepseek`，
+使用全新的隔离 Compose 项目复跑 `test-protected-services.py --provider deepseek`。
+
+### 处置回查与答辩案例
+
+工作台的「处置回查」列出会话控制和 Coraza 原生拒绝。研判时间线的「冻结摘要」
+可打开字段来源。引用以可信入口请求 ID 关联应用观测、Caddy 回执、Coraza 审计和目录发布，
+模型调用仍只使用脱敏摘要。验证状态由入口与业务侧证据共同决定。
+
+以下命令创建可复用的本地答辩案例。验收脚本核对 A 限速、同路由的 B 正常访问、
+A 在撤销和到期后的访问恢复，并将 B 的请求绑定到对应的控制。
+
+```bash
+export COMPOSE_PROJECT_NAME=web-chain-accept WEB_WAF_PORT=8190 WEB_WORKBENCH_PORT=8191
+export WEB_REVIEW_MODE=shadow WEB_REVIEW_PROVIDER=stub WEB_REVIEW_STUB_DELAY=2.5 WEB_LAB_CONTROL_TTL_SECONDS=16
+export COMPOSE_FILE=gateway/lab/compose.web-waf.yml:gateway/lab/compose.web-rate-limit.yml:gateway/lab/compose.web-review.yml:gateway/lab/compose.web-workbench.yml
+docker compose up --build --detach --wait
+python gateway/lab/test-web-waf.py --with-review
+python gateway/lab/test-web-rate-limit.py
+python gateway/lab/test-web-review.py stub
+```
+
+在 `http://127.0.0.1:8191/analysis?view=controls` 选择撤销案例。
+需要指定已有对照请求时，可在策略中心使用
+`python -m backend.policy.service_controls verify-peer CONTROL_ID PEER_REQUEST_ID`。
+结束演示可用 `docker compose down`，保留项目数据库卷便于下次继续回查。
 
 ### 1.1 已实现并验证：纯二层透明桥接
 

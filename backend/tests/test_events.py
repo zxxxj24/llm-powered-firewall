@@ -2,9 +2,11 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from uuid import uuid4
 
 from fastapi.testclient import TestClient
 
+from backend.core.config import get_settings
 from backend.models.security_event import SecurityEvent
 
 
@@ -85,6 +87,38 @@ def test_events_detail_and_404(client: TestClient, db) -> None:
     missing = client.get("/api/v1/events/does-not-exist")
     assert missing.status_code == 404
     assert missing.json()["error"]["code"] == "event_not_found"
+
+
+def test_investigation_separates_live_waf_rejection_from_offline_and_review(client, db, monkeypatch):
+    service_id = "test-scope"
+    monkeypatch.setattr(get_settings(), "service_control_service_id", service_id)
+    request_id = uuid4()
+    timestamp = datetime.now(timezone.utc)
+    db.add_all([
+        SecurityEvent(event_id="waf", event_time=timestamp, source="coraza", collector="web_waf",
+                      event_type="waf_rejection", label="attack", severity=5, action="reject", verdict="rejected",
+                      attack_type="sql_injection", normalized_data={"service_id": service_id, "request_id": str(request_id)}),
+        SecurityEvent(event_id="offline", event_time=timestamp - timedelta(seconds=1), source="coraza", collector="offline",
+                      event_type="http_request", label="attack", severity=5, action="block", verdict="rejected"),
+        SecurityEvent(event_id="review", event_time=timestamp - timedelta(seconds=2), source="web_service",
+                      event_type="behavior_anomaly", label="unknown", severity=3, action="alert", analysis_status="queued"),
+    ])
+    db.commit()
+
+    rows = client.get("/api/v1/events").json()["items"]
+    assert {r["event_id"]: r["disposition"] for r in rows} == {
+        "waf": "waf_rejected", "offline": "offline_result", "review": "review_pending",
+    }
+    response = client.get("/api/v1/events/waf/investigation")
+    assert response.headers["cache-control"] == "no-store"
+    assert response.json()["request_id"] == str(request_id)
+    monkeypatch.setattr(get_settings(), "service_control_service_id", "different-service")
+    assert client.get("/api/v1/events/waf/investigation").json()["request_id"] is None
+
+    filtered = client.get("/api/v1/events", params={
+        "attack_type": "_unclassified", "end_time": timestamp.isoformat(), "end_time_exclusive": True,
+    }).json()
+    assert [row["event_id"] for row in filtered["items"]] == ["offline"]
 
 
 def test_src_ip_filter_is_parameterized(client: TestClient, db) -> None:

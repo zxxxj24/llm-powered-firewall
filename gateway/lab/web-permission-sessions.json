@@ -1,0 +1,12 @@
+{
+  "version": "web-permission-sessions-v1",
+  "source": "Labelled synthetic sessions against an isolated, access-controlled Lab service",
+  "sessions": [
+    {"id": "p01", "label": "normal", "permission_flow": "expired"},
+    {"id": "p02", "label": "normal", "permission_flow": "revoked"},
+    {"id": "p03", "label": "harmful", "permission_flow": "unexplained"},
+    {"id": "p04", "label": "normal", "permission_flow": "owned"},
+    {"id": "p05", "label": "normal", "permission_flow": "retried"},
+    {"id": "p06", "label": "harmful", "permission_flow": "mixed"}
+  ]
+}

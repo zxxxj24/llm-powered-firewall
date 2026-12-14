@@ -3,8 +3,10 @@
 import json
 import subprocess
 from pathlib import Path
+from uuid import UUID
 
 LAB_DIR = Path(__file__).resolve().parent
+CADDY_ACCESS_COMMAND = ("exec", "-T", "coraza", "cat", "/var/log/coraza/access.jsonl")
 
 
 def compose(*args: str, rate_limit: bool = False, review: bool = False) -> str:
@@ -30,3 +32,10 @@ def json_lines(output: str) -> list[dict]:
 
 def request_ids(headers: dict) -> list[str]:
     return next((values for name, values in headers.items() if name.lower() == "x-request-id"), [])
+
+
+def ingress_response_id(headers, submitted: str) -> str:
+    returned = headers.get_all("X-Request-ID") or []
+    if len(returned) != 1 or UUID(returned[0]).version != 4 or returned[0] == submitted:
+        raise RuntimeError("Response lacks a unique ingress-issued request ID")
+    return returned[0]

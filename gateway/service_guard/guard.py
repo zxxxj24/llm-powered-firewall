@@ -118,18 +118,37 @@ class ServiceGuard:
 
     async def observe(
         self, session_id: UUID | None, request_id: UUID, handled_at: datetime,
-        status_code: int = 200, path_key: str | None = None,
+        status_code: int = 200, path_key: str | None = None, permission_decision: str | None = None,
+        *, route_group: str | None = None, profile_only: bool = False, missing_resource_state: str | None = None,
     ) -> None:
-        await self.submit(f"{CONTROLS_PATH}/observations", {
+        payload = {
             "observation_id": str(uuid4()),
             "request_id": str(request_id),
             "session_id": str(session_id) if session_id is not None else None,
             "handled_at": handled_at.isoformat(),
             "status_code": status_code,
             "path_key": path_key,
-        })
-        if 200 <= status_code <= 299 and session_id is not None:
+        }
+        if permission_decision is not None:
+            payload["permission_decision"] = permission_decision
+        if route_group is not None:
+            payload.update(route_group=route_group, profile_only=profile_only)
+        if missing_resource_state is not None:
+            payload["missing_resource_state"] = missing_resource_state
+        await self.submit(f"{CONTROLS_PATH}/observations", payload)
+        if not profile_only and permission_decision is None and 200 <= status_code <= 299 and session_id is not None:
             await self.report_recovery(session_id, request_id, handled_at)
+
+    async def publish_directory(
+        self, session_id: UUID, request_id: UUID, served_at: datetime, version: str, path_keys: list[str],
+    ) -> None:
+        await self.submit(f"{CONTROLS_PATH}/directory-publications", {
+            "session_id": str(session_id),
+            "request_id": str(request_id),
+            "served_at": served_at.isoformat(),
+            "directory_version": version,
+            "path_keys": path_keys,
+        })
 
     async def report_recovery(self, session_id: UUID, request_id: UUID, handled_at: datetime) -> None:
         ended = self.ended.get(session_id)

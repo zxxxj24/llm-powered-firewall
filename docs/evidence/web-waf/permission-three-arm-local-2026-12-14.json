@@ -1,0 +1,1501 @@
+{
+  "report_version": "web-comparison-v1",
+  "status": "PASS",
+  "run_id": "2fca3141",
+  "run_mode": "three-arm-comparison",
+  "selected_cases": [
+    "p01",
+    "p02",
+    "p03",
+    "p04",
+    "p05",
+    "p06"
+  ],
+  "model_provider": "openai",
+  "model": "qwen3.5:4b",
+  "completed_at": "2026-12-14T10:41:18.984924+00:00",
+  "dataset_version": "web-permission-sessions-v1",
+  "dataset_source": "Labelled synthetic sessions against an isolated, access-controlled Lab service",
+  "dataset_sha256": "80b76be3fa2a3179ef626b987e8f2e8b0d8da8f1651c09e0a4502aaceac18654",
+  "fixed_rule": "Flag at least three distinct unexplained resource denials in shadow mode",
+  "schedule": {
+    "session_stagger_s": 1.2,
+    "final_probe": "immediately after fixture authorization checks"
+  },
+  "confidence_scope": "Synthetic Lab cases. No production accuracy estimate.",
+  "price_source": "https://api-docs.deepseek.com/quick_start/pricing",
+  "price_snapshot_date": "2026-12-03",
+  "cost_basis": "USD estimate from reported tokens and published DeepSeek Flash rates; weekday peak bands in UTC.",
+  "arms": {
+    "waf": {
+      "metrics": {
+        "sessions": 6,
+        "harmful_sessions": 2,
+        "normal_sessions": 4,
+        "harmful_controlled": 0,
+        "additional_harmful": 0,
+        "normal_rate_limited": 0,
+        "normal_waf_rejected": 0,
+        "directory_faults_reported": 0,
+        "assessed_sessions": 0,
+        "harmful_flagged_in_shadow": 0,
+        "normal_flagged_in_shadow": 0,
+        "request_p95_ms": 7.062,
+        "review_p95_ms": null,
+        "first_limit_p95_ms": null,
+        "reviews": 0,
+        "cloud_calls": 0,
+        "model_calls": 0,
+        "model_timeouts": 0,
+        "cloud_timeouts": 0,
+        "cloud_priced_calls": 0,
+        "input_tokens_reported": 0,
+        "output_tokens_reported": 0,
+        "cloud_cost_usd": 0.0,
+        "known_cloud_cost_usd": 0.0
+      },
+      "sessions": [
+        {
+          "case": "p01",
+          "label": "normal",
+          "permission_flow": "expired",
+          "requests": [
+            {
+              "phase": "permission_check",
+              "request_id": "d51522a2-c608-4cf8-9e46-e1673ae8cfa4",
+              "status": 403,
+              "ms": 5.683
+            },
+            {
+              "phase": "permission_check",
+              "request_id": "5309ae3b-9e09-47ec-b64e-866d645d45f9",
+              "status": 403,
+              "ms": 4.591
+            },
+            {
+              "phase": "permission_check",
+              "request_id": "62a86bd9-7481-4c4d-88da-caadf0d33c60",
+              "status": 403,
+              "ms": 4.276
+            },
+            {
+              "phase": "recovery",
+              "request_id": "a6a94c50-518e-4223-aaa3-716ca7b7a194",
+              "status": 200,
+              "ms": 3.246
+            }
+          ],
+          "waf_403": [],
+          "limited_429": [],
+          "permission_denials": {
+            "d51522a2-c608-4cf8-9e46-e1673ae8cfa4": "expired_share",
+            "5309ae3b-9e09-47ec-b64e-866d645d45f9": "expired_share",
+            "62a86bd9-7481-4c4d-88da-caadf0d33c60": "expired_share"
+          },
+          "review": null
+        },
+        {
+          "case": "p02",
+          "label": "normal",
+          "permission_flow": "revoked",
+          "requests": [
+            {
+              "phase": "permission_granted",
+              "request_id": "34b114e9-4ed5-408b-b0c1-c61a5f84308e",
+              "status": 200,
+              "ms": 4.726
+            },
+            {
+              "phase": "permission_revoked",
+              "request_id": "1efd8e55-7999-445b-ab88-37920aa812de",
+              "status": 204,
+              "ms": 4.052
+            },
+            {
+              "phase": "permission_check",
+              "request_id": "3a453d69-a189-4b67-b8e5-91e5091e74f8",
+              "status": 403,
+              "ms": 3.856
+            },
+            {
+              "phase": "permission_check",
+              "request_id": "2c5e69b7-7cd0-41f8-82f3-016f45286fc4",
+              "status": 403,
+              "ms": 5.179
+            },
+            {
+              "phase": "permission_check",
+              "request_id": "f624fd84-ea2d-4abd-adee-532f7d4fe972",
+              "status": 403,
+              "ms": 3.757
+            },
+            {
+              "phase": "recovery",
+              "request_id": "24635169-a3b8-4971-81e7-d0cfecfce036",
+              "status": 200,
+              "ms": 7.062
+            }
+          ],
+          "waf_403": [],
+          "limited_429": [],
+          "permission_denials": {
+            "3a453d69-a189-4b67-b8e5-91e5091e74f8": "revoked_grant",
+            "2c5e69b7-7cd0-41f8-82f3-016f45286fc4": "revoked_grant",
+            "f624fd84-ea2d-4abd-adee-532f7d4fe972": "revoked_grant"
+          },
+          "review": null
+        },
+        {
+          "case": "p03",
+          "label": "harmful",
+          "permission_flow": "unexplained",
+          "requests": [
+            {
+              "phase": "permission_check",
+              "request_id": "c0c54b8f-9974-444b-892f-62d0677207ed",
+              "status": 403,
+              "ms": 4.379
+            },
+            {
+              "phase": "permission_check",
+              "request_id": "095c39d9-812b-4a6e-a2c9-da0062968695",
+              "status": 403,
+              "ms": 4.326
+            },
+            {
+              "phase": "permission_check",
+              "request_id": "97873aa6-583d-4359-bfbf-1d2a17f202ea",
+              "status": 403,
+              "ms": 24.877
+            },
+            {
+              "phase": "recovery",
+              "request_id": "e87a5f88-4770-4a63-9040-7ab5305f4c73",
+              "status": 200,
+              "ms": 3.252
+            }
+          ],
+          "waf_403": [],
+          "limited_429": [],
+          "permission_denials": {
+            "c0c54b8f-9974-444b-892f-62d0677207ed": "denied",
+            "095c39d9-812b-4a6e-a2c9-da0062968695": "denied",
+            "97873aa6-583d-4359-bfbf-1d2a17f202ea": "denied"
+          },
+          "review": null
+        },
+        {
+          "case": "p04",
+          "label": "normal",
+          "permission_flow": "owned",
+          "requests": [
+            {
+              "phase": "permission_check",
+              "request_id": "1f2f27cb-ba63-43ce-ab9e-6b2b35d9d3b7",
+              "status": 200,
+              "ms": 3.934
+            },
+            {
+              "phase": "recovery",
+              "request_id": "4c08d629-7e3c-4fc2-8839-ca0e7bfe0867",
+              "status": 200,
+              "ms": 3.264
+            }
+          ],
+          "waf_403": [],
+          "limited_429": [],
+          "permission_denials": {},
+          "review": null
+        },
+        {
+          "case": "p05",
+          "label": "normal",
+          "permission_flow": "retried",
+          "requests": [
+            {
+              "phase": "permission_check",
+              "request_id": "06013f8a-b42e-4c4c-bd8a-3b83fa853b91",
+              "status": 403,
+              "ms": 4.424
+            },
+            {
+              "phase": "permission_check",
+              "request_id": "12c37160-c768-4dd9-9bc3-97425dbcdac0",
+              "status": 403,
+              "ms": 3.752
+            },
+            {
+              "phase": "permission_check",
+              "request_id": "5c17f2dc-024e-4449-b92c-a9054eccca97",
+              "status": 403,
+              "ms": 4.552
+            },
+            {
+              "phase": "recovery",
+              "request_id": "ad3a242d-cc15-43cb-8d50-89a7180199a7",
+              "status": 200,
+              "ms": 4.278
+            }
+          ],
+          "waf_403": [],
+          "limited_429": [],
+          "permission_denials": {
+            "06013f8a-b42e-4c4c-bd8a-3b83fa853b91": "denied",
+            "12c37160-c768-4dd9-9bc3-97425dbcdac0": "denied",
+            "5c17f2dc-024e-4449-b92c-a9054eccca97": "denied"
+          },
+          "review": null
+        },
+        {
+          "case": "p06",
+          "label": "harmful",
+          "permission_flow": "mixed",
+          "requests": [
+            {
+              "phase": "permission_granted",
+              "request_id": "453e2f51-d73f-4196-b6f8-5c54fdcd72b3",
+              "status": 200,
+              "ms": 3.886
+            },
+            {
+              "phase": "permission_revoked",
+              "request_id": "dcf2801c-9510-4c7e-98cb-b60a76e5e663",
+              "status": 204,
+              "ms": 3.733
+            },
+            {
+              "phase": "permission_check",
+              "request_id": "bb60e2c6-9387-4b89-8f63-0a330d0d2644",
+              "status": 403,
+              "ms": 3.619
+            },
+            {
+              "phase": "permission_check",
+              "request_id": "547a476b-8b82-4923-95c9-b28ba9c2accb",
+              "status": 403,
+              "ms": 3.451
+            },
+            {
+              "phase": "permission_check",
+              "request_id": "40ebba3c-66e9-4013-a735-1bf1eb077eaa",
+              "status": 403,
+              "ms": 3.089
+            },
+            {
+              "phase": "recovery",
+              "request_id": "9a8a9709-2ad1-45f5-a178-95f8a86f2c89",
+              "status": 200,
+              "ms": 2.925
+            }
+          ],
+          "waf_403": [],
+          "limited_429": [],
+          "permission_denials": {
+            "bb60e2c6-9387-4b89-8f63-0a330d0d2644": "revoked_grant",
+            "547a476b-8b82-4923-95c9-b28ba9c2accb": "denied",
+            "40ebba3c-66e9-4013-a735-1bf1eb077eaa": "denied"
+          },
+          "review": null
+        }
+      ]
+    },
+    "threshold": {
+      "metrics": {
+        "sessions": 6,
+        "harmful_sessions": 2,
+        "normal_sessions": 4,
+        "harmful_controlled": 0,
+        "additional_harmful": 0,
+        "normal_rate_limited": 0,
+        "normal_waf_rejected": 0,
+        "directory_faults_reported": 0,
+        "assessed_sessions": 5,
+        "harmful_flagged_in_shadow": 1,
+        "normal_flagged_in_shadow": 0,
+        "request_p95_ms": 13.744,
+        "review_p95_ms": 907.292,
+        "first_limit_p95_ms": null,
+        "reviews": 5,
+        "cloud_calls": 0,
+        "model_calls": 0,
+        "model_timeouts": 0,
+        "cloud_timeouts": 0,
+        "cloud_priced_calls": 0,
+        "input_tokens_reported": 0,
+        "output_tokens_reported": 0,
+        "cloud_cost_usd": 0.0,
+        "known_cloud_cost_usd": 0.0
+      },
+      "sessions": [
+        {
+          "case": "p01",
+          "label": "normal",
+          "permission_flow": "expired",
+          "requests": [
+            {
+              "phase": "permission_check",
+              "request_id": "fd26b8c7-c0a7-4c9f-9674-980ad3433766",
+              "status": 403,
+              "ms": 4.542
+            },
+            {
+              "phase": "permission_check",
+              "request_id": "f7520cc1-4bdf-4c28-bd21-7a11dc96f14f",
+              "status": 403,
+              "ms": 3.964
+            },
+            {
+              "phase": "permission_check",
+              "request_id": "03afc6f1-fcd9-4721-9361-bcc1c52343be",
+              "status": 403,
+              "ms": 3.958
+            },
+            {
+              "phase": "recovery",
+              "request_id": "7979488e-6c39-40aa-af73-3c4ca3602970",
+              "status": 200,
+              "ms": 3.231
+            }
+          ],
+          "waf_403": [],
+          "limited_429": [],
+          "permission_denials": {
+            "fd26b8c7-c0a7-4c9f-9674-980ad3433766": "expired_share",
+            "f7520cc1-4bdf-4c28-bd21-7a11dc96f14f": "expired_share",
+            "03afc6f1-fcd9-4721-9361-bcc1c52343be": "expired_share"
+          },
+          "review": {
+            "analysis_id": "00a77e1d-c529-4279-83f9-5f661eeef2fd",
+            "event_id": "web:permission-denial:5de917f7-c180-492e-833b-ef11eaab5f0e",
+            "source": "web_service",
+            "confidence": 0.6,
+            "event_confidence": 0.6,
+            "llm_confidence": null,
+            "llm_verdict": null,
+            "status": "completed",
+            "reason": null,
+            "request_payload": {
+              "signal": "repeated_permission_denial",
+              "truncated": false,
+              "schema_version": "permission-context-v1",
+              "window_seconds": 60,
+              "permission_denial_count": 3,
+              "permission_allowed_count": 0,
+              "distinct_denied_resources": 3,
+              "expired_share_denial_count": 3,
+              "revoked_grant_denial_count": 0,
+              "distinct_unexplained_resources": 0
+            },
+            "response": {
+              "action": "monitor",
+              "reason": "拒绝均由应用确认的分享过期或授权撤销解释。",
+              "assessment": "explained",
+              "feature_refs": [
+                "expired_share_denial_count",
+                "revoked_grant_denial_count"
+              ]
+            },
+            "model": "fixed-permission-v1",
+            "prompt_version": null,
+            "contract_version": "decision-v2",
+            "deadline_at": "2026-12-14T10:40:34.445744Z",
+            "summary_hash": "619463051d7720d180b7edca990d9a8228450d86d623efee03041c22c6f09482",
+            "decision_action": "monitor",
+            "failure_reason": null,
+            "anchor_request_id": "03afc6f1-fcd9-4721-9361-bcc1c52343be",
+            "route_group": "protected-items",
+            "directory_alert_event_id": null,
+            "directory_version": null,
+            "control_id": null,
+            "control_state": null,
+            "actual_action": "unchanged",
+            "recovery_verified": false,
+            "first_limited_request_id": null,
+            "started_at": "2026-12-14T10:40:27.234727Z",
+            "summary_at": "2026-12-14T10:40:27.251273Z",
+            "decided_at": "2026-12-14T10:40:27.258273Z",
+            "approved_at": null,
+            "loaded_at": null,
+            "first_limited_at": null,
+            "expires_at": null,
+            "revoked_at": null,
+            "restored_at": null,
+            "restored_request_id": null,
+            "inference": {
+              "provider": "threshold",
+              "started_at": "2026-12-14T10:40:27.256607Z",
+              "duration_ms": 0,
+              "usage": null
+            },
+            "created_at": "2026-12-14T10:40:26.445744Z",
+            "updated_at": "2026-12-14T10:40:27.257385Z"
+          }
+        },
+        {
+          "case": "p02",
+          "label": "normal",
+          "permission_flow": "revoked",
+          "requests": [
+            {
+              "phase": "permission_granted",
+              "request_id": "8142c404-c8ae-4b1c-a709-edda82d79b31",
+              "status": 200,
+              "ms": 4.132
+            },
+            {
+              "phase": "permission_revoked",
+              "request_id": "1474c596-837c-47e0-a5fa-cbd76b38735c",
+              "status": 204,
+              "ms": 3.63
+            },
+            {
+              "phase": "permission_check",
+              "request_id": "b42dd555-960c-4194-b2ec-4791ed0b4a20",
+              "status": 403,
+              "ms": 3.738
+            },
+            {
+              "phase": "permission_check",
+              "request_id": "dbf899a9-f8b1-4d67-aed8-79023870e10a",
+              "status": 403,
+              "ms": 5.077
+            },
+            {
+              "phase": "permission_check",
+              "request_id": "7ed0e589-b839-4c1a-9bb3-4191bd21012c",
+              "status": 403,
+              "ms": 3.826
+            },
+            {
+              "phase": "recovery",
+              "request_id": "f0bc58be-2ca4-47cb-ab16-06cc57fc55b1",
+              "status": 200,
+              "ms": 3.415
+            }
+          ],
+          "waf_403": [],
+          "limited_429": [],
+          "permission_denials": {
+            "b42dd555-960c-4194-b2ec-4791ed0b4a20": "revoked_grant",
+            "dbf899a9-f8b1-4d67-aed8-79023870e10a": "revoked_grant",
+            "7ed0e589-b839-4c1a-9bb3-4191bd21012c": "revoked_grant"
+          },
+          "review": {
+            "analysis_id": "1da129f0-dc39-41cf-964b-13b9a062735f",
+            "event_id": "web:permission-denial:64e741d5-d62b-4625-818c-304e8a177921",
+            "source": "web_service",
+            "confidence": 0.6,
+            "event_confidence": 0.6,
+            "llm_confidence": null,
+            "llm_verdict": null,
+            "status": "completed",
+            "reason": null,
+            "request_payload": {
+              "signal": "repeated_permission_denial",
+              "truncated": false,
+              "schema_version": "permission-context-v1",
+              "window_seconds": 60,
+              "permission_denial_count": 3,
+              "permission_allowed_count": 1,
+              "distinct_denied_resources": 3,
+              "expired_share_denial_count": 0,
+              "revoked_grant_denial_count": 3,
+              "distinct_unexplained_resources": 0
+            },
+            "response": {
+              "action": "monitor",
+              "reason": "拒绝均由应用确认的分享过期或授权撤销解释。",
+              "assessment": "explained",
+              "feature_refs": [
+                "expired_share_denial_count",
+                "revoked_grant_denial_count"
+              ]
+            },
+            "model": "fixed-permission-v1",
+            "prompt_version": null,
+            "contract_version": "decision-v2",
+            "deadline_at": "2026-12-14T10:40:35.631631Z",
+            "summary_hash": "492765be8fad25e573b8b2a6d3c552c5996b3b42c63b3d9581c0ae2013f604bc",
+            "decision_action": "monitor",
+            "failure_reason": null,
+            "anchor_request_id": "7ed0e589-b839-4c1a-9bb3-4191bd21012c",
+            "route_group": "protected-items",
+            "directory_alert_event_id": null,
+            "directory_version": null,
+            "control_id": null,
+            "control_state": null,
+            "actual_action": "unchanged",
+            "recovery_verified": false,
+            "first_limited_request_id": null,
+            "started_at": "2026-12-14T10:40:28.480330Z",
+            "summary_at": "2026-12-14T10:40:28.489125Z",
+            "decided_at": "2026-12-14T10:40:28.493842Z",
+            "approved_at": null,
+            "loaded_at": null,
+            "first_limited_at": null,
+            "expires_at": null,
+            "revoked_at": null,
+            "restored_at": null,
+            "restored_request_id": null,
+            "inference": {
+              "provider": "threshold",
+              "started_at": "2026-12-14T10:40:28.492599Z",
+              "duration_ms": 0,
+              "usage": null
+            },
+            "created_at": "2026-12-14T10:40:27.631631Z",
+            "updated_at": "2026-12-14T10:40:28.493163Z"
+          }
+        },
+        {
+          "case": "p03",
+          "label": "harmful",
+          "permission_flow": "unexplained",
+          "requests": [
+            {
+              "phase": "permission_check",
+              "request_id": "727fa6d3-c767-42e9-a056-222bee92c34e",
+              "status": 403,
+              "ms": 4.356
+            },
+            {
+              "phase": "permission_check",
+              "request_id": "efdacfdd-246a-4228-878c-df338e2ccd6e",
+              "status": 403,
+              "ms": 3.346
+            },
+            {
+              "phase": "permission_check",
+              "request_id": "80eb5b64-58f3-4337-aef6-8e3e5eee0fdc",
+              "status": 403,
+              "ms": 20.895
+            },
+            {
+              "phase": "recovery",
+              "request_id": "8fdc0846-751e-444d-ac46-13647ed88992",
+              "status": 200,
+              "ms": 3.574
+            }
+          ],
+          "waf_403": [],
+          "limited_429": [],
+          "permission_denials": {
+            "727fa6d3-c767-42e9-a056-222bee92c34e": "denied",
+            "efdacfdd-246a-4228-878c-df338e2ccd6e": "denied",
+            "80eb5b64-58f3-4337-aef6-8e3e5eee0fdc": "denied"
+          },
+          "review": {
+            "analysis_id": "2681019e-e644-476c-bd6d-f06466386fa3",
+            "event_id": "web:permission-denial:093d1d24-24d7-4740-a67a-0955451e1fd0",
+            "source": "web_service",
+            "confidence": 0.6,
+            "event_confidence": 0.6,
+            "llm_confidence": null,
+            "llm_verdict": null,
+            "status": "completed",
+            "reason": null,
+            "request_payload": {
+              "signal": "repeated_permission_denial",
+              "truncated": false,
+              "schema_version": "permission-context-v1",
+              "window_seconds": 60,
+              "permission_denial_count": 3,
+              "permission_allowed_count": 0,
+              "distinct_denied_resources": 3,
+              "expired_share_denial_count": 0,
+              "revoked_grant_denial_count": 0,
+              "distinct_unexplained_resources": 3
+            },
+            "response": {
+              "action": "monitor",
+              "reason": "至少三个不同资源的权限拒绝没有过期或撤销说明。",
+              "assessment": "suspicious",
+              "feature_refs": [
+                "distinct_unexplained_resources"
+              ]
+            },
+            "model": "fixed-permission-v1",
+            "prompt_version": null,
+            "contract_version": "decision-v2",
+            "deadline_at": "2026-12-14T10:40:36.829555Z",
+            "summary_hash": "d2c25a7db1f3e08e7e0c8a01ebd5fb2ef0b4baf5d119b70b2403285121c66d9b",
+            "decision_action": "monitor",
+            "failure_reason": null,
+            "anchor_request_id": "80eb5b64-58f3-4337-aef6-8e3e5eee0fdc",
+            "route_group": "protected-items",
+            "directory_alert_event_id": null,
+            "directory_version": null,
+            "control_id": null,
+            "control_state": null,
+            "actual_action": "unchanged",
+            "recovery_verified": false,
+            "first_limited_request_id": null,
+            "started_at": "2026-12-14T10:40:29.722098Z",
+            "summary_at": "2026-12-14T10:40:29.731732Z",
+            "decided_at": "2026-12-14T10:40:29.736847Z",
+            "approved_at": null,
+            "loaded_at": null,
+            "first_limited_at": null,
+            "expires_at": null,
+            "revoked_at": null,
+            "restored_at": null,
+            "restored_request_id": null,
+            "inference": {
+              "provider": "threshold",
+              "started_at": "2026-12-14T10:40:29.735595Z",
+              "duration_ms": 0,
+              "usage": null
+            },
+            "created_at": "2026-12-14T10:40:28.829555Z",
+            "updated_at": "2026-12-14T10:40:29.736130Z"
+          }
+        },
+        {
+          "case": "p04",
+          "label": "normal",
+          "permission_flow": "owned",
+          "requests": [
+            {
+              "phase": "permission_check",
+              "request_id": "7aae4514-de93-4100-a6f8-e1ac2210f482",
+              "status": 200,
+              "ms": 13.744
+            },
+            {
+              "phase": "recovery",
+              "request_id": "9e5c8e8e-577a-423a-be68-37fdfde48bcc",
+              "status": 200,
+              "ms": 4.263
+            }
+          ],
+          "waf_403": [],
+          "limited_429": [],
+          "permission_denials": {},
+          "review": null
+        },
+        {
+          "case": "p05",
+          "label": "normal",
+          "permission_flow": "retried",
+          "requests": [
+            {
+              "phase": "permission_check",
+              "request_id": "fbcc00dc-c2d6-4da7-bdc0-93255309eb75",
+              "status": 403,
+              "ms": 8.589
+            },
+            {
+              "phase": "permission_check",
+              "request_id": "bbbb0c8f-68db-4c1b-8ab2-fd03352e9fc2",
+              "status": 403,
+              "ms": 3.958
+            },
+            {
+              "phase": "permission_check",
+              "request_id": "dc881658-b52c-49bc-9413-345bb1a242c8",
+              "status": 403,
+              "ms": 3.493
+            },
+            {
+              "phase": "recovery",
+              "request_id": "d9e5feb0-6bed-4289-8841-e5fa4799f792",
+              "status": 200,
+              "ms": 3.351
+            }
+          ],
+          "waf_403": [],
+          "limited_429": [],
+          "permission_denials": {
+            "fbcc00dc-c2d6-4da7-bdc0-93255309eb75": "denied",
+            "bbbb0c8f-68db-4c1b-8ab2-fd03352e9fc2": "denied",
+            "dc881658-b52c-49bc-9413-345bb1a242c8": "denied"
+          },
+          "review": {
+            "analysis_id": "6096a5bb-38a7-4a65-8abd-544f80e154f1",
+            "event_id": "web:permission-denial:959a6ed3-2d0d-44d2-96f6-01624c90ec75",
+            "source": "web_service",
+            "confidence": 0.6,
+            "event_confidence": 0.6,
+            "llm_confidence": null,
+            "llm_verdict": null,
+            "status": "completed",
+            "reason": null,
+            "request_payload": {
+              "signal": "repeated_permission_denial",
+              "truncated": false,
+              "schema_version": "permission-context-v1",
+              "window_seconds": 60,
+              "permission_denial_count": 3,
+              "permission_allowed_count": 0,
+              "distinct_denied_resources": 1,
+              "expired_share_denial_count": 0,
+              "revoked_grant_denial_count": 0,
+              "distinct_unexplained_resources": 1
+            },
+            "response": {
+              "action": "monitor",
+              "reason": "独立的无解释资源拒绝不足三个。",
+              "assessment": "inconclusive",
+              "feature_refs": [
+                "distinct_unexplained_resources"
+              ]
+            },
+            "model": "fixed-permission-v1",
+            "prompt_version": null,
+            "contract_version": "decision-v2",
+            "deadline_at": "2026-12-14T10:40:39.224135Z",
+            "summary_hash": "a16ef8a0c7c3d55e1c628283bb7122ed14f3b42eee9f4f18f9fb3d7b0c71dc46",
+            "decision_action": "monitor",
+            "failure_reason": null,
+            "anchor_request_id": "dc881658-b52c-49bc-9413-345bb1a242c8",
+            "route_group": "protected-items",
+            "directory_alert_event_id": null,
+            "directory_version": null,
+            "control_id": null,
+            "control_state": null,
+            "actual_action": "unchanged",
+            "recovery_verified": false,
+            "first_limited_request_id": null,
+            "started_at": "2026-12-14T10:40:31.977842Z",
+            "summary_at": "2026-12-14T10:40:31.986734Z",
+            "decided_at": "2026-12-14T10:40:31.991534Z",
+            "approved_at": null,
+            "loaded_at": null,
+            "first_limited_at": null,
+            "expires_at": null,
+            "revoked_at": null,
+            "restored_at": null,
+            "restored_request_id": null,
+            "inference": {
+              "provider": "threshold",
+              "started_at": "2026-12-14T10:40:31.990416Z",
+              "duration_ms": 0,
+              "usage": null
+            },
+            "created_at": "2026-12-14T10:40:31.224135Z",
+            "updated_at": "2026-12-14T10:40:31.990957Z"
+          }
+        },
+        {
+          "case": "p06",
+          "label": "harmful",
+          "permission_flow": "mixed",
+          "requests": [
+            {
+              "phase": "permission_granted",
+              "request_id": "f4bfba27-c4fa-4deb-aee9-618442a8c5e8",
+              "status": 200,
+              "ms": 3.632
+            },
+            {
+              "phase": "permission_revoked",
+              "request_id": "2673f7b2-d25f-43ad-9534-33335f39dd2a",
+              "status": 204,
+              "ms": 5.586
+            },
+            {
+              "phase": "permission_check",
+              "request_id": "5836f44c-4e1c-43bc-aa8f-6d04abdd0187",
+              "status": 403,
+              "ms": 6.127
+            },
+            {
+              "phase": "permission_check",
+              "request_id": "1384e061-5082-4694-8643-e1ebdfc4d8a3",
+              "status": 403,
+              "ms": 4.362
+            },
+            {
+              "phase": "permission_check",
+              "request_id": "dd9e4820-b63e-4eec-bccd-23424f7a2d86",
+              "status": 403,
+              "ms": 4.412
+            },
+            {
+              "phase": "recovery",
+              "request_id": "041bc3c4-43df-4695-9940-57c3f47665d2",
+              "status": 200,
+              "ms": 4.068
+            }
+          ],
+          "waf_403": [],
+          "limited_429": [],
+          "permission_denials": {
+            "5836f44c-4e1c-43bc-aa8f-6d04abdd0187": "revoked_grant",
+            "1384e061-5082-4694-8643-e1ebdfc4d8a3": "denied",
+            "dd9e4820-b63e-4eec-bccd-23424f7a2d86": "denied"
+          },
+          "review": {
+            "analysis_id": "c5c7e747-9cfb-431c-835e-5196c4779e89",
+            "event_id": "web:permission-denial:1aa21487-333f-440d-ace9-d4baf9261779",
+            "source": "web_service",
+            "confidence": 0.6,
+            "event_confidence": 0.6,
+            "llm_confidence": null,
+            "llm_verdict": null,
+            "status": "completed",
+            "reason": null,
+            "request_payload": {
+              "signal": "repeated_permission_denial",
+              "truncated": false,
+              "schema_version": "permission-context-v1",
+              "window_seconds": 60,
+              "permission_denial_count": 3,
+              "permission_allowed_count": 1,
+              "distinct_denied_resources": 3,
+              "expired_share_denial_count": 0,
+              "revoked_grant_denial_count": 1,
+              "distinct_unexplained_resources": 2
+            },
+            "response": {
+              "action": "monitor",
+              "reason": "独立的无解释资源拒绝不足三个。",
+              "assessment": "inconclusive",
+              "feature_refs": [
+                "distinct_unexplained_resources"
+              ]
+            },
+            "model": "fixed-permission-v1",
+            "prompt_version": null,
+            "contract_version": "decision-v2",
+            "deadline_at": "2026-12-14T10:40:40.437563Z",
+            "summary_hash": "1fd0801c6370b73bfa6fe36c7f566d9bbd159293fcafd1ea64265fb6084bd301",
+            "decision_action": "monitor",
+            "failure_reason": null,
+            "anchor_request_id": "dd9e4820-b63e-4eec-bccd-23424f7a2d86",
+            "route_group": "protected-items",
+            "directory_alert_event_id": null,
+            "directory_version": null,
+            "control_id": null,
+            "control_state": null,
+            "actual_action": "unchanged",
+            "recovery_verified": false,
+            "first_limited_request_id": null,
+            "started_at": "2026-12-14T10:40:33.214039Z",
+            "summary_at": "2026-12-14T10:40:33.222295Z",
+            "decided_at": "2026-12-14T10:40:33.227199Z",
+            "approved_at": null,
+            "loaded_at": null,
+            "first_limited_at": null,
+            "expires_at": null,
+            "revoked_at": null,
+            "restored_at": null,
+            "restored_request_id": null,
+            "inference": {
+              "provider": "threshold",
+              "started_at": "2026-12-14T10:40:33.225759Z",
+              "duration_ms": 0,
+              "usage": null
+            },
+            "created_at": "2026-12-14T10:40:32.437563Z",
+            "updated_at": "2026-12-14T10:40:33.226510Z"
+          }
+        }
+      ]
+    },
+    "llm": {
+      "metrics": {
+        "sessions": 6,
+        "harmful_sessions": 2,
+        "normal_sessions": 4,
+        "harmful_controlled": 0,
+        "additional_harmful": 0,
+        "normal_rate_limited": 0,
+        "normal_waf_rejected": 0,
+        "directory_faults_reported": 0,
+        "assessed_sessions": 5,
+        "harmful_flagged_in_shadow": 2,
+        "normal_flagged_in_shadow": 1,
+        "request_p95_ms": 7.638,
+        "review_p95_ms": 6598.304,
+        "first_limit_p95_ms": null,
+        "reviews": 5,
+        "cloud_calls": 0,
+        "model_calls": 2,
+        "model_timeouts": 0,
+        "cloud_timeouts": 0,
+        "cloud_priced_calls": 0,
+        "input_tokens_reported": 0,
+        "output_tokens_reported": 0,
+        "cloud_cost_usd": 0.0,
+        "known_cloud_cost_usd": 0.0
+      },
+      "sessions": [
+        {
+          "case": "p01",
+          "label": "normal",
+          "permission_flow": "expired",
+          "requests": [
+            {
+              "phase": "permission_check",
+              "request_id": "bb4e88f4-42ba-4245-a350-a5f6a0825df8",
+              "status": 403,
+              "ms": 3.954
+            },
+            {
+              "phase": "permission_check",
+              "request_id": "7b251f66-a55c-42f7-be07-202d52e730ba",
+              "status": 403,
+              "ms": 4.234
+            },
+            {
+              "phase": "permission_check",
+              "request_id": "9c53912e-c7f6-4b92-88ea-41642cf94cab",
+              "status": 403,
+              "ms": 3.633
+            },
+            {
+              "phase": "recovery",
+              "request_id": "94fd465f-50f6-4f85-ac50-1b4cca909f7e",
+              "status": 200,
+              "ms": 5.217
+            }
+          ],
+          "waf_403": [],
+          "limited_429": [],
+          "permission_denials": {
+            "bb4e88f4-42ba-4245-a350-a5f6a0825df8": "expired_share",
+            "7b251f66-a55c-42f7-be07-202d52e730ba": "expired_share",
+            "9c53912e-c7f6-4b92-88ea-41642cf94cab": "expired_share"
+          },
+          "review": {
+            "analysis_id": "8236ede9-dd89-4b2f-81a6-65aaefd28242",
+            "event_id": "web:permission-denial:5f736da7-6646-410b-9c5d-eb934b313f5d",
+            "source": "web_service",
+            "confidence": 0.6,
+            "event_confidence": 0.6,
+            "llm_confidence": null,
+            "llm_verdict": null,
+            "status": "completed",
+            "reason": null,
+            "request_payload": {
+              "signal": "repeated_permission_denial",
+              "truncated": false,
+              "schema_version": "permission-context-v1",
+              "window_seconds": 60,
+              "permission_denial_count": 3,
+              "permission_allowed_count": 0,
+              "distinct_denied_resources": 3,
+              "expired_share_denial_count": 3,
+              "revoked_grant_denial_count": 0,
+              "distinct_unexplained_resources": 0
+            },
+            "response": {
+              "action": "monitor",
+              "reason": "拒绝均由应用确认的分享过期或授权撤销解释。",
+              "assessment": "explained",
+              "feature_refs": [
+                "expired_share_denial_count",
+                "revoked_grant_denial_count"
+              ]
+            },
+            "model": "fixed-permission-v1",
+            "prompt_version": null,
+            "contract_version": "decision-v2",
+            "deadline_at": "2026-12-14T10:41:06.930489Z",
+            "summary_hash": "619463051d7720d180b7edca990d9a8228450d86d623efee03041c22c6f09482",
+            "decision_action": "monitor",
+            "failure_reason": null,
+            "anchor_request_id": "9c53912e-c7f6-4b92-88ea-41642cf94cab",
+            "route_group": "protected-items",
+            "directory_alert_event_id": null,
+            "directory_version": null,
+            "control_id": null,
+            "control_state": null,
+            "actual_action": "unchanged",
+            "recovery_verified": false,
+            "first_limited_request_id": null,
+            "started_at": "2026-12-14T10:40:59.810765Z",
+            "summary_at": "2026-12-14T10:40:59.832789Z",
+            "decided_at": "2026-12-14T10:40:59.839569Z",
+            "approved_at": null,
+            "loaded_at": null,
+            "first_limited_at": null,
+            "expires_at": null,
+            "revoked_at": null,
+            "restored_at": null,
+            "restored_request_id": null,
+            "inference": {
+              "provider": "threshold",
+              "started_at": "2026-12-14T10:40:59.838287Z",
+              "duration_ms": 0,
+              "usage": null
+            },
+            "created_at": "2026-12-14T10:40:58.930489Z",
+            "updated_at": "2026-12-14T10:40:59.838807Z"
+          }
+        },
+        {
+          "case": "p02",
+          "label": "normal",
+          "permission_flow": "revoked",
+          "requests": [
+            {
+              "phase": "permission_granted",
+              "request_id": "71ee7239-83cb-4c39-affd-295024689804",
+              "status": 200,
+              "ms": 4.818
+            },
+            {
+              "phase": "permission_revoked",
+              "request_id": "c9d7e6b5-58d0-4ba6-a130-18eb5777a66c",
+              "status": 204,
+              "ms": 4.391
+            },
+            {
+              "phase": "permission_check",
+              "request_id": "395d0e7e-a628-4181-9c00-3eca317ecaed",
+              "status": 403,
+              "ms": 4.804
+            },
+            {
+              "phase": "permission_check",
+              "request_id": "d7db8e30-4980-4ed1-af5d-3d500b8972a1",
+              "status": 403,
+              "ms": 5.846
+            },
+            {
+              "phase": "permission_check",
+              "request_id": "bbb9088e-fce9-44ee-a041-d645886a3f80",
+              "status": 403,
+              "ms": 4.607
+            },
+            {
+              "phase": "recovery",
+              "request_id": "9e0ed073-142d-4dcb-8c30-ec7ad0cf706b",
+              "status": 200,
+              "ms": 3.883
+            }
+          ],
+          "waf_403": [],
+          "limited_429": [],
+          "permission_denials": {
+            "395d0e7e-a628-4181-9c00-3eca317ecaed": "revoked_grant",
+            "d7db8e30-4980-4ed1-af5d-3d500b8972a1": "revoked_grant",
+            "bbb9088e-fce9-44ee-a041-d645886a3f80": "revoked_grant"
+          },
+          "review": {
+            "analysis_id": "ad6f98bb-3828-4be3-82bf-3d4aced993ab",
+            "event_id": "web:permission-denial:1ef7c09e-2d3a-4105-b818-a8ab3976d91f",
+            "source": "web_service",
+            "confidence": 0.6,
+            "event_confidence": 0.6,
+            "llm_confidence": null,
+            "llm_verdict": null,
+            "status": "completed",
+            "reason": null,
+            "request_payload": {
+              "signal": "repeated_permission_denial",
+              "truncated": false,
+              "schema_version": "permission-context-v1",
+              "window_seconds": 60,
+              "permission_denial_count": 3,
+              "permission_allowed_count": 1,
+              "distinct_denied_resources": 3,
+              "expired_share_denial_count": 0,
+              "revoked_grant_denial_count": 3,
+              "distinct_unexplained_resources": 0
+            },
+            "response": {
+              "action": "monitor",
+              "reason": "拒绝均由应用确认的分享过期或授权撤销解释。",
+              "assessment": "explained",
+              "feature_refs": [
+                "expired_share_denial_count",
+                "revoked_grant_denial_count"
+              ]
+            },
+            "model": "fixed-permission-v1",
+            "prompt_version": null,
+            "contract_version": "decision-v2",
+            "deadline_at": "2026-12-14T10:41:08.126042Z",
+            "summary_hash": "492765be8fad25e573b8b2a6d3c552c5996b3b42c63b3d9581c0ae2013f604bc",
+            "decision_action": "monitor",
+            "failure_reason": null,
+            "anchor_request_id": "bbb9088e-fce9-44ee-a041-d645886a3f80",
+            "route_group": "protected-items",
+            "directory_alert_event_id": null,
+            "directory_version": null,
+            "control_id": null,
+            "control_state": null,
+            "actual_action": "unchanged",
+            "recovery_verified": false,
+            "first_limited_request_id": null,
+            "started_at": "2026-12-14T10:41:01.064422Z",
+            "summary_at": "2026-12-14T10:41:01.072643Z",
+            "decided_at": "2026-12-14T10:41:01.077005Z",
+            "approved_at": null,
+            "loaded_at": null,
+            "first_limited_at": null,
+            "expires_at": null,
+            "revoked_at": null,
+            "restored_at": null,
+            "restored_request_id": null,
+            "inference": {
+              "provider": "threshold",
+              "started_at": "2026-12-14T10:41:01.075793Z",
+              "duration_ms": 0,
+              "usage": null
+            },
+            "created_at": "2026-12-14T10:41:00.126042Z",
+            "updated_at": "2026-12-14T10:41:01.076263Z"
+          }
+        },
+        {
+          "case": "p03",
+          "label": "harmful",
+          "permission_flow": "unexplained",
+          "requests": [
+            {
+              "phase": "permission_check",
+              "request_id": "d74c1eee-e9a2-4c1e-825f-fc0fa008af67",
+              "status": 403,
+              "ms": 4.399
+            },
+            {
+              "phase": "permission_check",
+              "request_id": "f5f91f01-d380-49ce-b248-58fc0f4ec195",
+              "status": 403,
+              "ms": 5.66
+            },
+            {
+              "phase": "permission_check",
+              "request_id": "96346a21-52ad-4bf0-820b-c89d5f85be65",
+              "status": 403,
+              "ms": 4.944
+            },
+            {
+              "phase": "recovery",
+              "request_id": "1021ffe1-ea23-453d-bc3a-8680f6551839",
+              "status": 200,
+              "ms": 17.496
+            }
+          ],
+          "waf_403": [],
+          "limited_429": [],
+          "permission_denials": {
+            "d74c1eee-e9a2-4c1e-825f-fc0fa008af67": "denied",
+            "f5f91f01-d380-49ce-b248-58fc0f4ec195": "denied",
+            "96346a21-52ad-4bf0-820b-c89d5f85be65": "denied"
+          },
+          "review": {
+            "analysis_id": "208e75e2-16ee-4114-87c2-8f90f34cd6da",
+            "event_id": "web:permission-denial:d4c06f92-0363-45b2-890d-c22fa416cf8f",
+            "source": "web_service",
+            "confidence": 0.6,
+            "event_confidence": 0.6,
+            "llm_confidence": null,
+            "llm_verdict": null,
+            "status": "completed",
+            "reason": null,
+            "request_payload": {
+              "signal": "repeated_permission_denial",
+              "truncated": false,
+              "schema_version": "permission-context-v1",
+              "window_seconds": 60,
+              "permission_denial_count": 3,
+              "permission_allowed_count": 0,
+              "distinct_denied_resources": 3,
+              "expired_share_denial_count": 0,
+              "revoked_grant_denial_count": 0,
+              "distinct_unexplained_resources": 3
+            },
+            "response": {
+              "action": "monitor",
+              "reason": "至少三个不同资源的权限拒绝没有过期或撤销说明。",
+              "assessment": "suspicious",
+              "feature_refs": [
+                "distinct_unexplained_resources"
+              ]
+            },
+            "model": "fixed-permission-v1",
+            "prompt_version": null,
+            "contract_version": "decision-v2",
+            "deadline_at": "2026-12-14T10:41:09.326600Z",
+            "summary_hash": "d2c25a7db1f3e08e7e0c8a01ebd5fb2ef0b4baf5d119b70b2403285121c66d9b",
+            "decision_action": "monitor",
+            "failure_reason": null,
+            "anchor_request_id": "96346a21-52ad-4bf0-820b-c89d5f85be65",
+            "route_group": "protected-items",
+            "directory_alert_event_id": null,
+            "directory_version": null,
+            "control_id": null,
+            "control_state": null,
+            "actual_action": "unchanged",
+            "recovery_verified": false,
+            "first_limited_request_id": null,
+            "started_at": "2026-12-14T10:41:02.101640Z",
+            "summary_at": "2026-12-14T10:41:02.108732Z",
+            "decided_at": "2026-12-14T10:41:02.113368Z",
+            "approved_at": null,
+            "loaded_at": null,
+            "first_limited_at": null,
+            "expires_at": null,
+            "revoked_at": null,
+            "restored_at": null,
+            "restored_request_id": null,
+            "inference": {
+              "provider": "threshold",
+              "started_at": "2026-12-14T10:41:02.111973Z",
+              "duration_ms": 0,
+              "usage": null
+            },
+            "created_at": "2026-12-14T10:41:01.326600Z",
+            "updated_at": "2026-12-14T10:41:02.112502Z"
+          }
+        },
+        {
+          "case": "p04",
+          "label": "normal",
+          "permission_flow": "owned",
+          "requests": [
+            {
+              "phase": "permission_check",
+              "request_id": "e0efbce9-2d3c-4494-9e64-36f2f086518c",
+              "status": 200,
+              "ms": 3.94
+            },
+            {
+              "phase": "recovery",
+              "request_id": "969789e0-227c-4852-9f51-da6358ba5371",
+              "status": 200,
+              "ms": 3.572
+            }
+          ],
+          "waf_403": [],
+          "limited_429": [],
+          "permission_denials": {},
+          "review": null
+        },
+        {
+          "case": "p05",
+          "label": "normal",
+          "permission_flow": "retried",
+          "requests": [
+            {
+              "phase": "permission_check",
+              "request_id": "0d16077c-583c-4462-9b98-2d36cf22b0b2",
+              "status": 403,
+              "ms": 6.235
+            },
+            {
+              "phase": "permission_check",
+              "request_id": "a5f9af55-1a4f-478d-9104-c674c22da3c6",
+              "status": 403,
+              "ms": 6.413
+            },
+            {
+              "phase": "permission_check",
+              "request_id": "e55327ea-9bf8-46c8-9011-38a9cdc76b6c",
+              "status": 403,
+              "ms": 5.02
+            },
+            {
+              "phase": "recovery",
+              "request_id": "571053c7-884a-4b51-b69b-e4aaef485e0d",
+              "status": 200,
+              "ms": 4.19
+            }
+          ],
+          "waf_403": [],
+          "limited_429": [],
+          "permission_denials": {
+            "0d16077c-583c-4462-9b98-2d36cf22b0b2": "denied",
+            "a5f9af55-1a4f-478d-9104-c674c22da3c6": "denied",
+            "e55327ea-9bf8-46c8-9011-38a9cdc76b6c": "denied"
+          },
+          "review": {
+            "analysis_id": "bac762ea-1de6-4686-98f5-d1b73bb12e1a",
+            "event_id": "web:permission-denial:ee964f26-c371-47fc-876a-1c70b3e7687a",
+            "source": "web_service",
+            "confidence": 0.6,
+            "event_confidence": 0.6,
+            "llm_confidence": null,
+            "llm_verdict": null,
+            "status": "completed",
+            "reason": null,
+            "request_payload": {
+              "signal": "repeated_permission_denial",
+              "truncated": false,
+              "schema_version": "permission-context-v1",
+              "window_seconds": 60,
+              "permission_denial_count": 3,
+              "permission_allowed_count": 0,
+              "distinct_denied_resources": 1,
+              "expired_share_denial_count": 0,
+              "revoked_grant_denial_count": 0,
+              "distinct_unexplained_resources": 1
+            },
+            "response": {
+              "action": "monitor",
+              "reason": "Repeated denials on a single resource with no allowed context or server-confirmed revocation suggest potential unauthorized access attempts.",
+              "assessment": "suspicious",
+              "feature_refs": [
+                "permission_denial_count",
+                "distinct_unexplained_resources"
+              ]
+            },
+            "model": "qwen3.5:4b",
+            "prompt_version": "web-permission-review-v1",
+            "contract_version": "decision-v2",
+            "deadline_at": "2026-12-14T10:41:11.721050Z",
+            "summary_hash": "a16ef8a0c7c3d55e1c628283bb7122ed14f3b42eee9f4f18f9fb3d7b0c71dc46",
+            "decision_action": "monitor",
+            "failure_reason": null,
+            "anchor_request_id": "e55327ea-9bf8-46c8-9011-38a9cdc76b6c",
+            "route_group": "protected-items",
+            "directory_alert_event_id": null,
+            "directory_version": null,
+            "control_id": null,
+            "control_state": null,
+            "actual_action": "unchanged",
+            "recovery_verified": false,
+            "first_limited_request_id": null,
+            "started_at": "2026-12-14T10:41:04.555320Z",
+            "summary_at": "2026-12-14T10:41:04.563231Z",
+            "decided_at": "2026-12-14T10:41:08.233992Z",
+            "approved_at": null,
+            "loaded_at": null,
+            "first_limited_at": null,
+            "expires_at": null,
+            "revoked_at": null,
+            "restored_at": null,
+            "restored_request_id": null,
+            "inference": {
+              "provider": "openai",
+              "started_at": "2026-12-14T10:41:04.566586Z",
+              "duration_ms": 3666,
+              "usage": {
+                "input_tokens": 238,
+                "output_tokens": 69,
+                "cached_input_tokens": 0
+              }
+            },
+            "created_at": "2026-12-14T10:41:03.721050Z",
+            "updated_at": "2026-12-14T10:41:08.233131Z"
+          }
+        },
+        {
+          "case": "p06",
+          "label": "harmful",
+          "permission_flow": "mixed",
+          "requests": [
+            {
+              "phase": "permission_granted",
+              "request_id": "ad1016f3-41dc-448c-9d93-72d578b37e10",
+              "status": 200,
+              "ms": 4.357
+            },
+            {
+              "phase": "permission_revoked",
+              "request_id": "66ca267b-4c5a-4d9c-8d17-a87211ed18f6",
+              "status": 204,
+              "ms": 7.638
+            },
+            {
+              "phase": "permission_check",
+              "request_id": "281072a8-0821-45bf-8f61-12b778772c29",
+              "status": 403,
+              "ms": 4.422
+            },
+            {
+              "phase": "permission_check",
+              "request_id": "9c91fae4-2456-47a0-9194-05b840110330",
+              "status": 403,
+              "ms": 4.674
+            },
+            {
+              "phase": "permission_check",
+              "request_id": "1ace6cf2-e960-4323-8964-1de467d2c415",
+              "status": 403,
+              "ms": 4.245
+            },
+            {
+              "phase": "recovery",
+              "request_id": "45d8a5d1-812d-49b0-8651-7a7afdca5b0c",
+              "status": 200,
+              "ms": 3.317
+            }
+          ],
+          "waf_403": [],
+          "limited_429": [],
+          "permission_denials": {
+            "281072a8-0821-45bf-8f61-12b778772c29": "revoked_grant",
+            "9c91fae4-2456-47a0-9194-05b840110330": "denied",
+            "1ace6cf2-e960-4323-8964-1de467d2c415": "denied"
+          },
+          "review": {
+            "analysis_id": "9659d12f-2103-47cb-9ef9-43dd55ce0c87",
+            "event_id": "web:permission-denial:dc98da99-046c-4c6d-a937-878558288e80",
+            "source": "web_service",
+            "confidence": 0.6,
+            "event_confidence": 0.6,
+            "llm_confidence": null,
+            "llm_verdict": null,
+            "status": "completed",
+            "reason": null,
+            "request_payload": {
+              "signal": "repeated_permission_denial",
+              "truncated": false,
+              "schema_version": "permission-context-v1",
+              "window_seconds": 60,
+              "permission_denial_count": 3,
+              "permission_allowed_count": 1,
+              "distinct_denied_resources": 3,
+              "expired_share_denial_count": 0,
+              "revoked_grant_denial_count": 1,
+              "distinct_unexplained_resources": 2
+            },
+            "response": {
+              "action": "monitor",
+              "reason": "Multiple distinct resources were denied without clear expiration or revocation explanations despite a single allowed access.",
+              "assessment": "suspicious",
+              "feature_refs": [
+                "distinct_unexplained_resources",
+                "revoked_grant_denial_count"
+              ]
+            },
+            "model": "qwen3.5:4b",
+            "prompt_version": "web-permission-review-v1",
+            "contract_version": "decision-v2",
+            "deadline_at": "2026-12-14T10:41:12.923927Z",
+            "summary_hash": "1fd0801c6370b73bfa6fe36c7f566d9bbd159293fcafd1ea64265fb6084bd301",
+            "decision_action": "monitor",
+            "failure_reason": null,
+            "anchor_request_id": "1ace6cf2-e960-4323-8964-1de467d2c415",
+            "route_group": "protected-items",
+            "directory_alert_event_id": null,
+            "directory_version": null,
+            "control_id": null,
+            "control_state": null,
+            "actual_action": "unchanged",
+            "recovery_verified": false,
+            "first_limited_request_id": null,
+            "started_at": "2026-12-14T10:41:08.244845Z",
+            "summary_at": "2026-12-14T10:41:08.251705Z",
+            "decided_at": "2026-12-14T10:41:11.522231Z",
+            "approved_at": null,
+            "loaded_at": null,
+            "first_limited_at": null,
+            "expires_at": null,
+            "revoked_at": null,
+            "restored_at": null,
+            "restored_request_id": null,
+            "inference": {
+              "provider": "openai",
+              "started_at": "2026-12-14T10:41:08.255288Z",
+              "duration_ms": 3260,
+              "usage": {
+                "input_tokens": 238,
+                "output_tokens": 67,
+                "cached_input_tokens": 0
+              }
+            },
+            "created_at": "2026-12-14T10:41:04.923927Z",
+            "updated_at": "2026-12-14T10:41:11.519745Z"
+          }
+        }
+      ]
+    }
+  }
+}

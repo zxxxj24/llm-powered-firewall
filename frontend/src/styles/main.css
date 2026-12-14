@@ -1,27 +1,32 @@
 :root {
-  --sidebar-bg: #0b1220;
-  --sidebar-bg-soft: #111b2e;
-  --sidebar-text: #94a3b8;
-  --sidebar-text-strong: #e2e8f0;
-  --content-bg: #f4f6fb;
+  --sidebar-bg: #f5f6f8;
+  --sidebar-text: #263638;
+  --sidebar-text-strong: #131d20;
+  --content-bg: #f5f6f8;
   --panel-bg: #ffffff;
-  --border: #e5eaf2;
-  --text: #0f172a;
-  --muted: #64748b;
-  --primary: #2563eb;
-  --primary-soft: #eff6ff;
+  --border: #e7eced;
+  --text: #152326;
+  --muted: #5e7173;
+  --primary: #008284;
+  --primary-soft: #eaf8f7;
   --success: #16a34a;
   --danger: #dc2626;
   --warning: #d97706;
-  --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
-  --radius: 14px;
+  --shadow: 0 5px 18px rgba(22, 52, 57, 0.047);
+  --radius: 10px;
 
-  --el-color-primary: #2563eb;
+  --el-color-primary: #008284;
+  --el-color-primary-light-3: #38a6a6;
+  --el-color-primary-light-5: #74c0c0;
+  --el-color-primary-light-7: #b1dddd;
+  --el-color-primary-light-8: #c9e9e9;
+  --el-color-primary-light-9: #eaf8f7;
+  --el-color-primary-dark-2: #00696b;
   --el-color-success: #16a34a;
   --el-color-danger: #dc2626;
   --el-color-warning: #d97706;
   --el-border-radius-base: 8px;
-  --el-font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+  --el-font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
     "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
 }
 
@@ -80,27 +85,27 @@ a {
   top: 0;
   display: flex;
   flex-direction: column;
-  width: 248px;
+  width: 216px;
   height: 100vh;
   flex-shrink: 0;
-  background:
-    radial-gradient(circle at 10% 0%, rgba(37, 99, 235, 0.28), transparent 42%),
-    linear-gradient(180deg, var(--sidebar-bg), #080e19 100%);
+  background: var(--sidebar-bg);
   color: var(--sidebar-text);
-  padding: 22px 16px 16px;
-  border-right: 1px solid rgba(148, 163, 184, 0.12);
+  padding: 14px 14px 18px;
+  overflow-y: auto;
 }
 
 .brand {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 4px 8px 22px;
+  min-height: 49px;
+  padding: 0 8px;
+  margin-bottom: 15px;
 }
 
 .brand-logo {
-  width: 38px;
-  height: 38px;
+  width: 31px;
+  height: 31px;
 }
 
 .brand-text {
@@ -112,8 +117,9 @@ a {
 .brand-name {
   color: var(--sidebar-text-strong);
   font-weight: 700;
-  font-size: 15px;
-  letter-spacing: 0.02em;
+  font-size: 17px;
+  letter-spacing: -0.025em;
+  white-space: nowrap;
 }
 
 .brand-sub {
@@ -126,7 +132,7 @@ a {
 .nav {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
 }
 
 .nav-caption {
@@ -145,23 +151,25 @@ a {
 .nav-item {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
-  border-radius: 9px;
+  gap: 12px;
+  min-height: 49px;
+  padding: 9px 14px;
+  border-radius: 8px;
   color: var(--sidebar-text);
   font-size: 13.5px;
   transition: background 0.16s ease, color 0.16s ease;
 }
 
 .nav-item:hover {
-  background: rgba(148, 163, 184, 0.1);
+  background: #e9f3f2;
   color: var(--sidebar-text-strong);
 }
 
 .nav-item.router-link-exact-active {
-  background: linear-gradient(90deg, rgba(37, 99, 235, 0.34), rgba(37, 99, 235, 0.12));
+  background: var(--primary);
   color: #ffffff;
-  box-shadow: inset 2px 0 0 #38bdf8;
+  box-shadow: 0 8px 22px rgba(0, 130, 132, 0.22);
+  font-weight: 650;
 }
 
 .nav-item .el-icon {
@@ -193,8 +201,7 @@ a {
   align-items: center;
   gap: 9px;
   margin-top: auto;
-  padding: 14px 10px 4px;
-  border-top: 1px solid rgba(148, 163, 184, 0.14);
+  padding: 15px 8px 4px;
   font-size: 11.5px;
 }
 
@@ -210,8 +217,10 @@ a {
 }
 
 .sidebar-footer span {
-  color: #64748b;
+  color: var(--muted);
 }
+
+.version-pill { padding: 4px 10px; background: #fff; border-radius: 30px; box-shadow: var(--shadow); }
 
 .status-dot {
   width: 8px;
@@ -248,17 +257,14 @@ a {
   align-items: center;
   justify-content: space-between;
   gap: 20px;
-  min-height: 86px;
-  padding: 18px 34px;
-  background: rgba(255, 255, 255, 0.92);
-  border-bottom: 1px solid var(--border);
-  backdrop-filter: blur(8px);
+  min-height: 76px;
+  padding: 14px 24px 14px 6px;
 }
 
 .topbar-title h1 {
-  margin: 0 0 4px;
-  font-size: 21px;
-  font-weight: 700;
+  margin: 0;
+  font-size: 20px;
+  font-weight: 650;
   letter-spacing: -0.01em;
 }
 
@@ -282,12 +288,18 @@ a {
 .topbar-date {
   color: var(--muted);
   font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: #fff;
+  border-radius: 22px;
+  padding: 8px 12px;
+  box-shadow: var(--shadow);
 }
 
 .content {
   width: 100%;
-  max-width: 1500px;
-  padding: 26px 34px 40px;
+  padding: 2px 24px 38px 6px;
   overflow-x: hidden;
 }
 

@@ -32,9 +32,13 @@ class AnalysisRequestRead(ApiModel):
     decision_action: str | None = None
     failure_reason: str | None = None
     anchor_request_id: UUID | None = None
+    route_group: str | None = None
+    directory_alert_event_id: str | None = None
+    directory_version: str | None = None
     control_id: UUID | None = None
     control_state: str | None = None
     actual_action: Literal["rate_limit", "unchanged"] | None = None
+    recovery_verified: bool = False
     first_limited_request_id: UUID | None = None
     started_at: datetime | None = None
     summary_at: datetime | None = None

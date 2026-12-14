@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import datetime
+from typing import Literal
 
 from pydantic import Field
 
@@ -18,3 +19,22 @@ class OverviewStats(ApiModel):
     by_source: dict[str, int] = Field(default_factory=dict)
     recent_events: list[EventRead]
     generated_at: datetime
+
+
+class ThreatBucket(ApiModel):
+    starts_at: datetime
+    ends_at: datetime
+    attacks: int
+    behavioral_alerts: int
+    waf_rejections: int
+
+
+class ThreatActivity(ApiModel):
+    window: Literal["24h", "7d", "30d"]
+    starts_at: datetime
+    generated_at: datetime
+    buckets: list[ThreatBucket]
+    attack_types: dict[str, int]
+    attack_sources: dict[str, int]
+    total_events: int
+    high_severity_attacks: int

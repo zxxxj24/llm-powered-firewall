@@ -521,7 +521,7 @@ _CRS_SEVERITY_RE = re.compile(r'\[severity "([^"]*)"\]')
 _SEVERITY_MAP = {"critical": 9, "error": 7, "warning": 5, "notice": 3}
 
 
-def _attack_type_from_rules(rule_ids: list[str]) -> str | None:
+def coraza_attack_type(rule_ids: list[str]) -> str | None:
     ids = {rule_id for rule_id in rule_ids if rule_id != "949110"}
     for prefix, attack_type in (
         ("942", "sql_injection"),
@@ -646,7 +646,7 @@ def build_coraza_event(
 
     # The anomaly-evaluation rule is a consequence; prefer a concrete
     # application-attack rule when one is present.
-    attack_type = _attack_type_from_rules(rule_ids)
+    attack_type = coraza_attack_type(rule_ids)
 
     if interrupted:
         outcome = "blocked"
