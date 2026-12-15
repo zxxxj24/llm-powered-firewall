@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 from backend.models.analysis import AnalysisRequest
 from backend.models.security_event import SecurityEvent
 from backend.models.service_control import ServiceObservation
+from backend.policy.web_governance import matching_exception
 from backend.schemas.service_controls import HandledObservation
 from backend.schemas.web_review import CONTRACT, PERSISTENT_TARGET_MS
 
@@ -79,13 +80,32 @@ def enqueue(
     signal = "repeated_permission_denial" if permission_denial else (
         "repeated_not_found" if session_id else "unattributed_not_found"
     )
+    if permission_denial:
+        exception_signal = "repeated_permission_denial"
+    elif prefix == "web:repeated-target:":
+        exception_signal = "repeated_target"
+    else:
+        exception_signal = "repeated_not_found"
+    exception = matching_exception(db, service_id, exception_signal, recent, now)
+    if exception is not None:
+        db.add(SecurityEvent(
+            event_id=event_id, event_time=anchor_at, source="web_service",
+            event_type="behavior_anomaly", protocol="HTTP", severity=2, label="unknown",
+            action="observe", verdict="unknown", confidence=0.6, event_confidence=0.6,
+            analysis_status="not_required", decision_route="record",
+            normalized_data={
+                "signal": signal, "review_mode": mode,
+                "suppressed_by_exception": str(exception.exception_id),
+            },
+        ))
+        return
     status = "queued" if session_id is not None else "skipped"
     db.add(SecurityEvent(
         event_id=event_id, event_time=anchor_at, source="web_service",
         event_type="behavior_anomaly", protocol="HTTP", severity=3, label="unknown",
         action="alert", verdict="unknown", confidence=0.6, event_confidence=0.6,
         analysis_status=status, decision_route="llm_review",
-        normalized_data={"signal": signal, "review_mode": "shadow" if permission_denial else mode},
+        normalized_data={"signal": signal, "review_mode": mode},
     ))
     db.add(AnalysisRequest(
         event_id=event_id, source="web_service", status=status,

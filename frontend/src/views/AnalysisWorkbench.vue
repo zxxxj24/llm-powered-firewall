@@ -50,6 +50,30 @@
               </template>
             </el-table-column>
           </el-table>
+          <h4>临时误报例外</h4>
+          <p class="comparison-note">
+            运营确认误报后创建，只作用于同服务、同信号和同路由；到期或撤销后自动失效。
+          </p>
+          <el-empty v-if="!exceptions.length && !controlsBusy" description="暂无生效中的临时例外" :image-size="70" />
+          <el-table v-else :data="exceptions" stripe row-key="exception_id">
+            <el-table-column label="范围" min-width="260">
+              <template #default="{ row }">
+                {{ row.signal }} · {{ row.route_group }}
+                <template v-if="row.referrer_kind"> · {{ row.referrer_kind }}</template>
+                <template v-if="row.automation_kind"> · {{ row.automation_kind }}</template>
+              </template>
+            </el-table-column>
+            <el-table-column label="原因" prop="reason" min-width="200" />
+            <el-table-column label="创建人" prop="created_by" min-width="100" />
+            <el-table-column label="到期" min-width="165">
+              <template #default="{ row }">{{ date(row.expires_at) }}</template>
+            </el-table-column>
+            <el-table-column label="操作" width="90">
+              <template #default="{ row }">
+                <el-button link type="danger" @click="revokeException(row)">撤销</el-button>
+              </template>
+            </el-table-column>
+          </el-table>
         </section>
       </el-tab-pane>
       <el-tab-pane label="处置记录" name="reviews">
@@ -71,7 +95,8 @@
                       row.request_payload ? '重复访问缺失资源' : 'Web 会话告警' }}</strong>
                     <span class="review-status">{{ label(row.status) }}</span>
                   </span>
-                  <span class="review-row-meta">{{ date(row.created_at) }} · {{ row.model || '会话观测' }}</span>
+                  <span class="review-row-meta">{{ date(row.created_at) }} · {{ row.model || '会话观测' }} ·
+                    风险 {{ row.risk_score ?? '—' }}</span>
                 </button>
               </li>
             </ul>
@@ -103,9 +128,24 @@
                 <div><dt>策略中心决定</dt><dd>{{ label(detail.decision_action) }}</dd></div>
                 <div><dt>控制状态</dt><dd>{{ label(detail.control_state) }}</dd></div>
                 <div v-if="detail.response?.assessment"><dt>影子判定</dt><dd>{{ label(detail.response.assessment) }}</dd></div>
+                <div><dt>风险分</dt><dd>{{ detail.risk_score ?? '—' }} · {{ label(detail.risk_band) }}</dd></div>
               </dl>
               <p v-if="detail.response?.reason" class="review-reason">{{ detail.response.reason }}</p>
               <p v-if="detail.failure_reason" class="review-reason review-note">{{ label(detail.failure_reason) }}</p>
+              <div class="feedback-row">
+                <el-button v-if="!detail.feedback" type="warning" plain :loading="feedbackBusy"
+                  @click="markFalsePositive">标记误报并创建例外</el-button>
+                <span v-else class="text-muted">
+                  运营反馈：{{ label(detail.feedback.disposition) }} · {{ detail.feedback.reason }}
+                  <template v-if="detail.feedback.exception_expires_at">
+                    · 例外至 {{ date(detail.feedback.exception_expires_at) }}
+                  </template>
+                </span>
+              </div>
+              <details v-if="detail.risk_factors" class="risk-details">
+                <summary>风险因素</summary>
+                <pre class="mono review-id">{{ riskDetails(detail.risk_factors) }}</pre>
+              </details>
               <p v-if="detail.directory_alert_event_id" class="text-muted">
                 <a :href="eventUrl(detail.directory_alert_event_id)" target="_blank" rel="noopener">
                   查看目录坏链告警 {{ detail.directory_version }}
@@ -213,24 +253,71 @@
           <el-alert v-if="reportError" :title="reportError" type="error" :closable="false" />
           <el-empty v-else-if="!report && !reportBusy" description="暂无已归档的对照实验" :image-size="80" />
           <template v-else-if="report">
+            <el-alert v-if="report.acceptance" :title="acceptanceText" :type="report.acceptance.meets_target ? 'success' : 'warning'"
+              :closable="false" class="comparison-acceptance" />
+            <template v-if="report.run_mode?.includes('enforce')">
+              <h4 class="comparison-subhead">实际执行结果（enforce，目标端 429 已核验）</h4>
+              <p class="comparison-note">本次固定频率限速关闭，仅执行 LLM 权限限速；固定频率拟限速见影子表。</p>
+              <el-table :data="comparisonRows" stripe>
+                <el-table-column prop="name" label="实验组" min-width="145" />
+                <el-table-column label="实际拦截/限速坏会话" min-width="165">
+                  <template #default="{ row }">{{ row.harmful_controlled }} / {{ row.harmful_sessions }}</template>
+                </el-table-column>
+                <el-table-column prop="additional_harmful" label="较仅 WAF 新增" min-width="120" />
+                <el-table-column label="误限正常会话" min-width="125">
+                  <template #default="{ row }">{{ row.normal_rate_limited }} / {{ row.normal_sessions }}</template>
+                </el-table-column>
+                <el-table-column label="请求 p95" min-width="100">
+                  <template #default="{ row }">{{ ms(row.request_p95_ms) }}</template>
+                </el-table-column>
+                <el-table-column label="研判 p95" min-width="100">
+                  <template #default="{ row }">{{ ms(row.review_p95_ms) }}</template>
+                </el-table-column>
+              </el-table>
+              <h4 v-if="report.arms.llm.shadow_findings" class="comparison-subhead">
+                影子发现（{{ report.arms.llm.shadow_findings.decidable ? '可观测子集验收' : '检测口径' }}）
+              </h4>
+            </template>
             <el-table v-if="report.arms.llm.shadow_findings" :data="comparisonRows" stripe>
               <el-table-column prop="name" label="实验组" min-width="145" />
               <el-table-column label="标出有害" min-width="105">
-                <template #default="{ row }">{{ row.shadow?.harmful_marked.length }} / {{ row.harmful_sessions }}</template>
+                <template #default="{ row }">{{ row.detection?.harmful_marked.length }} / {{ row.detection?.harmful_sessions }}</template>
               </el-table-column>
               <el-table-column label="漏标" min-width="75">
-                <template #default="{ row }">{{ row.shadow?.harmful_missed.length }}</template>
+                <template #default="{ row }">{{ row.detection?.harmful_missed.length }}</template>
               </el-table-column>
               <el-table-column label="正常误标" min-width="105">
-                <template #default="{ row }">{{ row.shadow?.normal_marked.length }} / {{ row.normal_sessions }}</template>
+                <template #default="{ row }">{{ row.detection?.normal_marked.length }} / {{ row.detection?.normal_sessions }}</template>
               </el-table-column>
               <el-table-column label="正常拟限速" min-width="105">
-                <template #default="{ row }">{{ row.normalProposals }} / {{ row.normal_sessions }}</template>
+                <template #default="{ row }">{{ row.normalProposals }} / {{ row.detection?.normal_sessions }}</template>
               </el-table-column>
               <el-table-column label="研判 p95" min-width="100">
                 <template #default="{ row }">{{ ms(row.review_p95_ms) }}</template>
               </el-table-column>
             </el-table>
+            <p v-if="report.arms.llm.shadow_findings?.decidable" class="text-muted comparison-foot">
+              验收只使用可判定子集；{{ report.arms.llm.shadow_findings.undecidable?.sessions }} 个同观测会话单列，
+              产品仍会处理并保留输出，但不计入检出率和误报率。
+            </p>
+            <template v-if="comparisonRows.some(row => row.ambiguous)">
+              <h4 class="comparison-subhead">不可判定样本（单列，不计入验收）</h4>
+              <p class="comparison-note">
+                {{ report.undecidable_pairs?.map(pair => `${pair.normal} / ${pair.harmful}`).join('；') || '同观测正负样本对' }}
+              </p>
+              <el-table :data="comparisonRows" stripe>
+                <el-table-column prop="name" label="实验组" min-width="145" />
+                <el-table-column label="不可判定会话" min-width="110">
+                  <template #default="{ row }">{{ row.ambiguous?.sessions }}</template>
+                </el-table-column>
+                <el-table-column label="原始正常被标出" min-width="125">
+                  <template #default="{ row }">{{ row.ambiguous?.normal_marked.length }} / {{ row.ambiguous?.normal_sessions }}</template>
+                </el-table-column>
+                <el-table-column label="原始有害被标出" min-width="125">
+                  <template #default="{ row }">{{ row.ambiguous?.harmful_marked.length }} / {{ row.ambiguous?.harmful_sessions }}</template>
+                </el-table-column>
+              </el-table>
+            </template>
             <el-table v-else :data="comparisonRows" stripe>
               <el-table-column prop="name" label="实验组" min-width="142" />
               <el-table-column label="处置有害会话" min-width="120">
@@ -260,7 +347,7 @@
               模型调用 {{ report.arms.llm.metrics.model_calls ?? report.arms.llm.metrics.cloud_calls }} 次 ·
               超时 {{ report.arms.llm.metrics.model_timeouts ?? report.arms.llm.metrics.cloud_timeouts }} 次 ·
               输入 {{ report.arms.llm.shadow_findings.model_input_tokens }} / 输出 {{ report.arms.llm.shadow_findings.model_output_tokens }} tokens。
-              拟限速是影子结果。
+              {{ report.run_mode?.includes('enforce') ? '实际执行结果见上表；下表是检测口径。' : '拟限速是影子结果。' }}
             </p>
             <p v-else class="text-muted comparison-foot">
               模型调用 {{ report.arms.llm.metrics.cloud_calls }} 次 · 超时 {{ report.arms.llm.metrics.cloud_timeouts }} 次 ·
@@ -280,16 +367,18 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { Refresh } from '@element-plus/icons-vue'
+import { ElMessage, ElMessageBox } from 'element-plus'
 import { useRoute, useRouter } from 'vue-router'
 
-import { getComparisonReport, getWebReview, listWebReviews } from '@/api/analysis'
-import type { ComparisonReport, WebReview } from '@/api/analysis'
+import { getComparisonReport, getWebReview, listWebReviews, recordReviewFeedback } from '@/api/analysis'
+import type { ComparisonReport, ShadowScope, WebReview } from '@/api/analysis'
 import { apiBaseUrl, getApiErrorMessage } from '@/api/client'
 import ProtectedServicePanel from './ProtectedServicePanel.vue'
 import ReviewRequestTable from './ReviewRequestTable.vue'
 import WebEvidenceDrawer from './WebEvidenceDrawer.vue'
 import {
-  getReviewEvidence, listEvidenceControls, listWafRejections, type ControlEvidenceRow, type ReviewEvidence, type WafRejectionRow,
+  getReviewEvidence, listEvidenceControls, listWafRejections, listWebExceptions, revokeWebException,
+  type ControlEvidenceRow, type ReviewEvidence, type WafRejectionRow, type WebExceptionRow,
 } from '@/api/webEvidence'
 
 const route = useRoute()
@@ -301,6 +390,7 @@ const tab = ref(route.query.view === 'comparison' ? 'comparison' :
 const protectedService = ref<InstanceType<typeof ProtectedServicePanel> | null>(null)
 const controls = ref<ControlEvidenceRow[]>([])
 const wafRejections = ref<WafRejectionRow[]>([])
+const exceptions = ref<WebExceptionRow[]>([])
 const controlsBusy = ref(false)
 const controlsError = ref('')
 const evidenceSelection = ref<{ kind: 'review' | 'control' | 'request'; id: string; requestId?: string } | null>(null)
@@ -313,6 +403,7 @@ const page = ref(1)
 const total = ref(0)
 const busy = ref(false)
 const detailBusy = ref(false)
+const feedbackBusy = ref(false)
 const reportBusy = ref(false)
 const listError = ref('')
 const detailError = ref('')
@@ -340,6 +431,9 @@ const names: Record<string, string> = {
   shadow_mode: '影子模式', existing_control: '已有控制', stale_evidence: '证据过期',
   evidence_binding_failed: '证据绑定未通过', challenge_unavailable: '挑战尚未启用',
   deadline_exceeded: '超过任务截止时间', attempts_exhausted: '已达到领取次数上限',
+  below_risk_threshold: '风险低于阈值，仅记录',
+  low: '低', medium: '中', high: '高',
+  false_positive: '误报', true_positive: '确认有效',
 }
 function label(value?: string | null) {
   return value ? names[value] || value : '—'
@@ -351,6 +445,35 @@ function date(value: string) { return clock.format(new Date(value)) }
 function ms(value: number | null) { return value === null ? '—' : `${value.toFixed(1)} ms` }
 function usd(value: number) { return `$${value === 0 ? '0' : value.toFixed(6)}` }
 function eventUrl(id: string) { return `${apiBaseUrl.replace(/\/$/, '')}/events/${encodeURIComponent(id)}` }
+function riskDetails(value: Record<string, unknown> | null) {
+  return value ? JSON.stringify(value, null, 2) : ''
+}
+
+async function markFalsePositive() {
+  const row = detail.value
+  if (!row) return
+  feedbackBusy.value = true
+  try {
+    const result = await ElMessageBox.prompt(
+      '请填写误报原因；系统会创建同服务、同信号、同路由的临时例外。',
+      '标记误报',
+      {
+        confirmButtonText: '创建例外',
+        cancelButtonText: '取消',
+        inputType: 'textarea',
+        inputPlaceholder: '例如：已知外部坏链、健康检查或合法批处理',
+        inputValidator: (value: string) => Boolean(value?.trim()) || '请输入原因',
+      },
+    )
+    await recordReviewFeedback(row.analysis_id, { reason: result.value.trim(), operator: 'workbench' })
+    ElMessage.success('已记录误报并创建临时例外')
+    await Promise.all([loadDetail(row.analysis_id), loadList(false)])
+  } catch (error) {
+    if (error !== 'cancel' && error !== 'close') ElMessage.error(getApiErrorMessage(error))
+  } finally {
+    feedbackBusy.value = false
+  }
+}
 
 const timeline = computed(() => {
   const row = detail.value
@@ -371,12 +494,33 @@ const timeline = computed(() => {
   ].flatMap(entry => entry.at ? [{ ...entry, at: entry.at }] : [])
     .sort((a, b) => Date.parse(a.at) - Date.parse(b.at))
 })
+const acceptanceText = computed(() => {
+  const acceptance = report.value?.acceptance
+  if (!acceptance) return ''
+  const scope = report.value?.arms.llm.shadow_findings?.undecidable
+  const detection = `${(acceptance.detection_rate * 100).toFixed(1)}%`
+  const falsePositive = `${(acceptance.false_positive_rate * 100).toFixed(1)}%`
+  return `可观测子集验收：检出率 ${detection} / 误报率 ${falsePositive}；` +
+    `目标 ≥${(acceptance.target_detection_rate * 100).toFixed(0)}% / ≤${(acceptance.target_false_positive_rate * 100).toFixed(0)}%；` +
+    `${acceptance.meets_target ? '通过' : '未通过'}。${scope?.sessions ?? 0} 个不可判定会话单列。`
+})
 const comparisonRows = computed(() => {
   const data = report.value
   return data ? (['waf', 'threshold', 'llm'] as const).map(arm => {
     const { metrics, shadow_findings: shadow } = data.arms[arm]
     const proposals = new Set([...(shadow?.fixed_rate_limit_proposals ?? []), ...(shadow?.review_rate_limit_proposals ?? [])])
-    return { ...metrics, shadow, normalProposals: shadow?.normal_marked.filter(id => proposals.has(id)).length ?? 0,
+    const detection: ShadowScope | null = shadow?.decidable ?? (shadow ? {
+      sessions: metrics.sessions,
+      harmful_sessions: metrics.harmful_sessions,
+      normal_sessions: metrics.normal_sessions,
+      harmful_marked: shadow.harmful_marked,
+      harmful_missed: shadow.harmful_missed,
+      normal_marked: shadow.normal_marked,
+      scored: false,
+    } : null)
+    const normalMarked = detection?.normal_marked ?? []
+    return { ...metrics, shadow, detection, ambiguous: shadow?.undecidable ?? null,
+      normalProposals: normalMarked.filter(id => proposals.has(id)).length,
       name: shadow && arm === 'llm' ? '完整 Web 系统' : names[arm] }
   }) : []
 })
@@ -446,13 +590,30 @@ async function loadControls() {
   controlsBusy.value = true
   controlsError.value = ''
   try {
-    const [cases, rejections] = await Promise.all([listEvidenceControls(), listWafRejections()])
+    const [cases, rejections, activeExceptions] = await Promise.all([
+      listEvidenceControls(), listWafRejections(), listWebExceptions(),
+    ])
     controls.value = cases
     wafRejections.value = rejections
+    exceptions.value = activeExceptions
   } catch (error) {
     controlsError.value = getApiErrorMessage(error)
   } finally {
     controlsBusy.value = false
+  }
+}
+async function revokeException(row: WebExceptionRow) {
+  try {
+    await ElMessageBox.confirm(
+      `撤销后，${row.signal} / ${row.route_group} 的临时例外立即失效。`,
+      '撤销临时例外',
+      { confirmButtonText: '撤销', cancelButtonText: '取消', type: 'warning' },
+    )
+    await revokeWebException(row.exception_id)
+    ElMessage.success('临时例外已撤销')
+    await loadControls()
+  } catch (error) {
+    if (error !== 'cancel' && error !== 'close') ElMessage.error(getApiErrorMessage(error))
   }
 }
 function openEvidence(kind: 'review' | 'control' | 'request', id: string, requestId?: string) {
@@ -497,6 +658,13 @@ h4 { margin: 20px 0 10px; }
 .timeline time { color: var(--muted); }
 .timeline code { display: block; margin-top: 4px; color: var(--muted); }
 .comparison-panel a { color: var(--primary); }
+.comparison-acceptance { margin-bottom: 14px; }
+.feedback-row { margin: 10px 0; }
+.risk-details { margin: 8px 0 14px; color: var(--muted); }
+.risk-details summary { cursor: pointer; }
+.risk-details pre { white-space: pre-wrap; word-break: break-word; }
+.comparison-subhead { margin: 18px 0 8px; color: var(--muted); font-size: 12px; font-weight: 600; }
+.comparison-note { margin: 0 0 10px; color: var(--muted); font-size: 12px; }
 .comparison-foot { line-height: 1.7; }
 @media (max-width: 1100px) {
   .review-grid { grid-template-columns: minmax(0, 1fr); }

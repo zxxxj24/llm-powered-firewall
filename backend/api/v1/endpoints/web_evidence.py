@@ -1,3 +1,4 @@
+from datetime import datetime, timezone
 from uuid import UUID
 
 from fastapi import APIRouter, Query, Response
@@ -7,12 +8,15 @@ from backend.api.deps import DbSession
 from backend.core.config import get_settings
 from backend.core.exceptions import AppError
 from backend.models.service_control import ServiceControl
+from backend.models.web_governance import WebException
 from backend.models.web_waf import WebIngressReceipt, WebWafTransaction
 from backend.policy.web_evidence import control_evidence, request_evidence, review_evidence
+from backend.policy.web_governance import revoke_exception
 from backend.realtime.web_waf import read_operator_http_audit
 from backend.schemas.web_evidence import (
     ControlEvidence, ControlEvidenceRow, RequestEvidence, ReviewEvidence, WafRejectionRow,
 )
+from backend.schemas.web_governance import WebExceptionRead
 
 router = APIRouter(prefix="/web-evidence", tags=["web-evidence"])
 
@@ -68,6 +72,29 @@ def get_request(request_id: UUID, db: DbSession, response: Response):
             if evidence.operator_http_audit is not None:
                 evidence.operator_audit_status = "available"
     return evidence
+
+
+@router.get("/exceptions", response_model=list[WebExceptionRead])
+def exceptions(db: DbSession, active: bool = Query(default=True)):
+    now = datetime.now(timezone.utc)
+    query = select(WebException).where(WebException.service_id == service_scope())
+    if active:
+        query = query.where(WebException.expires_at > now, WebException.revoked_at.is_(None))
+    rows = db.scalars(
+        query.order_by(WebException.created_at.desc(), WebException.exception_id).limit(100)
+    )
+    return [WebExceptionRead.model_validate(row) for row in rows]
+
+
+@router.post("/exceptions/{exception_id}/revoke", response_model=WebExceptionRead)
+def revoke(exception_id: UUID, db: DbSession):
+    now = datetime.now(timezone.utc)
+    with db.begin():
+        exception = revoke_exception(db, service_scope(), exception_id, now)
+        if exception is None:
+            raise AppError("Exception not found or already revoked", code="exception_not_found", status_code=404)
+        result = WebExceptionRead.model_validate(exception)
+    return result
 
 
 @router.get("/waf-rejections", response_model=list[WafRejectionRow])

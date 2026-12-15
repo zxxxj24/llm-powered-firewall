@@ -4,6 +4,8 @@ services:
   policy-center:
     environment:
       WEB_REVIEW_MODE: ${WEB_REVIEW_MODE:-shadow}
+      WEB_REVIEW_MIN_RISK: ${WEB_REVIEW_MIN_RISK:-50}
+      WEB_EXCEPTION_TTL_SECONDS: ${WEB_EXCEPTION_TTL_SECONDS:-3600}
 
   review-worker:
     build: ../../backend
@@ -23,6 +25,8 @@ services:
       WEB_REVIEW_OPENAI_REASONING_EFFORT: ${WEB_REVIEW_OPENAI_REASONING_EFFORT:-}
       WEB_REVIEW_MODEL_TIMEOUT: ${WEB_REVIEW_MODEL_TIMEOUT:-4}
       WEB_REVIEW_STUB_DELAY: ${WEB_REVIEW_STUB_DELAY:-1.5}
+      WEB_REVIEW_MIN_RISK: ${WEB_REVIEW_MIN_RISK:-50}
+      WEB_EXCEPTION_TTL_SECONDS: ${WEB_EXCEPTION_TTL_SECONDS:-3600}
     depends_on:
       policy-center:
         condition: service_healthy

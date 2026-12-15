@@ -8,6 +8,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from secrets import token_bytes
 from typing import Annotated
+from urllib.parse import urlsplit
 from uuid import UUID
 
 import httpx
@@ -27,6 +28,17 @@ PROFILE_ROUTES = ("catalog", "reports")
 
 def link_key(path: str) -> str:
     return hmac.digest(app.state.session_secret, path.encode(), "sha256").hex()
+
+
+def referrer_kind(request: Request) -> str:
+    raw = request.headers.get("referer")
+    if not raw:
+        return "none"
+    host = (urlsplit(raw).hostname or "").lower()
+    if not host:
+        return "none"
+    own = (request.headers.get("host") or request.url.hostname or "").split(":", 1)[0].lower()
+    return "internal" if host in {own, "localhost", "127.0.0.1", "::1"} else "external"
 
 
 @asynccontextmanager
@@ -147,6 +159,7 @@ async def resource_not_found(
         background.add_task(
             guard.observe, session_id, x_request_id, handled_at, 404, link_key(path), route_group="resources",
             missing_resource_state="retired" if path in RETIRED_RESOURCES else "unlisted",
+            referrer_kind=referrer_kind(request),
         )
     return {"request_id": str(x_request_id)}
 

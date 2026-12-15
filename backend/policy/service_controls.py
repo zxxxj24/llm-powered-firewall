@@ -20,7 +20,31 @@ from backend.schemas.web_evidence import ApprovalEvidence
 WINDOW = timedelta(seconds=10)
 THRESHOLD = 6
 MIN_SUCCESS_SPAN = timedelta(seconds=5)
+ROUTE_BASELINE_WINDOW = timedelta(minutes=14)
+ROUTE_BASELINE_ROW_BUDGET = 5000
+MIN_BASELINE_PEERS = 3
 OPEN_STATES = ("approved", "active")
+
+ROUTE_SUCCESS_BASELINE = text("""
+    WITH sampled AS MATERIALIZED (
+        SELECT session_id, handled_at
+        FROM service_observations
+        WHERE service_id = :service_id AND route_group = :route_group
+          AND session_id IS NOT NULL AND session_id <> :session_id
+          AND permission_decision IS NULL AND NOT profile_only
+          AND status_code BETWEEN 200 AND 299
+          AND handled_at > :history_start AND handled_at <= :history_end
+        ORDER BY handled_at DESC, observation_id
+        LIMIT :scan_limit
+    ), per_session AS (
+        SELECT session_id, count(*) AS requests
+        FROM sampled
+        GROUP BY session_id, date_bin('10 seconds', handled_at, TIMESTAMPTZ '2000-01-01')
+    )
+    SELECT count(DISTINCT session_id) AS peer_count,
+           coalesce(percentile_disc(0.95) WITHIN GROUP (ORDER BY requests), 0) AS p95
+    FROM per_session
+""")
 
 
 def record_directory_publication(db: Session, service_id: str, publication: PublishedDirectory) -> None:
@@ -59,7 +83,7 @@ def record_handled_request(
         session_id = observation.session_id
         if (
             not deterministic_limits or session_id is None or observation.permission_decision is not None
-            or not 200 <= observation.status_code <= 299
+            or observation.automation_kind is not None or not 200 <= observation.status_code <= 299
         ):
             return None
         blocked_reason, cutoff = authorization_window(
@@ -75,6 +99,12 @@ def record_handled_request(
         count = len(request_ids)
         if count != THRESHOLD:
             return None
+        if observation.route_group is not None:
+            peers, p95 = route_success_baseline(
+                db, service_id, observation.route_group, session_id, now,
+            )
+            if peers >= MIN_BASELINE_PEERS and p95 >= THRESHOLD and count <= p95:
+                return None
 
         return approve(
             db, service_id=service_id, session_id=session_id, observation_id=observation.observation_id,
@@ -113,6 +143,19 @@ def recent_success_request_ids(
     if len(rows) < THRESHOLD or rows[0].handled_at - rows[-1].handled_at < MIN_SUCCESS_SPAN:
         return []
     return [row.request_id for row in rows]
+
+
+def route_success_baseline(
+    db: Session, service_id: str, route_group: str, session_id: UUID, now: datetime,
+) -> tuple[int, int]:
+    """Return (peer sessions, p95 successes per 10s) excluding the live window."""
+    history_end = now - WINDOW
+    row = db.execute(ROUTE_SUCCESS_BASELINE, {
+        "service_id": service_id, "route_group": route_group, "session_id": session_id,
+        "history_start": history_end - ROUTE_BASELINE_WINDOW, "history_end": history_end,
+        "scan_limit": ROUTE_BASELINE_ROW_BUDGET,
+    }).mappings().one()
+    return int(row["peer_count"]), int(row["p95"])
 
 
 def lock_subject(db: Session, service_id: str, session_id: UUID | None) -> None:

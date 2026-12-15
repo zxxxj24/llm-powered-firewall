@@ -13,6 +13,7 @@ from backend.models.security_event import SecurityEvent
 from backend.models.service_control import ServiceObservation
 from backend.policy.service_controls import approve, authorization_window, lock_subject
 from backend.policy.web_alerts import CONTEXT_WINDOW, directory_alert_id
+from backend.policy.web_risk import assess_risk, load_context
 from backend.schemas.web_evidence import ApprovalEvidence
 from backend.schemas.web_review import (
     CONTRACT, STORED_SUMMARY, InferenceRead, PermissionFinding, PermissionSummary,
@@ -105,7 +106,7 @@ def _claim_expired(job: AnalysisRequest, claim: Claim, now: datetime) -> bool:
     )
 
 
-def prepare(db: Session, claim: Claim, service_id: str) -> StoredWebSummary | None:
+def prepare(db: Session, claim: Claim, service_id: str, min_risk: int = 0) -> StoredWebSummary | None:
     with db.begin():
         job = _locked_claim(db, claim)
         now = db.scalar(select(func.clock_timestamp()))
@@ -129,8 +130,27 @@ def prepare(db: Session, claim: Claim, service_id: str) -> StoredWebSummary | No
                 return None
         else:
             summary = STORED_SUMMARY.validate_python(job.request_payload)
+            cutoff = anchor.handled_at - CONTEXT_WINDOW
+            snapshot_at = job.summary_at or db.scalar(select(func.clock_timestamp()))
         if not summary.eligible():
             _resolve(db, job, "skipped", "monitor", "insufficient_evidence")
+            return None
+        risk = assess_risk(summary, load_context(db, anchor, cutoff, snapshot_at))
+        job.risk_score = risk.score
+        job.risk_band = risk.band
+        job.risk_factors = risk.factors
+        if min_risk and risk.score < min_risk:
+            _resolve(db, job, "skipped", "monitor", "below_risk_threshold")
+            event = db.scalar(select(SecurityEvent).where(SecurityEvent.event_id == job.event_id))
+            if event is not None:
+                event.action = "observe"
+                event.decision_route = "record"
+                event.severity = 2
+                event.normalized_data = {
+                    **(event.normalized_data or {}),
+                    "risk_score": risk.score, "risk_band": risk.band,
+                    "suppressed_by_risk": True,
+                }
             return None
         return summary
 
@@ -175,17 +195,82 @@ def finish(
         if isinstance(summary, PermissionSummary):
             if summary.digest() != job.summary_hash:
                 _resolve(db, job, "failed", "monitor", "evidence_binding_failed")
-            elif not isinstance(recommendation, PermissionFinding):
+                return True
+            if not isinstance(recommendation, PermissionFinding):
                 _resolve(db, job, "failed", "monitor", "invalid_model_output")
-            elif recommendation.assessment == "suspicious" and summary.distinct_unexplained_resources < 2:
+                return True
+            if recommendation.assessment == "suspicious" and summary.distinct_unexplained_resources < 2:
                 job.response = recommendation.model_copy(update={
                     "assessment": "inconclusive", "reason": "不足两个不同的无解释拒绝资源，继续观察。",
                     "feature_refs": ["distinct_unexplained_resources"],
                 }).model_dump()
                 _resolve(db, job, "completed", "monitor", "missing_independent_evidence")
-            else:
+                return True
+            if recommendation.action != "rate_limit":
                 job.response = recommendation.model_dump()
                 _resolve(db, job, "completed", "monitor", None)
+                return True
+
+            job.response = recommendation.model_dump()
+            if (
+                summary.schema_version != "permission-context-v2"
+                or recommendation.assessment != "suspicious"
+                or summary.permission_denial_count < 3
+                or summary.distinct_unexplained_resources < 2
+                or "distinct_unexplained_resources" not in recommendation.feature_refs
+            ):
+                _resolve(db, job, "completed", "monitor", "missing_independent_evidence")
+                return True
+            event = db.scalar(select(SecurityEvent).where(SecurityEvent.event_id == job.event_id))
+            if mode != "enforce" or not event or (event.normalized_data or {}).get("review_mode") != "enforce":
+                _resolve(db, job, "completed", "monitor", "shadow_mode")
+                return True
+            anchor = db.get(ServiceObservation, job.anchor_observation_id)
+            if (
+                anchor is None or anchor.service_id != service_id or anchor.session_id is None
+                or job.event_id != f"web:permission-denial:{anchor.observation_id}"
+            ):
+                _resolve(db, job, "skipped", "monitor", "untrusted_session")
+                return True
+            if job.summary_at is None:
+                _resolve(db, job, "completed", "monitor", "evidence_binding_failed")
+                return True
+            lock_subject(db, service_id, anchor.session_id)
+            now = db.scalar(select(func.clock_timestamp()))
+            if _claim_expired(job, claim, now):
+                db.rollback()
+                return False
+            blocked, cutoff = authorization_window(
+                db, service_id, anchor.session_id, now, anchor.handled_at, now - CONTEXT_WINDOW,
+            )
+            if blocked is not None:
+                _resolve(db, job, "completed", "monitor", blocked)
+                return True
+            verified, _, verified_fields = summarize(db, anchor, cutoff, job.summary_at)
+            now = db.scalar(select(func.clock_timestamp()))
+            if _claim_expired(job, claim, now):
+                db.rollback()
+                return False
+            if (
+                not isinstance(verified, PermissionSummary)
+                or not verified.eligible()
+                or verified.permission_denial_count < 3
+                or verified.distinct_unexplained_resources < 2
+            ):
+                _resolve(db, job, "completed", "monitor", "insufficient_evidence")
+                return True
+            approve(
+                db, service_id=service_id, session_id=anchor.session_id, observation_id=anchor.observation_id,
+                count=verified.distinct_unexplained_resources, now=now, ttl_seconds=ttl_seconds,
+                review_id=job.analysis_id,
+                approval_evidence=ApprovalEvidence(
+                    method="verified_permission_review", window_start=cutoff,
+                    evidence_request_ids=verified_fields["distinct_unexplained_resources"]["request_ids"],
+                    checks=["trusted_session", "summary_hash", "no_existing_control",
+                            "recomputed_permission_denials", "two_distinct_unexplained_resources"],
+                ),
+            )
+            _resolve(db, job, "completed", "rate_limit", None)
             return True
         if isinstance(summary, WebBehaviorSummary):
             if summary.digest() != job.summary_hash or not summary.eligible():

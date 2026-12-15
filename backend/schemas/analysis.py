@@ -7,6 +7,7 @@ from uuid import UUID
 from pydantic import Field
 
 from backend.schemas.common import ApiModel
+from backend.schemas.web_governance import ReviewFeedbackRead
 from backend.schemas.web_review import InferenceRead
 
 AnalysisStatus = Literal["queued", "processing", "completed", "failed", "skipped"]
@@ -51,6 +52,10 @@ class AnalysisRequestRead(ApiModel):
     restored_at: datetime | None = None
     restored_request_id: UUID | None = None
     inference: InferenceRead | None = None
+    risk_score: int | None = Field(default=None, ge=0, le=100)
+    risk_band: Literal["low", "medium", "high"] | None = None
+    risk_factors: dict[str, Any] | None = None
+    feedback: ReviewFeedbackRead | None = None
     created_at: datetime
     updated_at: datetime
 

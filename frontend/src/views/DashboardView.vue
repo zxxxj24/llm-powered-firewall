@@ -35,15 +35,6 @@
       <EventTriageTable :events="stats?.recent_events || []" @open="eventId = $event" />
     </section>
 
-    <section v-if="stats" class="panel">
-      <div class="panel-heading"><div><h3>严重程度分布</h3><p>全部事件 · 严重度 0–10</p></div></div>
-      <div class="severity-bands">
-        <div v-for="level in severity" :key="level.score" :title="'严重度 ' + level.score + ' · ' + level.count + ' 条'">
-          <strong>{{ level.count }}</strong>
-          <span class="severity-pill" :class="severityClass(level.score)">{{ level.score }}</span>
-        </div>
-      </div>
-    </section>
     <p v-if="stats" class="data-footnote">最近刷新 {{ formatTime(stats.generated_at) }}</p>
     <EventInvestigationDrawer :event-id="eventId" @close="eventId = null" />
   </div>
@@ -60,7 +51,7 @@ import type { HealthResponse, OverviewStats, ReadyResponse, ThreatActivity, Thre
 import EventInvestigationDrawer from './EventInvestigationDrawer.vue'
 import EventTriageTable from './EventTriageTable.vue'
 import ThreatActivityPanel from './ThreatActivityPanel.vue'
-import { formatTime, severityClass } from './eventPresentation'
+import { formatTime } from './eventPresentation'
 
 const stats = ref<OverviewStats | null>(null)
 const health = ref<HealthResponse | null>(null)
@@ -97,9 +88,6 @@ const groups = computed<{ label: string; items: Metric[] }[]>(() => [
 function sum(metric: 'attacks' | 'behavioral_alerts' | 'waf_rejections') {
   return activity.value?.buckets.reduce((total, row) => total + row[metric], 0) ?? '—'
 }
-
-const severity = computed(() => Array.from({ length: 11 }, (_, score) =>
-  ({ score, count: stats.value?.by_severity[String(score)] || 0 })))
 
 async function loadOverview() {
   busy.value = true
@@ -168,8 +156,6 @@ onMounted(refresh)
 .metric-icon.orange { color: #9e5408; background: #fff1df; }
 .metric-icon.rose { color: #b72f4a; background: #fdeaf0; }
 #recent-events:focus { outline: none; }
-.severity-bands { display: grid; grid-template-columns: repeat(11, minmax(34px, 1fr)); gap: 6px; overflow-x: auto; }
-.severity-bands div { display: grid; justify-items: center; gap: 5px; font-variant-numeric: tabular-nums; }
 @media (max-width: 1000px) {
   .metrics-grid { grid-template-columns: 1fr 1fr; }
   .metric-group:first-child { grid-column: 1 / -1; }

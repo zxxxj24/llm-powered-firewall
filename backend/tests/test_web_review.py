@@ -17,7 +17,10 @@ from backend.models.service_control import DirectoryPublication, ServiceControl
 from backend.policy.service_controls import record_directory_publication, record_handled_request
 from backend.policy.web_review import claim_one, finish, prepare
 from backend.schemas.service_controls import HandledObservation, PublishedDirectory
-from backend.schemas.web_review import LegacyWebSummary, PermissionFinding, PermissionSummary, WebRecommendation
+from backend.schemas.web_review import (
+    LegacyWebSummary, PermissionFinding, PermissionSummary, PermissionSummaryV2, WebBehaviorSummary,
+    WebRecommendation,
+)
 
 SERVICE = "web-test"
 
@@ -50,6 +53,20 @@ def test_threshold_uses_the_same_summary_and_provider_usage_is_typed():
     usage = read_usage({"usage": {"prompt_tokens": 120, "completion_tokens": 30, "prompt_cache_hit_tokens": 40}})
     assert usage.cached_input_tokens == 40
     assert read_usage({"usage": {"prompt_tokens": 20, "completion_tokens": 30, "prompt_cache_hit_tokens": 40}}) is None
+
+
+def test_persistent_unlisted_target_uses_the_measured_boundary():
+    summary = WebBehaviorSummary(
+        observed_count=4, not_found_count=4, distinct_not_found_paths=1, success_count=0,
+        truncated=False, waf_coverage="complete", waf_no_match_count=4, waf_matched_count=0,
+        waf_unknown_count=0, waf_rule_ids=[], served_link_404_count=0, unknown_link_404_count=4,
+        retired_404_count=0, unlisted_404_count=4, distinct_unlisted_paths=1,
+        unlisted_span_ms=9_692,
+    )
+    assert summary.persistent_target() and summary.eligible()
+    finding = asyncio.run(FixedThreshold().analyze(summary)).recommendation
+    assert finding.assessment == "suspicious"
+    assert not summary.model_copy(update={"unlisted_span_ms": 8_999}).eligible()
 
 
 def test_fixed_summary_is_bounded_to_service_session_and_anchor(db):
@@ -250,7 +267,7 @@ def test_permission_worker_sends_only_unresolved_summary_to_deepseek(db, monkeyp
         body = json.loads(request.content)
         assert body["model"] == "deepseek-flash"
         assert body["thinking"] == {"type": "disabled"} and "tools" not in body
-        summary = PermissionSummary.model_validate_json(body["messages"][1]["content"])
+        summary = PermissionSummaryV2.model_validate_json(body["messages"][1]["content"])
         assert summary.distinct_unexplained_resources == 2 and summary.revoked_grant_denial_count == 1
         calls.append(summary.digest())
         finding = PermissionFinding(
@@ -323,6 +340,81 @@ def test_permission_policy_downgrades_a_single_resource_suspicion(db):
     job = db.get(AnalysisRequest, lease.analysis_id)
     assert job.response["assessment"] == "inconclusive"
     assert job.failure_reason == "missing_independent_evidence"
+
+
+def mixed_permission_session(db, when):
+    session = uuid4()
+    for index, decision in enumerate(("revoked_grant", "denied", "denied")):
+        observe_permission(db, session, index, decision, when + timedelta(milliseconds=index))
+    return session
+
+
+def test_permission_rate_limit_requires_enforce_and_two_unexplained_resources(db):
+    session = mixed_permission_session(db, datetime.now(timezone.utc) - timedelta(seconds=1))
+    lease = claim_one(db, SERVICE)
+    assert prepare(db, lease, SERVICE).distinct_unexplained_resources == 2
+    finding = PermissionFinding(
+        action="rate_limit", assessment="suspicious", reason="Two unexplained resources.",
+        feature_refs=["distinct_unexplained_resources"],
+    )
+    assert finish(db, lease, SERVICE, "enforce", 600, recommendation=finding)
+    job = db.get(AnalysisRequest, lease.analysis_id)
+    assert job.status == "completed" and job.decision_action == "rate_limit"
+    assert job.response["action"] == "rate_limit" and job.failure_reason is None
+    control, = db.scalars(select(ServiceControl)).all()
+    assert control.state == "approved" and control.session_id == session
+    assert control.review_id == lease.analysis_id and control.evidence_count == 2
+    assert control.approval_evidence["method"] == "verified_permission_review"
+    assert len(control.approval_evidence["evidence_request_ids"]) == 2
+
+
+def test_permission_rate_limit_is_not_applied_in_shadow_mode(db):
+    session = mixed_permission_session(db, datetime.now(timezone.utc) - timedelta(seconds=1))
+    lease = claim_one(db, SERVICE)
+    prepare(db, lease, SERVICE)
+    finding = PermissionFinding(
+        action="rate_limit", assessment="suspicious", reason="Two unexplained resources.",
+        feature_refs=["distinct_unexplained_resources"],
+    )
+    assert finish(db, lease, SERVICE, "shadow", 600, recommendation=finding)
+    job = db.get(AnalysisRequest, lease.analysis_id)
+    assert job.status == "completed" and job.decision_action == "monitor"
+    assert job.response["action"] == "rate_limit" and job.failure_reason == "shadow_mode"
+    assert db.scalars(select(ServiceControl)).all() == []
+
+
+def test_permission_rate_limit_requires_the_evidence_reference(db):
+    session = mixed_permission_session(db, datetime.now(timezone.utc) - timedelta(seconds=1))
+    lease = claim_one(db, SERVICE)
+    prepare(db, lease, SERVICE)
+    finding = PermissionFinding(
+        action="rate_limit", assessment="suspicious", reason="Two unexplained resources.",
+        feature_refs=["permission_denial_count"],
+    )
+    assert finish(db, lease, SERVICE, "enforce", 600, recommendation=finding)
+    job = db.get(AnalysisRequest, lease.analysis_id)
+    assert job.status == "completed" and job.decision_action == "monitor"
+    assert job.failure_reason == "missing_independent_evidence"
+    assert db.scalars(select(ServiceControl)).all() == []
+
+
+def test_permission_legacy_summary_cannot_create_a_control(db):
+    session = mixed_permission_session(db, datetime.now(timezone.utc) - timedelta(seconds=1))
+    lease = claim_one(db, SERVICE)
+    summary = prepare(db, lease, SERVICE)
+    legacy = PermissionSummary(**summary.model_dump(exclude={"schema_version"}))
+    with db.begin():
+        job = db.get(AnalysisRequest, lease.analysis_id)
+        job.request_payload = legacy.model_dump()
+        job.summary_hash = legacy.digest()
+    finding = PermissionFinding(
+        action="rate_limit", assessment="suspicious", reason="Two unexplained resources.",
+        feature_refs=["distinct_unexplained_resources"],
+    )
+    assert finish(db, lease, SERVICE, "enforce", 600, recommendation=finding)
+    job = db.get(AnalysisRequest, lease.analysis_id)
+    assert job.decision_action == "monitor" and job.failure_reason == "missing_independent_evidence"
+    assert db.scalars(select(ServiceControl)).all() == []
 
 
 def test_404_with_no_positive_behavior_signal_finishes_without_model(db):

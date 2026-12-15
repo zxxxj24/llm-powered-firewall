@@ -3,7 +3,7 @@
 from datetime import datetime
 from uuid import UUID, uuid4
 
-from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Index, String, false, func, text
+from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Index, Integer, String, false, func, text
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -23,6 +23,11 @@ class ServiceObservation(Base):
     permission_decision: Mapped[str | None] = mapped_column(String(16))
     route_group: Mapped[str | None] = mapped_column(String(64))
     missing_resource_state: Mapped[str | None] = mapped_column(String(12))
+    # Service-reported context.  These are independent evidence only; they do
+    # not authorize a control and are never used to bypass WAF inspection.
+    automation_kind: Mapped[str | None] = mapped_column(String(32))
+    referrer_kind: Mapped[str | None] = mapped_column(String(16))
+    resource_units: Mapped[int | None] = mapped_column(Integer)
     profile_only: Mapped[bool] = mapped_column(server_default=false())
     ingested_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
@@ -31,8 +36,17 @@ class ServiceObservation(Base):
         Index("ix_service_observations_request", "service_id", "request_id"),
         Index("ix_service_observations_routes", "service_id", "handled_at",
               postgresql_where=text("route_group IS NOT NULL")),
+        Index("ix_service_observations_route_window", "service_id", "route_group", "handled_at",
+              postgresql_where=text("route_group IS NOT NULL")),
         CheckConstraint("NOT profile_only OR (route_group IS NOT NULL AND permission_decision IS NULL)",
                         name="ck_service_observation_profile"),
+        CheckConstraint("automation_kind IS NULL OR automation_kind IN "
+                        "('health_check', 'monitor', 'integration_test')",
+                        name="ck_service_observation_automation"),
+        CheckConstraint("referrer_kind IS NULL OR referrer_kind IN ('external', 'internal', 'none')",
+                        name="ck_service_observation_referrer"),
+        CheckConstraint("resource_units IS NULL OR (resource_units >= 0 AND resource_units <= 1000000)",
+                        name="ck_service_observation_resource_units"),
         CheckConstraint("missing_resource_state IS NULL OR (status_code = 404 AND path_key IS NOT NULL "
                         "AND missing_resource_state IN ('retired', 'unlisted') AND NOT profile_only)",
                         name="ck_missing_resource_state"),

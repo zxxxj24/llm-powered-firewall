@@ -1,0 +1,1002 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Security UI Reference Board — 安全运营 / 威胁分析 / 防御产品</title>
+  <style>
+    :root {
+      --bg: #0a0d10;
+      --surface: #10151a;
+      --surface-2: #141b21;
+      --border: #1e2a33;
+      --border-strong: #2b3c47;
+      --text: #e8eef3;
+      --muted: #8c9ba7;
+      --faint: #5c6b76;
+      --lime: #b8ff3f;
+      --teal: #3ee6d0;
+      --blue: #6ea8ff;
+      --amber: #ffb84d;
+      --red: #ff5f5f;
+      --radius: 16px;
+      --mono: "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      --sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 15px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    img { max-width: 100%; }
+    ::selection { background: var(--lime); color: #0a0d10; }
+    .container { width: min(1240px, calc(100% - 48px)); margin: 0 auto; }
+
+    /* ---------------- Hero ---------------- */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: 28px 0 76px;
+      border-bottom: 1px solid var(--border);
+      background:
+        radial-gradient(900px 520px at 72% 18%, rgba(62, 230, 208, .10), transparent 60%),
+        radial-gradient(760px 480px at 88% 62%, rgba(110, 168, 255, .11), transparent 62%),
+        #0a0d10;
+    }
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, .035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, .035) 1px, transparent 1px);
+      background-size: 56px 56px;
+      -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,.85), transparent 82%);
+      mask-image: linear-gradient(to bottom, rgba(0,0,0,.85), transparent 82%);
+      pointer-events: none;
+    }
+    .hero .container { position: relative; z-index: 1; }
+    .topline {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .topline .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--lime);
+      box-shadow: 0 0 14px var(--lime);
+    }
+    .topline .slash { color: var(--faint); }
+    .topline-right { margin-left: auto; color: var(--faint); }
+    h1 {
+      margin: 58px 0 0;
+      font-size: clamp(52px, 9vw, 110px);
+      line-height: .88;
+      letter-spacing: -.055em;
+      font-weight: 800;
+    }
+    .h1-main { display: block; }
+    .h1-outline {
+      display: block;
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(232, 238, 243, .34);
+      padding-bottom: 6px;
+    }
+    .hero-lede {
+      margin: 28px 0 0;
+      max-width: 640px;
+      color: #aab7c1;
+      font-size: 16px;
+      line-height: 1.75;
+    }
+    .hero-stats {
+      display: flex;
+      gap: 42px;
+      max-width: 720px;
+      margin-top: 40px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+    }
+    .hero-stats strong {
+      display: block;
+      font-size: 28px;
+      letter-spacing: -.03em;
+      font-variant-numeric: tabular-nums;
+    }
+    .hero-stats span {
+      display: block;
+      margin-top: 2px;
+      color: var(--faint);
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 18px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      font-weight: 650;
+      font-size: 14px;
+      transition: transform .18s ease, background .18s ease, border-color .18s ease, color .18s ease;
+    }
+    .btn-primary { background: var(--lime); color: #0a0d10; }
+    .btn-primary:hover { background: #cbff6b; transform: translateY(-1px); }
+    .btn-ghost { border-color: var(--border-strong); color: var(--text); }
+    .btn-ghost:hover { border-color: var(--lime); color: var(--lime); }
+
+    /* ---------------- Sections ---------------- */
+    section { padding: 58px 0 0; }
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+    .eyebrow {
+      margin-bottom: 8px;
+      color: var(--teal);
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+    .section-head h2 {
+      margin: 0;
+      font-size: clamp(26px, 3vw, 36px);
+      line-height: 1.1;
+      letter-spacing: -.03em;
+    }
+    .section-head p {
+      margin: 0;
+      max-width: 480px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    /* ---------------- Picks ---------------- */
+    .pick-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .pick {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      min-height: 156px;
+      padding: 18px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: linear-gradient(180deg, rgba(255,255,255,.025), transparent), var(--surface);
+      transition: transform .2s ease, border-color .2s ease;
+    }
+    .pick::after {
+      content: "";
+      position: absolute;
+      right: -24px;
+      bottom: -34px;
+      width: 118px;
+      height: 118px;
+      background: radial-gradient(circle, rgba(184, 255, 63, .13), transparent 65%);
+      pointer-events: none;
+    }
+    .pick:hover { transform: translateY(-2px); border-color: rgba(184, 255, 63, .35); }
+    .pick-num { color: var(--lime); font-family: var(--mono); font-size: 12px; letter-spacing: .1em; }
+    .pick-title { display: block; font-size: 16px; font-weight: 650; letter-spacing: -.01em; }
+    .pick-desc { display: block; margin-top: 6px; color: var(--muted); font-size: 13px; line-height: 1.55; }
+    .pick-arrow { position: absolute; top: 16px; right: 16px; color: var(--faint); font-family: var(--mono); }
+
+    /* ---------------- Filters ---------------- */
+    .board-head { padding-top: 58px; }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 20px; }
+    .filter {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 13px;
+      cursor: pointer;
+      transition: color .18s ease, border-color .18s ease, background .18s ease;
+    }
+    .filter span { color: var(--faint); font-family: var(--mono); font-size: 11px; }
+    .filter:hover { border-color: var(--border-strong); color: var(--text); }
+    .filter.is-active { background: var(--text); color: #0a0d10; border-color: var(--text); }
+    .filter.is-active span { color: rgba(10, 13, 16, .55); }
+
+    /* ---------------- Masonry cards ---------------- */
+    .grid { columns: 3 300px; column-gap: 18px; }
+    .card {
+      break-inside: avoid;
+      -webkit-column-break-inside: avoid;
+      page-break-inside: avoid;
+      display: block;
+      margin: 0 0 18px;
+      overflow: hidden;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+    }
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: var(--border-strong);
+      box-shadow: 0 20px 45px rgba(0, 0, 0, .38);
+    }
+    .card:focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; }
+    .shot { position: relative; background: #080b0e; }
+    .shot img { display: block; width: 100%; height: auto; }
+    .shot .badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 8px;
+      border: 1px solid rgba(255, 255, 255, .12);
+      border-radius: 999px;
+      background: rgba(6, 9, 12, .78);
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
+      color: #dfe8ee;
+      font-family: var(--mono);
+      font-size: 9px;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+    .shot .open {
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      padding: 4px 8px;
+      border: 1px solid rgba(255, 255, 255, .14);
+      border-radius: 6px;
+      background: rgba(6, 9, 12, .78);
+      color: var(--lime);
+      font-family: var(--mono);
+      font-size: 10px;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity .18s ease, transform .18s ease;
+    }
+    .card:hover .shot .open { opacity: 1; transform: translateY(0); }
+    .card-body { padding: 16px; }
+    .kicker {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 8px;
+      color: var(--teal);
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+    .kicker::before {
+      content: "";
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 0 10px currentColor;
+    }
+    .card[data-cat="brand"] .kicker { color: var(--blue); }
+    .card[data-cat="concept"] .kicker { color: var(--amber); }
+    .card h3 {
+      margin: 0 0 8px;
+      font-size: 17px;
+      line-height: 1.3;
+      letter-spacing: -.015em;
+    }
+    .card p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.65; }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+    .tags span {
+      padding: 3px 7px;
+      border: 1px solid #22313b;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, .015);
+      color: #9aabb8;
+      font-family: var(--mono);
+      font-size: 10px;
+    }
+
+    /* ---------------- More links ---------------- */
+    .more-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      border-top: 1px solid var(--border);
+    }
+    .more-link {
+      display: grid;
+      grid-template-columns: 28px minmax(0, 1fr) auto;
+      align-items: start;
+      gap: 10px;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--border);
+      transition: color .18s ease;
+    }
+    .more-link:hover { color: var(--lime); }
+    .more-index { padding-top: 2px; color: var(--faint); font-family: var(--mono); font-size: 11px; }
+    .more-name { display: block; font-size: 14px; font-weight: 650; }
+    .more-desc { display: block; margin-top: 3px; color: var(--muted); font-size: 12.5px; line-height: 1.55; }
+    .more-arrow { color: var(--faint); font-family: var(--mono); }
+
+    /* ---------------- Notes ---------------- */
+    .note-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .note-card {
+      padding: 22px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: linear-gradient(180deg, rgba(255, 255, 255, .025), transparent), var(--surface);
+    }
+    .note-card h3 { margin: 0 0 14px; font-size: 20px; letter-spacing: -.02em; }
+    .note-card ul { margin: 0; padding-left: 18px; color: #b9c5cf; font-size: 13.5px; line-height: 1.75; }
+    .note-card li { margin-bottom: 7px; }
+    .note-card li::marker { color: var(--lime); }
+    .note-card code {
+      padding: 1px 4px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, .04);
+      color: #d8e3ea;
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+    .swatches { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 4px; }
+    .swatch {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 11px;
+    }
+    .swatch i {
+      display: block;
+      width: 30px;
+      height: 30px;
+      border: 1px solid rgba(255, 255, 255, .12);
+      border-radius: 8px;
+    }
+    .swatch b { display: block; color: var(--text); font-weight: 500; }
+
+    /* ---------------- Footer ---------------- */
+    footer {
+      margin-top: 64px;
+      padding: 28px 0 46px;
+      border-top: 1px solid var(--border);
+      color: var(--faint);
+      font-size: 12px;
+      line-height: 1.7;
+    }
+    footer .footer-row { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
+
+    @media (max-width: 980px) {
+      .pick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid { columns: 2 280px; }
+      .note-grid, .more-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .container { width: min(100% - 32px, 1240px); }
+      .hero { padding-top: 20px; padding-bottom: 50px; }
+      h1 { margin-top: 48px; font-size: 42px; line-height: .92; letter-spacing: -.04em; overflow-wrap: break-word; }
+      .h1-outline { -webkit-text-stroke-width: .8px; }
+      .hero-lede { font-size: 15px; }
+      .topline-right { display: none; }
+      .hero-stats { flex-wrap: wrap; gap: 22px; }
+      .pick-grid { grid-template-columns: 1fr; }
+      .pick { min-height: 132px; }
+      .grid { columns: 1; }
+      .section-head { align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="container">
+    <div class="topline">
+      <span class="dot"></span>
+      <span>Security UI</span>
+      <span class="slash">/</span>
+      <span>Reference Board</span>
+      <span class="topline-right">22 references · 2026</span>
+    </div>
+
+    <h1>
+      <span class="h1-main">Security UI</span>
+      <span class="h1-outline">Reference Board</span>
+    </h1>
+
+    <p class="hero-lede">
+      安全运营、威胁分析、防御产品的好看界面合集。<br>
+      为 LLM 智能防火墙控制台准备的视觉与信息架构参考。
+    </p>
+
+    <div class="hero-stats">
+      <div><strong>10</strong><span>真实产品界面</span></div>
+      <div><strong>4</strong><span>商业官网视觉</span></div>
+      <div><strong>8</strong><span>概念稿 / 灵感</span></div>
+    </div>
+
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="#board">开始浏览 <span>↓</span></a>
+      <a class="btn btn-ghost" href="#notes">看组合建议</a>
+    </div>
+  </div>
+</header>
+
+<section class="container" aria-label="Quick picks">
+  <div class="section-head">
+    <div>
+      <div class="eyebrow">Quick Picks</div>
+      <h2>如果只看 4 个</h2>
+    </div>
+    <p>按 Suricata / Zeek / 事件审核 / 威胁情报的场景挑的。</p>
+  </div>
+
+  <div class="pick-grid">
+    <a class="pick" href="https://securityonionsolutions.com/software/" target="_blank" rel="noopener noreferrer">
+      <span class="pick-num">01</span>
+      <span class="pick-arrow">↗</span>
+      <span>
+        <span class="pick-title">Security Onion</span>
+        <span class="pick-desc">Alerts / Hunt / Case：最接近 SOC 日常的深色控制台</span>
+      </span>
+    </a>
+    <a class="pick" href="https://www.stamus-networks.com/platform" target="_blank" rel="noopener noreferrer">
+      <span class="pick-num">02</span>
+      <span class="pick-arrow">↗</span>
+      <span>
+        <span class="pick-title">Stamus Networks</span>
+        <span class="pick-desc">Suricata + Zeek 的 NDR 控制台，和你的数据栈最像</span>
+      </span>
+    </a>
+    <a class="pick" href="https://filigran.io/solutions/open-cti/" target="_blank" rel="noopener noreferrer">
+      <span class="pick-num">03</span>
+      <span class="pick-arrow">↗</span>
+      <span>
+        <span class="pick-title">OpenCTI</span>
+        <span class="pick-desc">威胁情报关系图 + 对象属性面板</span>
+      </span>
+    </a>
+    <a class="pick" href="https://dribbble.com/shots/27558527-Live-SOC-Dashboard-for-Threat-Detection-Resp" target="_blank" rel="noopener noreferrer">
+      <span class="pick-num">04</span>
+      <span class="pick-arrow">↗</span>
+      <span>
+        <span class="pick-title">Live SOC Dashboard</span>
+        <span class="pick-desc">概念稿：深色 + 青绿，视觉冲击最强</span>
+      </span>
+    </a>
+  </div>
+</section>
+
+<div class="container board-head" id="board">
+  <div class="section-head">
+    <div>
+      <div class="eyebrow">The Board</div>
+      <h2>22 个界面参考</h2>
+    </div>
+    <p>点击卡片打开原始页面。图片来自公开官网 / Dribbble / Behance，仅作内部设计参考。</p>
+  </div>
+
+  <div class="filters" role="group" aria-label="按类型筛选">
+    <button class="filter is-active" data-filter="all" type="button">全部 <span>22</span></button>
+    <button class="filter" data-filter="ui" type="button">真实界面 <span>10</span></button>
+    <button class="filter" data-filter="brand" type="button">商业官网 <span>4</span></button>
+    <button class="filter" data-filter="concept" type="button">概念稿 <span>8</span></button>
+  </div>
+</div>
+
+<main class="container">
+  <div class="grid" id="grid">
+
+    <!-- ==================== REAL PRODUCT UI ==================== -->
+
+    <a class="card" id="card-so-alerts" data-cat="ui" href="https://securityonionsolutions.com/software/" target="_blank" rel="noopener noreferrer">
+      <div class="shot">
+        <img src="assets/so-alerts.webp" alt="Security Onion Alerts 界面" loading="lazy">
+        <span class="badge">Security Onion</span>
+        <span class="open">OPEN ↗</span>
+      </div>
+      <div class="card-body">
+        <div class="kicker">Open Source · Alert Triage</div>
+        <h3>Security Onion — Alerts</h3>
+        <p>深色 SOC 告警台：顶部总量 / 分组 / 严重度指标，下方按 rule、module、severity 分组的紧凑事件表。适合做“事件中心”的主视图。</p>
+        <div class="tags"><span>深色</span><span>事件表</span><span>严重度</span></div>
+      </div>
+    </a>
+
+    <a class="card" id="card-so-hunt" data-cat="ui" href="https://securityonionsolutions.com/software/" target="_blank" rel="noopener noreferrer">
+      <div class="shot">
+        <img src="assets/so-hunt.webp" alt="Security Onion Hunt 界面" loading="lazy">
+        <span class="badge">Security Onion</span>
+        <span class="open">OPEN ↗</span>
+      </div>
+      <div class="card-body">
+        <div class="kicker">Open Source · Threat Hunting</div>
+        <h3>Security Onion — Hunt</h3>
+        <p>查询栏 + 24h 时间线 + 原始事件表叠在一屏；从“搜”到“看趋势”再到“看明细”的路径非常短。</p>
+        <div class="tags"><span>时间线</span><span>查询</span><span>威胁狩猎</span></div>
+      </div>
+    </a>
+
+    <a class="card" id="card-so-case" data-cat="ui" href="https://securityonionsolutions.com/software/" target="_blank" rel="noopener noreferrer">
+      <div class="shot">
+        <img src="assets/so-case.webp" alt="Security Onion Case 界面" loading="lazy">
+        <span class="badge">Security Onion</span>
+        <span class="open">OPEN ↗</span>
+      </div>
+      <div class="card-body">
+        <div class="kicker">Open Source · Case Management</div>
+        <h3>Security Onion — Case</h3>
+        <p>右侧固定摘要栏（状态、严重度、TLP/PAP、标签），左侧评论区与可观测对象；适合做事件/告警详情页的上下文结构。</p>
+        <div class="tags"><span>右侧面板</span><span>案件</span><span>上下文</span></div>
+      </div>
+    </a>
+
+    <a class="card" id="card-stamus" data-cat="ui" href="https://www.stamus-networks.com/platform" target="_blank" rel="noopener noreferrer">
+      <div class="shot">
+        <img src="assets/stamus.webp" alt="Stamus Networks 控制台" loading="lazy">
+        <span class="badge">Stamus</span>
+        <span class="open">OPEN ↗</span>
+      </div>
+      <div class="card-body">
+        <div class="kicker">Open Source / NDR · Suricata</div>
+        <h3>Stamus Networks — Stamus Clear</h3>
+        <p>Suricata / Zeek 生态的 NDR 控制台：左侧导航 + 顶部 KPI + 新事件表 + 右侧分布和时间线。和你的 Suricata / Zeek 数据栈最接近。</p>
+        <div class="tags"><span>Suricata</span><span>NDR</span><span>深色</span></div>
+      </div>
+    </a>
+
+    <a class="card" id="card-opencti" data-cat="ui" href="https://filigran.io/solutions/open-cti/" target="_blank" rel="noopener noreferrer">
+      <div class="shot">
+        <img src="assets/opencti.webp" alt="OpenCTI 威胁情报界面" loading="lazy">
+        <span class="badge">OpenCTI</span>
+        <span class="open">OPEN ↗</span>
+      </div>
+      <div class="card-body">
+        <div class="kicker">Open Source · Threat Intelligence</div>
+        <h3>OpenCTI — 威胁情报图谱</h3>
+        <p>左侧导航、顶部标签页、中央关系图、右侧选中对象属性；适合做 IOC / 证据 / 实体的关联分析，而不是纯表格。</p>
+        <div class="tags"><span>图谱</span><span>威胁情报</span><span>数据关联</span></div>
+      </div>
+    </a>
+
+    <a class="card" id="card-wazuh" data-cat="ui" href="https://wazuh.com/" target="_blank" rel="noopener noreferrer">
+      <div class="shot">
+        <img src="assets/wazuh.webp" alt="Wazuh dashboard" loading="lazy">
+        <span class="badge">Wazuh</span>
+        <span class="open">OPEN ↗</span>
+      </div>
+      <div class="card-body">
+        <div class="kicker">Open Source · SIEM</div>
+        <h3>Wazuh — Security Dashboard</h3>
+        <p>浅色仪表盘，蓝黄配色，KPI + 时间序列 + MITRE ATT&amp;CK + 事件表；适合做“安全运营总览”、合规报表和端点侧信息架构。</p>
+        <div class="tags"><span>浅色</span><span>SIEM</span><span>合规</span></div>
+      </div>
+    </a>
+
+    <a class="card" id="card-datadog" data-cat="ui" href="https://www.datadoghq.com/product/security-platform/" target="_blank" rel="noopener noreferrer">
+      <div class="shot">
+        <img src="assets/datadog.webp" alt="Datadog Cloud Security 界面" loading="lazy">
+        <span class="badge">Datadog</span>
+        <span class="open">OPEN ↗</span>
+      </div>
+      <div class="card-body">
+        <div class="kicker">Commercial · Cloud Security</div>
+        <h3>Datadog — Cloud Security</h3>
+        <p>深色云安全控制台：左侧资源/视图，中央安全图，右侧攻击路径和资源面板；图表精度和留白控制是商业级标杆。</p>
+        <div class="tags"><span>云安全</span><span>攻击路径</span><span>图表</span></div>
+      </div>
+    </a>
+
+    <a class="card" id="card-socradar" data-cat="ui" href="https://socradar.io/" target="_blank" rel="noopener noreferrer">
+      <div class="shot">
+        <img src="assets/socradar.webp" alt="SOCRadar Cyber Threat Intelligence 界面" loading="lazy">
+        <span class="badge">SOCRadar</span>
+        <span class="open">OPEN ↗</span>
+      </div>
+      <div class="card-body">
+        <div class="kicker">Commercial · Cyber Threat Intelligence</div>
+        <h3>SOCRadar — Cyber Threat Intelligence</h3>
+        <p>深色 CTI 首页：红色品牌强调、顶部指标条、全球攻击地图、趋势表；情报产品做“风险态势”的参考。</p>
+        <div class="tags"><span>CTI</span><span>攻击地图</span><span>风险评分</span></div>
+      </div>
+    </a>
+
+    <a class="card" id="card-crowdsec" data-cat="ui" href="https://docs.crowdsec.net/u/console/security_engines/dashboard/" target="_blank" rel="noopener noreferrer">
+      <div class="shot">
+        <img src="assets/crowdsec.webp" alt="CrowdSec Console 界面" loading="lazy">
+        <span class="badge">CrowdSec</span>
+        <span class="open">OPEN ↗</span>
+      </div>
+      <div class="card-body">
+        <div class="kicker">Open Source · IP Reputation</div>
+        <h3>CrowdSec — Console</h3>
+        <p>深蓝 + 亮绿，安全引擎卡片 + 24h 告警折线 + 表格视图；适合做“资产/引擎健康”和 IP 信誉、封禁决策。</p>
+        <div class="tags"><span>IP 信誉</span><span>决策</span><span>深色</span></div>
+      </div>
+    </a>
+
+    <a class="card" id="card-ntopng" data-cat="ui" href="https://www.ntop.org/products/traffic-analysis/ntopng/" target="_blank" rel="noopener noreferrer">
+      <div class="shot">
+        <img src="assets/ntopng.webp" alt="ntopng 网络流量仪表盘" loading="lazy">
+        <span class="badge">ntopng</span>
+        <span class="open">OPEN ↗</span>
+      </div>
+      <div class="card-body">
+        <div class="kicker">Open Source · Traffic Analysis</div>
+        <h3>ntopng — Traffic Analysis</h3>
+        <p>高密度网络流量仪表盘：top talkers、应用/协议分布、时间序列；适合做流量、协议和主机行为的分析侧。</p>
+        <div class="tags"><span>流量分析</span><span>网络</span><span>监控</span></div>
+      </div>
+    </a>
+
+    <!-- ==================== BRAND / PRODUCT SITES ==================== -->
+
+    <a class="card" id="card-wiz" data-cat="brand" href="https://www.wiz.io/platform" target="_blank" rel="noopener noreferrer">
+      <div class="shot">
+        <img src="assets/wiz.webp" alt="Wiz 官网视觉" loading="lazy">
+        <span class="badge">Wiz</span>
+        <span class="open">OPEN ↗</span>
+      </div>
+      <div class="card-body">
+        <div class="kicker">Commercial · Brand / IA</div>
+        <h3>Wiz — Cloud &amp; AI Security</h3>
+        <p>白底 + 深色侧栏、卡片化总览、攻击路径图、右侧滑出详情、Mika AI 浮窗。浅色企业控制台的信息架构标杆。</p>
+        <div class="tags"><span>浅色</span><span>信息架构</span><span>安全图谱</span></div>
+      </div>
+    </a>
+
+    <a class="card" id="card-crowdstrike" data-cat="brand" href="https://www.crowdstrike.com/platform/" target="_blank" rel="noopener noreferrer">
+      <div class="shot">
+        <img src="assets/crowdstrike.webp" alt="CrowdStrike Falcon 官网视觉" loading="lazy">
+        <span class="badge">CrowdStrike</span>
+        <span class="open">OPEN ↗</span>
+      </div>
+      <div class="card-body">
+        <div class="kicker">Commercial · SOC Aesthetic</div>
+        <h3>CrowdStrike — Falcon Platform</h3>
+        <p>深色 + 红色强调，高密度事件流和全局搜索；“SOC 指挥中心”的经典商业气质。适合做大屏和事件页的视觉基调。</p>
+        <div class="tags"><span>深色</span><span>SOC</span><span>红色强调</span></div>
+      </div>
+    </a>
+
+    <a class="card" id="card-recordedfuture" data-cat="brand" href="https://www.recordedfuture.com/platform" target="_blank" rel="noopener noreferrer">
+      <div class="shot">
+        <img src="assets/recordedfuture.webp" alt="Recorded Future 官网视觉" loading="lazy">
+        <span class="badge">Recorded Future</span>
+        <span class="open">OPEN ↗</span>
+      </div>
+      <div class="card-body">
+        <div class="kicker">Commercial · Threat Intelligence</div>
+        <h3>Recorded Future — Intelligence Platform</h3>
+        <p>蓝紫渐变 + 红/蓝品牌色，情报报告与时间线/图谱；适合做威胁情报的品牌感和“情报到行动”的叙事。</p>
+        <div class="tags"><span>威胁情报</span><span>品牌色</span><span>时间线</span></div>
+      </div>
+    </a>
+
+    <a class="card" id="card-redseal" data-cat="brand" href="https://www.redseal.net/" target="_blank" rel="noopener noreferrer">
+      <div class="shot">
+        <img src="assets/redseal.webp" alt="RedSeal 官网视觉" loading="lazy">
+        <span class="badge">RedSeal</span>
+        <span class="open">OPEN ↗</span>
+      </div>
+      <div class="card-body">
+        <div class="kicker">Commercial · Exposure Management</div>
+        <h3>RedSeal — Preemptive Exposure Management</h3>
+        <p>黑底 + 红/宝石色，网络暴露、攻击路径和合规视图；2025 Cyber UXcellence 数据可视化与整体 UX 获奖者。</p>
+        <div class="tags"><span>网络拓扑</span><span>攻击路径</span><span>数据可视化</span></div>
+      </div>
+    </a>
+
+    <!-- ==================== CONCEPTS ==================== -->
+
+    <a class="card" id="card-live-soc" data-cat="concept" href="https://dribbble.com/shots/27558527-Live-SOC-Dashboard-for-Threat-Detection-Resp" target="_blank" rel="noopener noreferrer">
+      <div class="shot">
+        <img src="assets/concept-live-soc.webp" alt="Live SOC Dashboard 概念稿" loading="lazy">
+        <span class="badge">Dribbble</span>
+        <span class="open">OPEN ↗</span>
+      </div>
+      <div class="card-body">
+        <div class="kicker">Concept · Dribbble</div>
+        <h3>Live SOC Dashboard — Agemandi</h3>
+        <p>深海军蓝 + 青绿，网络拓扑、风险仪表、事件卡片；视觉冲击强，适合做 SOC 首页概念或大屏方向。</p>
+        <div class="tags"><span>概念稿</span><span>拓扑图</span><span>仪表盘</span></div>
+      </div>
+    </a>
+
+    <a class="card" id="card-cards" data-cat="concept" href="https://dribbble.com/shots/27148104-Cybersecurity-Dashboard-Cards-Exploration" target="_blank" rel="noopener noreferrer">
+      <div class="shot">
+        <img src="assets/concept-cards.webp" alt="Cybersecurity Dashboard Cards 概念稿" loading="lazy">
+        <span class="badge">Dribbble</span>
+        <span class="open">OPEN ↗</span>
+      </div>
+      <div class="card-body">
+        <div class="kicker">Concept · Dribbble</div>
+        <h3>Cybersecurity Dashboard Cards — Madalin Duca</h3>
+        <p>黑底荧光绿的三张指标卡：Firewall Integrity / Threat Detection / System Resources，非常适合防火墙首页 KPI。</p>
+        <div class="tags"><span>卡片</span><span>KPI</span><span>荧光绿</span></div>
+      </div>
+    </a>
+
+    <a class="card" id="card-cti" data-cat="concept" href="https://dribbble.com/shots/27491404-Cyber-Thread-Intelligence-Platform-UI-UX-Design" target="_blank" rel="noopener noreferrer">
+      <div class="shot">
+        <img src="assets/concept-cti.webp" alt="Cyber Threat Intelligence Platform 概念稿" loading="lazy">
+        <span class="badge">Dribbble</span>
+        <span class="open">OPEN ↗</span>
+      </div>
+      <div class="card-body">
+        <div class="kicker">Concept · Dribbble</div>
+        <h3>Cyber Threat Intelligence Platform — Saraswathy G</h3>
+        <p>浅色 + 荧光绿，KPI + 地图 + 环形图 + 最近威胁表；适合做情报运营、管理视图和移动端配套。</p>
+        <div class="tags"><span>浅色</span><span>CTI</span><span>数据可视化</span></div>
+      </div>
+    </a>
+
+    <a class="card" id="card-private-ti" data-cat="concept" href="https://dribbble.com/shots/27357882-Visualizing-Private-Threat-Intelligence" target="_blank" rel="noopener noreferrer">
+      <div class="shot">
+        <img src="assets/concept-private-ti.webp" alt="Visualizing Private Threat Intelligence 概念稿" loading="lazy">
+        <span class="badge">Dribbble</span>
+        <span class="open">OPEN ↗</span>
+      </div>
+      <div class="card-body">
+        <div class="kicker">Concept · Dribbble</div>
+        <h3>Visualizing Private Threat Intelligence — Navyan Ahmad</h3>
+        <p>深蓝页面 + 数据表/关系图，情报检索和报告；适合 threat intel 页面的信息密度和“证据优先”的呈现。</p>
+        <div class="tags"><span>威胁情报</span><span>表格</span><span>深蓝</span></div>
+      </div>
+    </a>
+
+    <a class="card" id="card-securox" data-cat="concept" href="https://www.behance.net/gallery/231735669/Securox-Cybersecurity-SaaS-Platform-UI-Case-Study" target="_blank" rel="noopener noreferrer">
+      <div class="shot">
+        <img src="assets/concept-securox.webp" alt="Securox 概念稿" loading="lazy">
+        <span class="badge">Behance</span>
+        <span class="open">OPEN ↗</span>
+      </div>
+      <div class="card-body">
+        <div class="kicker">Concept · Behance</div>
+        <h3>Securox — Cybersecurity SaaS Platform</h3>
+        <p>深紫 + 黑，暗网监控、暴露面指标、风险仪表；适合品牌化的安全管理平台和“暴露面”叙事。</p>
+        <div class="tags"><span>深紫</span><span>暗网监控</span><span>品牌化</span></div>
+      </div>
+    </a>
+
+    <a class="card" id="card-socius" data-cat="concept" href="https://www.behance.net/gallery/236367227/SOCius-Cyber-Security-SaaS-Dashboard-Web-App" target="_blank" rel="noopener noreferrer">
+      <div class="shot">
+        <img src="assets/concept-socius.webp" alt="SOCius 概念稿" loading="lazy">
+        <span class="badge">Behance</span>
+        <span class="open">OPEN ↗</span>
+      </div>
+      <div class="card-body">
+        <div class="kicker">Concept · Behance</div>
+        <h3>SOCius — Cyber Security SaaS Dashboard</h3>
+        <p>黑底荧光黄，大号 KPI + 图表；强烈、时尚，适合作为视觉方向探索，但日常控制台要降低饱和度和发光。</p>
+        <div class="tags"><span>荧光黄</span><span>KPI</span><span>3D</span></div>
+      </div>
+    </a>
+
+    <a class="card" id="card-threat-dashboard" data-cat="concept" href="https://www.behance.net/gallery/223736117/Cybersecurity-Threat-Dashboard" target="_blank" rel="noopener noreferrer">
+      <div class="shot">
+        <img src="assets/concept-threat-dashboard.webp" alt="Cybersecurity Threat Dashboard 概念稿" loading="lazy">
+        <span class="badge">Behance</span>
+        <span class="open">OPEN ↗</span>
+      </div>
+      <div class="card-body">
+        <div class="kicker">Concept · Behance</div>
+        <h3>Cybersecurity Threat Dashboard — Adesina Helen</h3>
+        <p>深色 + 蓝紫，环形图、节点图、KPI；事件/攻击态势总览的另一种表达，适合参考“图 + 数”混排。</p>
+        <div class="tags"><span>节点图</span><span>环形图</span><span>深色</span></div>
+      </div>
+    </a>
+
+    <a class="card" id="card-spen" data-cat="concept" href="https://www.behance.net/gallery/247442001/SPEN-Silent-Predictive-Enforcement-Network-FUI-HUD" target="_blank" rel="noopener noreferrer">
+      <div class="shot">
+        <img src="assets/concept-spen.webp" alt="S-PEN FUI-HUD 概念稿" loading="lazy">
+        <span class="badge">Behance</span>
+        <span class="open">OPEN ↗</span>
+      </div>
+      <div class="card-body">
+        <div class="kicker">Concept · Behance</div>
+        <h3>S·PEN — Silent Predictive Enforcement Network</h3>
+        <p>黑白 FUI / HUD，径向可视化；适合大屏和演示的科幻感，不建议日常控制台全站使用。</p>
+        <div class="tags"><span>FUI</span><span>大屏</span><span>实验性</span></div>
+      </div>
+    </a>
+
+  </div>
+</main>
+
+<section class="container" id="more">
+  <div class="section-head">
+    <div>
+      <div class="eyebrow">More Links</div>
+      <h2>还可以继续挖</h2>
+    </div>
+    <p>这些更适合看信息架构、交互流程或纯视觉，不一定都有现成截图。</p>
+  </div>
+
+  <div class="more-grid">
+    <a class="more-link" href="https://www.sentinelone.com/platform/" target="_blank" rel="noopener noreferrer">
+      <span class="more-index">01</span>
+      <span><span class="more-name">SentinelOne Singularity</span><span class="more-desc">深紫/黑，AI SOC 与 Operations Center；和 CrowdStrike 是同一类“深色指挥中心”气质。</span></span>
+      <span class="more-arrow">↗</span>
+    </a>
+    <a class="more-link" href="https://www.axonius.com/" target="_blank" rel="noopener noreferrer">
+      <span class="more-index">02</span>
+      <span><span class="more-name">Axonius</span><span class="more-desc">资产与暴露面管理，浅色、卡片化；很适合参考“资产清单 + 查询 + 覆盖度”的布局。</span></span>
+      <span class="more-arrow">↗</span>
+    </a>
+    <a class="more-link" href="https://www.microsoft.com/en-us/security/microsoft-defender-suite" target="_blank" rel="noopener noreferrer">
+      <span class="more-index">03</span>
+      <span><span class="more-name">Microsoft Defender XDR</span><span class="more-desc">Fluent 风格，浅色企业安全；做“事件图谱 + 侧边详情”的另一种范式。</span></span>
+      <span class="more-arrow">↗</span>
+    </a>
+    <a class="more-link" href="https://www.elastic.co/security" target="_blank" rel="noopener noreferrer">
+      <span class="more-index">04</span>
+      <span><span class="more-name">Elastic Security</span><span class="more-desc">SIEM / Kibana 生态，时间线与案例；如果你要兼容 Elastic 数据源，值得看。</span></span>
+      <span class="more-arrow">↗</span>
+    </a>
+    <a class="more-link" href="https://shuffler.io/" target="_blank" rel="noopener noreferrer">
+      <span class="more-index">05</span>
+      <span><span class="more-name">Shuffle</span><span class="more-desc">SOAR 工作流画布；适合参考“检测 → 审核 → 处置”的自动化编排界面。</span></span>
+      <span class="more-arrow">↗</span>
+    </a>
+    <a class="more-link" href="https://thehive-project.org/" target="_blank" rel="noopener noreferrer">
+      <span class="more-index">06</span>
+      <span><span class="more-name">TheHive</span><span class="more-desc">开源事件/案件管理；告警到案件、任务、可观测对象的流程参考（界面偏经典，别照搬视觉）。</span></span>
+      <span class="more-arrow">↗</span>
+    </a>
+    <a class="more-link" href="https://arkime.com/" target="_blank" rel="noopener noreferrer">
+      <span class="more-index">07</span>
+      <span><span class="more-name">Arkime</span><span class="more-desc">会话检索与 PCAP；网络取证、会话表格和字段下钻的参考。</span></span>
+      <span class="more-arrow">↗</span>
+    </a>
+    <a class="more-link" href="https://www.figma.com/community/file/1678414942972555768/perimeter-security-operations-dashboard" target="_blank" rel="noopener noreferrer">
+      <span class="more-index">08</span>
+      <span><span class="more-name">Figma — Perimeter</span><span class="more-desc">Security operations dashboard 概念稿；可拆组件、看布局。</span></span>
+      <span class="more-arrow">↗</span>
+    </a>
+    <a class="more-link" href="https://www.figma.com/community/file/1605869438441351146/ai-powered-cybersecurity-dashboard-aegis" target="_blank" rel="noopener noreferrer">
+      <span class="more-index">09</span>
+      <span><span class="more-name">Figma — Aegis</span><span class="more-desc">AI-powered cybersecurity dashboard；适合参考 AI 安全助手的入口和卡片组织。</span></span>
+      <span class="more-arrow">↗</span>
+    </a>
+    <a class="more-link" href="https://dribbble.com/shots/4838076-Hooli-Web-Application-Firewall" target="_blank" rel="noopener noreferrer">
+      <span class="more-index">10</span>
+      <span><span class="more-name">Hooli Web Application Firewall</span><span class="more-desc">WAF 主题概念稿；防火墙/规则/威胁观测的视觉语言。</span></span>
+      <span class="more-arrow">↗</span>
+    </a>
+    <a class="more-link" href="https://dribbble.com/shots/3247889-Fullscreen-Mode-for-Firewall-Threat-Observations" target="_blank" rel="noopener noreferrer">
+      <span class="more-index">11</span>
+      <span><span class="more-name">Fullscreen — Firewall Threat Observations</span><span class="more-desc">防火墙威胁观测全屏模式；大屏/态势感知的参考。</span></span>
+      <span class="more-arrow">↗</span>
+    </a>
+    <a class="more-link" href="https://cyberuxcellence.com/" target="_blank" rel="noopener noreferrer">
+      <span class="more-index">12</span>
+      <span><span class="more-name">Cyber UXcellence Awards</span><span class="more-desc">2025 获奖名单：RedSeal、SOCRadar、Pixee、Beyond Identity、Dataminr 等；找“设计好”的安全产品从这里挖最快。</span></span>
+      <span class="more-arrow">↗</span>
+    </a>
+  </div>
+</section>
+
+<section class="container" id="notes">
+  <div class="section-head">
+    <div>
+      <div class="eyebrow">Takeaways</div>
+      <h2>怎么用到你的防火墙控制台</h2>
+    </div>
+    <p>结合当前 Vue 3 + Element Plus、浅色 teal 主题的现状给的建议。</p>
+  </div>
+
+  <div class="note-grid">
+    <div class="note-card">
+      <div class="eyebrow">Composition</div>
+      <h3>推荐组合</h3>
+      <ul>
+        <li><strong>事件中心</strong>：Security Onion Alerts 的顶部聚合 + 紧凑分组表；点行后右侧滑出 Case 式详情。</li>
+        <li><strong>网络分析</strong>：Stamus 的左侧导航 + KPI + 新事件；保留 Suricata / Zeek 原生字段和 ID。</li>
+        <li><strong>威胁情报</strong>：OpenCTI 的关系图 + 右侧对象属性；IOC、证据、实体用图而不是纯表格。</li>
+        <li><strong>首页</strong>：Live SOC 的视觉 + Cards Exploration 的三张 KPI；把 allow / monitor / rate_limit / challenge 做成状态卡。</li>
+        <li><strong>浅色管理端</strong>：Wiz 的卡片 / 导航 / 滑出面板；如果保留现有 teal，可继续用 <code>#008284</code>。</li>
+        <li><strong>IP 信誉 / 封禁</strong>：CrowdSec 的卡片 + 表格双视图；封禁动作显示来源、证据、TTL 和审批状态。</li>
+      </ul>
+    </div>
+
+    <div class="note-card">
+      <div class="eyebrow">Guardrails</div>
+      <h3>别照抄的地方</h3>
+      <ul>
+        <li>LLM 入口显示“建议 + 置信度 + 证据 + 待审批”，不要做成一键封禁；模型没有执行权。</li>
+        <li>严重度颜色固定红 / 橙 / 黄 / 灰；品牌色只用于选中态、CTA 和关键数字，不要用品牌色表示严重度。</li>
+        <li>事件列表保留 <code>suricata_flow_id</code> / <code>zeek_uid</code> / <code>coraza_transaction_id</code>，等宽显示，别合并。</li>
+        <li>深色模式注意表格网格和边框对比；行高 36–40px，不要用纯黑 <code>#000</code> 做页面底色。</li>
+        <li>概念稿的发光、3D、玻璃拟态只用于大屏 / 演示；日常控制台优先可读性和长时间使用。</li>
+        <li>AI 面板保留“为什么”和“原始证据”入口，不要只给一个分数。</li>
+      </ul>
+    </div>
+
+    <div class="note-card">
+      <div class="eyebrow">Palette</div>
+      <h3>深色 SOC 色板</h3>
+      <div class="swatches">
+        <div class="swatch"><i style="background:#0a0d10"></i><span><b>#0A0D10</b>页面底色</span></div>
+        <div class="swatch"><i style="background:#12171c"></i><span><b>#12171C</b>卡片</span></div>
+        <div class="swatch"><i style="background:#23303a"></i><span><b>#23303A</b>边框</span></div>
+        <div class="swatch"><i style="background:#b8ff3f"></i><span><b>#B8FF3F</b>主强调</span></div>
+        <div class="swatch"><i style="background:#3ee6d0"></i><span><b>#3EE6D0</b>辅助强调</span></div>
+        <div class="swatch"><i style="background:#ff5f5f"></i><span><b>#FF5F5F</b>严重 / 危险</span></div>
+        <div class="swatch"><i style="background:#ffb84d"></i><span><b>#FFB84D</b>警告 / 概念</span></div>
+        <div class="swatch"><i style="background:#6ea8ff"></i><span><b>#6EA8FF</b>链接 / 商业</span></div>
+      </div>
+    </div>
+
+    <div class="note-card">
+      <div class="eyebrow">Direction</div>
+      <h3>两条视觉路线</h3>
+      <ul>
+        <li><strong>路线 A · 深色 SOC</strong>：Security Onion + CrowdStrike + Live SOC；适合事件、情报、回放、态势大屏。需要重做图表和表格的暗色 token。</li>
+        <li><strong>路线 B · 浅色管理台</strong>：Wiz + CTI Platform + 现有 teal；适合策略、配置、合规、资产。改动小，可以直接在现有 Vue 项目里渐进升级。</li>
+        <li><strong>折中</strong>：管理页保持浅色，事件 / 情报页提供深色模式；两套主题共享严重度色和字阶。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container footer-row">
+    <span>Security UI Reference Board · 22 links · Built for LLM-powered firewall frontend exploration.</span>
+    <span>图片与商标归各自所有者 · 仅作内部设计参考</span>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var buttons = document.querySelectorAll('.filter');
+    var cards = document.querySelectorAll('.card');
+    buttons.forEach(function (button) {
+      button.addEventListener('click', function () {
+        buttons.forEach(function (item) {
+          item.classList.toggle('is-active', item === button);
+        });
+        var filter = button.getAttribute('data-filter');
+        cards.forEach(function (card) {
+          var visible = filter === 'all' || card.getAttribute('data-cat') === filter;
+          card.style.display = visible ? '' : 'none';
+        });
+      });
+    });
+  })();
+</script>
+
+</body>
+</html>

@@ -1,6 +1,18 @@
 import axios from 'axios'
 import { apiClient } from './client'
 
+export interface ReviewFeedback {
+  feedback_id: string
+  analysis_id: string
+  service_id: string
+  disposition: 'false_positive' | 'true_positive'
+  reason: string
+  operator: string
+  exception_id: string | null
+  exception_expires_at: string | null
+  created_at: string
+}
+
 export interface WebReview {
   analysis_id: string
   event_id: string
@@ -69,11 +81,40 @@ export interface WebReview {
   revoked_at: string | null
   restored_at: string | null
   restored_request_id: string | null
+  risk_score: number | null
+  risk_band: 'low' | 'medium' | 'high' | null
+  risk_factors: Record<string, unknown> | null
+  feedback: ReviewFeedback | null
   inference: {
     provider: string
     duration_ms: number
     usage: { input_tokens: number; output_tokens: number; cached_input_tokens: number | null } | null
   } | null
+}
+
+export interface ShadowScope {
+  sessions: number
+  harmful_sessions: number
+  normal_sessions: number
+  harmful_marked: string[]
+  harmful_missed: string[]
+  normal_marked: string[]
+  normal_unmarked?: string[]
+  scored: boolean
+  detection_rate?: number
+  false_positive_rate?: number
+}
+
+export interface ComparisonAcceptance {
+  basis: 'decidable'
+  excluded: 'undecidable'
+  harmful_sessions: number
+  normal_sessions: number
+  detection_rate: number
+  false_positive_rate: number
+  target_detection_rate: number
+  target_false_positive_rate: number
+  meets_target: boolean
 }
 
 export interface ComparisonMetrics {
@@ -102,14 +143,18 @@ export interface ComparisonReport {
   report_version: 'web-comparison-v1'
   status: 'PASS'
   run_id: string
+  run_mode?: string
   completed_at: string
   dataset_version: string
   dataset_sha256: string
   price_source: string
+  acceptance?: ComparisonAcceptance
+  undecidable_pairs?: { normal: string; harmful: string }[]
   arms: Record<'waf' | 'threshold' | 'llm', {
     metrics: ComparisonMetrics
     shadow_findings?: {
       harmful_marked: string[]; harmful_missed: string[]; normal_marked: string[]
+      decidable?: ShadowScope; undecidable?: ShadowScope
       fixed_rate_limit_proposals: string[]; review_rate_limit_proposals: string[]
       model_input_tokens: number; model_output_tokens: number
     }
@@ -125,6 +170,17 @@ export async function listWebReviews(offset = 0) {
 
 export async function getWebReview(analysisId: string) {
   const { data } = await apiClient.get<WebReview>(`/analysis/requests/${encodeURIComponent(analysisId)}`)
+  return data
+}
+
+export async function recordReviewFeedback(
+  analysisId: string,
+  payload: { reason: string; create_exception?: boolean; ttl_seconds?: number; operator?: string },
+) {
+  const { data } = await apiClient.post<ReviewFeedback>(
+    `/analysis/requests/${encodeURIComponent(analysisId)}/feedback`,
+    { disposition: 'false_positive', create_exception: true, ...payload },
+  )
   return data
 }
 

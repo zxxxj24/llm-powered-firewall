@@ -87,6 +87,11 @@ def threat_activity(db: DbSession, window: Literal["24h", "7d", "30d"] = "24h") 
     source_rows = db.execute(select(SecurityEvent.source, func.count()).where(
         *scope, attack,
     ).group_by(SecurityEvent.source).order_by(func.count().desc(), SecurityEvent.source))
+    severity_rows = db.execute(select(
+        SecurityEvent.severity, func.count(),
+    ).where(*scope).group_by(SecurityEvent.severity)).all()
+    severity_map = {severity: count for severity, count in severity_rows}
+    by_severity = {str(value): int(severity_map.get(value, 0)) for value in range(11)}
     total, high_severity = db.execute(select(
         func.count(), func.count().filter(attack, SecurityEvent.severity >= 8),
     ).where(*scope)).one()
@@ -98,5 +103,5 @@ def threat_activity(db: DbSession, window: Literal["24h", "7d", "30d"] = "24h") 
                                     attacks=attacks, behavioral_alerts=alerts, waf_rejections=rejections))
     return ThreatActivity(window=window, starts_at=start, generated_at=now, buckets=buckets,
                           attack_types={key or "_unclassified": value for key, value in type_rows},
-                          attack_sources=dict(source_rows.tuples().all()), total_events=total,
-                          high_severity_attacks=high_severity)
+                          attack_sources=dict(source_rows.tuples().all()), by_severity=by_severity,
+                          total_events=total, high_severity_attacks=high_severity)

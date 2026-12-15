@@ -105,6 +105,22 @@ docker compose down --volumes
 控制状态及首条实际限速请求 ID。告警通过 `event_id` 关联。只有收到业务入口对
 实际 `429` 的报告，研判详情才显示 `actual_action=rate_limit`。
 
+Web 研判新增上下文证据：应用可通过受信观测接口上报 `automation_kind`
+（健康检查/监控/集成测试）、`referrer_kind`（外部/内部/无）和 `resource_units`。
+固定成功频率控制会排除已知自动化，并在最近 14 分钟有至少 3 个历史会话、且当前
+6 次成功没有超过该路由的 10 秒 p95 时，不创建限速控制。权限拒绝不会被自动化字段
+自动放行。
+
+每个研判按摘要和上下文计算独立的风险分（0–100）；低于 `WEB_REVIEW_MIN_RISK`
+（默认 50）的告警降级为 `observe`，只保留记录，不再调用模型。运营人员可在研判
+详情标记误报；`POST /api/v1/analysis/requests/{analysis_id}/feedback` 会创建
+`repeated_not_found` / `repeated_permission_denial` 等同信号、同路由、可带
+automation/referrer 限定的临时例外，TTL 默认 `WEB_EXCEPTION_TTL_SECONDS`
+（3600 秒，接口上限 24 小时）。后续匹配信号不再形成研判告警；
+`GET /api/v1/web-evidence/exceptions` 可查看生效例外，
+`POST /api/v1/web-evidence/exceptions/{id}/revoke` 可提前撤销。工作台“处置回查”
+页展示并管理这些例外。管理面目前没有认证/RBAC，例外接口不得直接暴露给不可信网络。
+
 ### 三组对照实验与研判工作台
 
 从仓库根目录执行，`WEB_REVIEW_API_KEY` 由本机安全配置提供。也可用
@@ -124,6 +140,16 @@ python gateway/lab/compare-web-policies.py --case h02 --case b03 --evidence-only
 默认使用固定种子生成 100 条隔离实验会话，含 60 条正常和 40 条模拟有害会话。三组依次为仅 Coraza、
 Coraza 加固定规则和完整 Web 系统。三组回放同一份清单，固定频率只回算拟限速，研判仅记录影子结果。
 报告单独记录标记、漏标、误标和实际响应。需要复现旧的 10 条 [清单](lab/web-evaluation-sessions.json) 时指定 `--dataset original`。
+
+清单 `web-full-shadow-100-v2` 保留每条会话的原始 `label`，另用 `decidability` 标记同观测正负
+样本对（外部坏链/快速探测、连续正常批次/持续滥用、退役书签/退役目标探测）。对照报告的
+`shadow_findings.decidable` 只对这一可判定子集计算检出率和误报率，`shadow_findings.undecidable`
+保留这些会话的原始标签与产品输出；顶层 `acceptance` 记录 97% / 1% 目标是否通过。产品在运行时
+不读取清单标签，也不按 case 编号分支。
+
+加 `--enforce` 时，完整 Web 系统的模型权限限速会经策略中心复核后真正执行：复核阶段发 8 次请求突发，
+确认目标返回 `429`；控制 TTL 后再验证恢复 `200`。固定频率限速仍保持关闭，以单独衡量模型增量。
+本地 `qwen3.5:4b` 需先预热并设置 `WEB_REVIEW_OPENAI_REASONING_EFFORT=none`，避免首次加载超过 4 秒预算。
 
 业务归因使用 [目录标注清单](lab/web-directory-sessions.json)。四个场景包含实际点击
 目录链接、模拟资源枚举、旧收藏夹和自动化浏览目录。可用 `--no-cloud` 只运行前两组。
@@ -152,13 +178,22 @@ python gateway/lab/compare-web-policies.py --dataset directory \
 
 固定组把三个及以上不同资源的无解释拒绝标为疑似异常。模型组沿用明确的固定规则结论，
 只将剩余的模糊会话送给模型，记录 `suspicious`、`explained` 或 `inconclusive`。
-两个研判组都保持 `monitor`，应用仍按
-自身权限执行 403。实验独立核对 WAF 拒绝、应用拒绝、疑似异常标记和新增处置。
+默认影子模式下两个研判组都保持 `monitor`，应用仍按自身权限执行 403。加 `--enforce` 时，
+摘要 v2 的 `suspicious` 建议（至少三次拒绝、至少两个不同的无解释拒绝资源）可由策略中心复核后
+批准为会话级限速，模型不能直接执行，也不会对共享出口做整 IP 封禁。实验独立核对 WAF 拒绝、
+应用拒绝、疑似异常标记和新增处置。
 
 ```bash
 python gateway/lab/compare-web-policies.py --dataset permissions --no-cloud --output /tmp/web-permission-comparison.json
 # 在当前 shell 配好 WEB_REVIEW_API_KEY 后执行 DeepSeek 组
 python gateway/lab/compare-web-policies.py --dataset permissions --arm llm --model-provider deepseek --model deepseek-flash --output /tmp/web-permission-deepseek.json
+
+# 100 组完整会话：LLM 权限限速 enforce 复核（本地模型先预热）
+WEB_REVIEW_API_KEY=local WEB_REVIEW_OPENAI_REASONING_EFFORT=none \
+python gateway/lab/compare-web-policies.py --dataset full-shadow-100 --enforce \
+  --model-provider openai --model qwen3.5:4b \
+  --model-base-url http://host.docker.internal:11434/v1 \
+  --output /tmp/web-full-shadow-100-enforce.json
 ```
 
 ### 对照指标与工作台

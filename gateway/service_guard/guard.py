@@ -120,6 +120,7 @@ class ServiceGuard:
         self, session_id: UUID | None, request_id: UUID, handled_at: datetime,
         status_code: int = 200, path_key: str | None = None, permission_decision: str | None = None,
         *, route_group: str | None = None, profile_only: bool = False, missing_resource_state: str | None = None,
+        automation_kind: str | None = None, referrer_kind: str | None = None, resource_units: int | None = None,
     ) -> None:
         payload = {
             "observation_id": str(uuid4()),
@@ -135,6 +136,12 @@ class ServiceGuard:
             payload.update(route_group=route_group, profile_only=profile_only)
         if missing_resource_state is not None:
             payload["missing_resource_state"] = missing_resource_state
+        if automation_kind is not None:
+            payload["automation_kind"] = automation_kind
+        if referrer_kind is not None:
+            payload["referrer_kind"] = referrer_kind
+        if resource_units is not None:
+            payload["resource_units"] = resource_units
         await self.submit(f"{CONTROLS_PATH}/observations", payload)
         if not profile_only and permission_decision is None and 200 <= status_code <= 299 and session_id is not None:
             await self.report_recovery(session_id, request_id, handled_at)

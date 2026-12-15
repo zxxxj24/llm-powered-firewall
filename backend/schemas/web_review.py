@@ -6,13 +6,17 @@ from typing import Annotated, Literal
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, TypeAdapter
 
 CONTRACT = "decision-v2"
-PERSISTENT_TARGET_MS = 10_000
+# Keep a one-second margin below the nominal ten-second boundary so a
+# single-target sequence that is measured between the first and last completed
+# observations is not dropped solely because of observation scheduling.
+PERSISTENT_TARGET_MS = 9_000
 PROMPT_VERSIONS = {
     "context-v1": "web-review-v1",
     "context-v2": "web-review-v2",
     "context-v3": "web-review-v3",
-    "context-v4": "web-behavior-review-v1",
+    "context-v4": "web-behavior-review-v2",
     "permission-context-v1": "web-permission-review-v1",
+    "permission-context-v2": "web-permission-review-v2",
     "route-deviation-v1": "web-route-review-v1",
 }
 
@@ -92,6 +96,10 @@ class PermissionSummary(_Summary):
         return not self.truncated and self.permission_denial_count >= 3
 
 
+class PermissionSummaryV2(PermissionSummary):
+    schema_version: Literal["permission-context-v2"] = "permission-context-v2"
+
+
 class RouteDeviationSummary(_Summary):
     schema_version: Literal["route-deviation-v1"] = "route-deviation-v1"
     signal: Literal["route_session_deviation"] = "route_session_deviation"
@@ -106,7 +114,7 @@ class RouteDeviationSummary(_Summary):
         return min(self.first_half_requests, self.second_half_requests) >= max(4, 2 * self.baseline_p95_per_half)
 
 
-StoredWebSummary = LegacyWebSummary | CorazaWebSummary | WebSummary | WebBehaviorSummary | PermissionSummary | RouteDeviationSummary
+StoredWebSummary = LegacyWebSummary | CorazaWebSummary | WebSummary | WebBehaviorSummary | PermissionSummary | PermissionSummaryV2 | RouteDeviationSummary
 STORED_SUMMARY = TypeAdapter(Annotated[StoredWebSummary, Field(discriminator="schema_version")])
 
 
@@ -127,7 +135,7 @@ class WebRecommendation(BaseModel):
 
 
 class PermissionFinding(WebRecommendation):
-    action: Literal["monitor"]
+    action: Literal["monitor", "rate_limit"]
     assessment: Literal["suspicious", "explained", "inconclusive"]
     feature_refs: list[Literal[
         "permission_denial_count", "distinct_denied_resources", "distinct_unexplained_resources",

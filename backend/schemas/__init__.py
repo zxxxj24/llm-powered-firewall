@@ -9,6 +9,11 @@ from backend.schemas.event import (
 )
 from backend.schemas.health import HealthResponse, ReadyResponse
 from backend.schemas.stats import OverviewStats
+from backend.schemas.web_governance import (
+    ReviewFeedbackCreate,
+    ReviewFeedbackRead,
+    WebExceptionRead,
+)
 
 __all__ = [
     "AnalysisRequestListResponse",
@@ -20,4 +25,7 @@ __all__ = [
     "HealthResponse",
     "OverviewStats",
     "ReadyResponse",
+    "ReviewFeedbackCreate",
+    "ReviewFeedbackRead",
+    "WebExceptionRead",
 ]

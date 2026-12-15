@@ -206,7 +206,7 @@ async def run_once(settings: Settings, model: Model) -> bool:
     recommendation, served_model, failure, inference = None, None, None, None
     try:
         with SessionLocal() as db:
-            summary = prepare(db, claim, service_id)
+            summary = prepare(db, claim, service_id, settings.web_review_min_risk)
             review_now = db.scalar(select(func.clock_timestamp())) if summary is not None else None
     except (SQLAlchemyError, ValidationError):
         failure = "context_unavailable"

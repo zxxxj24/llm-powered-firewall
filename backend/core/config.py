@@ -51,6 +51,9 @@ class Settings(BaseSettings):
     web_review_openai_reasoning_effort: Literal["", "none"] = ""
     web_review_model_timeout: float = Field(default=4, gt=0, le=4)
     web_review_stub_delay: float = Field(default=1.5, ge=0, le=10)
+    # Risk-gated review alerting and operator-created narrow exceptions.
+    web_review_min_risk: int = Field(default=50, ge=0, le=100)
+    web_exception_ttl_seconds: int = Field(default=3600, ge=60, le=86400)
 
     # Phase-2 detection engines.  The backend talks HTTP to pinned engine
     # containers; it never receives a Docker socket or a host path.

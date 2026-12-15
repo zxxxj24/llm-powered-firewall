@@ -84,6 +84,7 @@ export interface ThreatActivity {
   buckets: ThreatBucket[]
   attack_types: Record<string, number>
   attack_sources: Record<string, number>
+  by_severity: Record<string, number>
   total_events: number
   high_severity_attacks: number
 }

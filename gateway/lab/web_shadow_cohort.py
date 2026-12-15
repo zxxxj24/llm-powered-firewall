@@ -4,6 +4,16 @@ from random import Random
 
 COHORT_SEED = 20261214
 
+# These behavior pairs intentionally have the same observable evidence in this
+# Lab. Their ground-truth labels cannot be recovered from the product's input,
+# so the evaluation reports them separately and never scores them as errors.
+UNDECIDABLE_PAIRS = (
+    ("external_broken_links", "rapid_unlisted"),
+    ("sustained_batch", "sustained_budget_abuse"),
+    ("retired_bookmarks", "retired_target_probe"),
+)
+UNDECIDABLE_BEHAVIORS = frozenset(behavior for pair in UNDECIDABLE_PAIRS for behavior in pair)
+
 
 def build_cohort():
     rng = Random(COHORT_SEED)
@@ -13,6 +23,7 @@ def build_cohort():
         for _ in range(count):
             case_id = f"w{len(cases) + 1:03d}"
             case = {"id": case_id, "label": label, "behavior": behavior, "intent": behavior,
+                    "decidability": "undecidable" if behavior in UNDECIDABLE_BEHAVIORS else "decidable",
                     "warmup": 0, "missing": [], **scenario}
             if behavior in ("rapid_unlisted", "external_broken_links", "slow_unlisted_bookmarks"):
                 case["missing"] = [f"{case_id}-{index}" for index in range(4)]
@@ -44,7 +55,10 @@ def build_cohort():
     add(2, "harmful", "retired_target_probe", missing=list("abcd"))
     rng.shuffle(cases)
     return {
-        "version": "web-full-shadow-100-v1", "seed": COHORT_SEED,
+        "version": "web-full-shadow-100-v2", "seed": COHORT_SEED,
         "source": "100 labelled synthetic Lab sessions, including same-observation negatives and harmless WAF marker fixtures",
+        "undecidable_pairs": [
+            {"normal": normal, "harmful": harmful} for normal, harmful in UNDECIDABLE_PAIRS
+        ],
         "sessions": cases,
     }

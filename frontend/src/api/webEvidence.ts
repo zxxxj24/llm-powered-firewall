@@ -112,9 +112,27 @@ export interface WafRejectionRow {
   observed_at: string
 }
 
+export interface WebExceptionRow {
+  exception_id: string
+  service_id: string
+  signal: string
+  route_group: string
+  automation_kind: string | null
+  referrer_kind: string | null
+  reason: string
+  created_by: string
+  source_analysis_id: string | null
+  created_at: string
+  expires_at: string
+  revoked_at: string | null
+}
+
 const evidence = '/web-evidence'
 export const listEvidenceControls = async () => (await apiClient.get<ControlEvidenceRow[]>(`${evidence}/controls`)).data
 export const getControlEvidence = async (id: string) => (await apiClient.get<ControlEvidence>(`${evidence}/controls/${id}`)).data
 export const getReviewEvidence = async (id: string) => (await apiClient.get<ReviewEvidence>(`${evidence}/reviews/${id}`)).data
 export const getRequestEvidence = async (id: string) => (await apiClient.get<RequestEvidence>(`${evidence}/requests/${id}`)).data
 export const listWafRejections = async () => (await apiClient.get<WafRejectionRow[]>(`${evidence}/waf-rejections`)).data
+export const listWebExceptions = async () => (await apiClient.get<WebExceptionRow[]>(`${evidence}/exceptions`)).data
+export const revokeWebException = async (id: string) =>
+  (await apiClient.post<WebExceptionRow>(`${evidence}/exceptions/${id}/revoke`)).data

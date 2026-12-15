@@ -6,7 +6,7 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from backend.models.service_control import ServiceObservation
-from backend.schemas.web_review import PermissionSummary, WebBehaviorSummary, WebSummary
+from backend.schemas.web_review import PermissionSummary, PermissionSummaryV2, WebBehaviorSummary, WebSummary
 
 ROW_BUDGET = 5000
 EVIDENCE_LIMIT = 12
@@ -155,7 +155,7 @@ def summarize(
         sampled = row.pop("observed_ids") or []
         fields = detach_evidence(row, PERMISSION_SOURCES)
         fields["truncated"] = field_evidence("permission", sampled)
-        return PermissionSummary(**row, truncated=truncated), None, fields
+        return PermissionSummaryV2(**row, truncated=truncated), None, fields
     row = dict(db.execute(SESSION_SUMMARY, params).mappings().one())
     unknown, observed = row["waf_unknown_count"], row["observed_count"]
     coverage = "unknown" if not observed or unknown == observed else "partial" if unknown else "complete"

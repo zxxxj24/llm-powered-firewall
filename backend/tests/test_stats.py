@@ -74,9 +74,13 @@ def test_threat_activity_groups_attack_and_unknown_behavior_and_keeps_empty_buck
     assert len(result["buckets"]) == 24
     assert result["attack_types"] == {"sql_injection": 1}
     assert result["attack_sources"] == {"coraza": 1}
+    assert result["by_severity"]["8"] == 1
+    assert result["by_severity"]["5"] == 2
+    assert set(result["by_severity"]) == {str(i) for i in range(11)}
     assert result["total_events"] == 3 and result["high_severity_attacks"] == 1
     assert result["buckets"][-2]["attacks"] == result["buckets"][-2]["behavioral_alerts"] == 1
     assert result["buckets"][-2]["waf_rejections"] == 1
     assert result["buckets"][-1]["attacks"] == 0
     assert client.get("/api/v1/stats/threat-activity", params={"window": "7d"}).json()["attack_types"] == {"sql_injection": 2}
+    assert client.get("/api/v1/stats/threat-activity", params={"window": "7d"}).json()["by_severity"]["5"] == 3
     assert len(client.get("/api/v1/stats/threat-activity", params={"window": "30d"}).json()["buckets"]) == 30

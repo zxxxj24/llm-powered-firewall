@@ -36,5 +36,6 @@ class ThreatActivity(ApiModel):
     buckets: list[ThreatBucket]
     attack_types: dict[str, int]
     attack_sources: dict[str, int]
+    by_severity: dict[str, int]
     total_events: int
     high_severity_attacks: int

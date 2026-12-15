@@ -2,23 +2,23 @@
   <div class="activity-grid" v-loading="busy">
     <section class="panel distribution-panel">
       <div class="distribution-heading">
-        <h3>攻击分布</h3>
-        <el-radio-group v-model="ranking" size="small" aria-label="攻击分布维度">
-          <el-radio-button value="type">攻击类型</el-radio-button>
-          <el-radio-button value="source">检测来源</el-radio-button>
-        </el-radio-group>
+        <div>
+          <h3>严重程度分布</h3>
+          <p>全部事件 · 严重度 0–10</p>
+        </div>
       </div>
       <el-alert v-if="error" :title="error" type="warning" :closable="false" />
       <div class="distribution-content">
-        <ThreatGlobe />
-        <div v-if="activity" class="ranking">
-          <div class="ranking-heading"><span>{{ ranking === 'type' ? '攻击类型排行' : '检测来源排行' }}</span><strong>{{ total }} 件</strong></div>
-          <ul v-if="categories.length" class="ranking-list">
-            <li v-for="item in categories" :key="item.key">
-              <router-link :to="categoryQuery(item.key)" class="ranking-link">
-                <span class="ranking-item"><span>{{ item.label }}</span><strong>{{ item.count }}</strong></span>
-                <span class="rank-track" aria-hidden="true"><span :style="{ width: item.percent + '%' }" /></span>
-              </router-link>
+        <SeverityPieChart :counts="severityCounts" />
+        <div v-if="activity" class="ranking severity-legend">
+          <div class="ranking-heading"><span>严重度</span><strong>{{ severityTotal }} 条事件</strong></div>
+          <ul v-if="severityItems.length" class="ranking-list">
+            <li v-for="item in severityItems" :key="item.level">
+              <span class="ranking-item">
+                <span class="severity-label"><i :style="{ background: item.color }" />严重度 {{ item.level }}</span>
+                <strong>{{ item.count }} · {{ item.percent.toFixed(1) }}%</strong>
+              </span>
+              <span class="rank-track" aria-hidden="true"><span :style="{ width: item.percent + '%', background: item.color }" /></span>
             </li>
           </ul>
           <p v-else class="ranking-empty">该时段暂无攻击记录</p>
@@ -44,27 +44,28 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import type { ThreatActivity } from '@/api/types'
-import ThreatGlobe from './ThreatGlobe.vue'
+import SeverityPieChart from './SeverityPieChart.vue'
 import ThreatTrendChart from './ThreatTrendChart.vue'
-import { attackName, sourceName } from './eventPresentation'
+import { severityColor, severityLevels } from './severityPresentation'
 
 const props = defineProps<{ activity: ThreatActivity | null; busy: boolean; error: string }>()
-const ranking = ref<'type' | 'source'>('type')
 const firstMetric = ref<'attacks' | 'behavioral_alerts'>('attacks')
-const totals = computed(() => Object.entries(
-  (ranking.value === 'type' ? props.activity?.attack_types : props.activity?.attack_sources) || {},
-).sort((a, b) => b[1] - a[1]))
-const total = computed(() => totals.value.reduce((sum, item) => sum + item[1], 0))
-const categories = computed(() => totals.value.slice(0, 8).map(([key, count]) => ({
-  key, count, label: ranking.value === 'type' ? attackName(key) : sourceName(key),
-  percent: 100 * count / (totals.value[0]?.[1] || 1),
-})))
 
-function categoryQuery(key: string) {
-  const field = ranking.value === 'type' ? 'attack_type' : 'source'
-  return { name: 'events', query: { [field]: key, label: 'attack',
-    start_time: props.activity?.starts_at, end_time: props.activity?.generated_at } }
-}
+const severityCounts = computed(() => props.activity?.by_severity ?? {})
+const severityTotal = computed(() => severityLevels.reduce(
+  (sum, level) => sum + (severityCounts.value[String(level)] ?? 0), 0,
+))
+const severityItems = computed(() => {
+  const total = severityTotal.value
+  return severityLevels.flatMap(level => {
+    const count = severityCounts.value[String(level)] ?? 0
+    if (!count) return []
+    return [{
+      level, count, color: severityColor(level),
+      percent: total ? 100 * count / total : 0,
+    }]
+  })
+})
 </script>
 
 <style scoped>
@@ -72,18 +73,19 @@ function categoryQuery(key: string) {
 .distribution-panel { display: flex; flex-direction: column; min-width: 0; padding: 20px; }
 .distribution-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 9px; }
 .distribution-heading h3 { font-size: 16px; margin: 0; }
+.distribution-heading p { margin: 3px 0 0; color: var(--muted); font-size: 11px; }
 .distribution-content { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(136px, 27%); align-items: center; gap: 15px; padding: 13px 0 3px; }
 .ranking { align-self: stretch; max-height: 410px; margin: 11px 0 18px; min-width: 0; overflow: auto; padding: 12px; border-radius: 7px; background: #f5f7f8; }
 .ranking-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 7px; margin-bottom: 12px; color: var(--muted); font-size: 11px; }
 .ranking-heading strong { white-space: nowrap; color: var(--text); font-size: 12px; }
 .ranking-list { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
-.ranking-link { display: grid; gap: 6px; padding: 3px 0; border-radius: 4px; }
-.ranking-link:hover { color: var(--primary); }
 .ranking-item { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 .ranking-item span { overflow-wrap: anywhere; }
-.ranking-item strong { font-variant-numeric: tabular-nums; }
-.rank-track { display: block; height: 4px; border-radius: 4px; background: #fff; }
-.rank-track span { display: block; height: 100%; border-radius: inherit; background: #0bafae; }
+.ranking-item strong { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.severity-label { display: inline-flex; align-items: center; gap: 6px; }
+.severity-label i { display: inline-block; width: 9px; height: 9px; flex: 0 0 auto; border-radius: 50%; }
+.rank-track { display: block; height: 4px; margin-top: 6px; border-radius: 4px; background: #fff; }
+.rank-track span { display: block; height: 100%; border-radius: inherit; }
 .ranking-empty { margin: 0; color: var(--muted); font-size: 12px; }
 .trend-stack { display: grid; grid-template-rows: 1fr 1fr; gap: 17px; }
 .trend-mode :deep(.el-radio-button__inner) { padding: 5px 8px; font-size: 11px; }

@@ -16,6 +16,11 @@ class HandledObservation(BaseModel):
     permission_decision: Literal["allowed", "denied", "expired_share", "revoked_grant"] | None = None
     route_group: str | None = Field(default=None, pattern=r"^[a-z0-9][a-z0-9_-]{0,63}$")
     missing_resource_state: Literal["retired", "unlisted"] | None = None
+    # Service-reported context.  The service is authenticated; these fields are
+    # evidence only and never authorize a control by themselves.
+    automation_kind: Literal["health_check", "monitor", "integration_test"] | None = None
+    referrer_kind: Literal["external", "internal", "none"] | None = None
+    resource_units: int | None = Field(default=None, ge=0, le=1_000_000)
     profile_only: bool = False
 
     @model_validator(mode="after")

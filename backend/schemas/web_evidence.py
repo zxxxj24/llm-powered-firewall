@@ -87,7 +87,7 @@ class ReviewEvidence(BaseModel):
 
 
 class ApprovalEvidence(BaseModel):
-    method: Literal["recent_session_successes", "verified_web_review"]
+    method: Literal["recent_session_successes", "verified_web_review", "verified_permission_review"]
     window_start: AwareDatetime
     evidence_request_ids: list[UUID]
     checks: list[str]

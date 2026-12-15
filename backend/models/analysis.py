@@ -76,6 +76,11 @@ class AnalysisRequest(Base):
     decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     inference: Mapped[dict | None] = mapped_column(JSONType)
     evidence_snapshot: Mapped[dict | None] = mapped_column(JSONType)
+    # Risk is an additional triage field.  It is never written into either
+    # event confidence or LLM confidence.
+    risk_score: Mapped[int | None] = mapped_column(Integer)
+    risk_band: Mapped[str | None] = mapped_column(String(16))
+    risk_factors: Mapped[dict | None] = mapped_column(JSONType)
 
     __table_args__ = (
         CheckConstraint(
@@ -94,6 +99,14 @@ class AnalysisRequest(Base):
             "llm_verdict IS NULL OR "
             "llm_verdict IN ('benign', 'suspicious', 'malicious', 'unknown')",
             name="ck_analysis_requests_llm_verdict",
+        ),
+        CheckConstraint(
+            "risk_score IS NULL OR (risk_score >= 0 AND risk_score <= 100)",
+            name="ck_analysis_requests_risk_score",
+        ),
+        CheckConstraint(
+            "risk_band IS NULL OR risk_band IN ('low', 'medium', 'high')",
+            name="ck_analysis_requests_risk_band",
         ),
         Index("ix_analysis_requests_status_created_at", "status", "created_at"),
         Index("ix_analysis_requests_contract_status_created", "contract_version", "status", "created_at"),

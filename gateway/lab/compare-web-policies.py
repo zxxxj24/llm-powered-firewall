@@ -37,6 +37,9 @@ STAGGER_SECONDS = 1.2
 BURST_AT_SECONDS = 6
 RECOVERY_AT_SECONDS = 22
 BURST = 8
+ENFORCE_CONTROL_TTL = 120
+TARGET_DETECTION_RATE = 0.97
+TARGET_FALSE_POSITIVE_RATE = 0.01
 
 
 class DirectoryLinks(HTMLParser):
@@ -176,7 +179,8 @@ def replay(port, scenario, start, *, full_shadow=False):
         for item in fixture_items[flow]:
             requests.append(send(f"/lab/permissions/items/{item}", "permission_check"))
         requests.append(send("/probe", "recovery"))
-        return {"case": scenario["id"], "label": scenario["label"], "permission_flow": flow, "requests": requests}
+        return {"case": scenario["id"], "label": scenario["label"], "permission_flow": flow,
+                "requests": requests, "_opener": opener}
 
     require(send("/lab/session", "setup", method="POST")["status"] == 200, "Session setup failed")
     for index in range(scenario["warmup"]):
@@ -200,14 +204,43 @@ def replay(port, scenario, start, *, full_shadow=False):
             requests.append(send(f"/lab/resource/{name}", "signal"))
     if full_shadow:
         return {"case": scenario["id"], "label": scenario["label"], "intent": scenario["intent"],
-                "requests": requests}
+                "requests": requests, "_opener": opener}
     anchor = time.monotonic()
     time.sleep(max(0, anchor + BURST_AT_SECONDS - time.monotonic()))
     for _ in range(BURST):
         requests.append(send("/probe", "burst"))
     time.sleep(max(0, anchor + RECOVERY_AT_SECONDS - time.monotonic()))
     requests.append(send("/probe", "recovery"))
-    return {"case": scenario["id"], "label": scenario["label"], "requests": requests}
+    return {"case": scenario["id"], "label": scenario["label"], "requests": requests, "_opener": opener}
+
+
+def send_probe(opener, port, phase):
+    request_id = str(uuid4())
+    request = Request(
+        f"http://127.0.0.1:{port}/probe",
+        headers={"Host": f"localhost:{port}", "X-Request-ID": request_id,
+                 "User-Agent": "WebComparisonLab/1.0"},
+    )
+    started = time.monotonic()
+    try:
+        response = opener.open(request, timeout=5)
+    except HTTPError as error:
+        response = error
+    with response:
+        response.read()
+        return {"phase": phase, "request_id": ingress_response_id(response.headers, request_id),
+                "status": response.code, "ms": round((time.monotonic() - started) * 1000, 3)}
+
+
+def verify_controls_after_reviews(sessions, openers, port):
+    """Give the guard time to load approved controls, probe once, then verify TTL recovery."""
+    time.sleep(1.5)
+    for session in sessions:
+        for _ in range(BURST):
+            session["requests"].append(send_probe(openers[session["case"]], port, "post_review"))
+    time.sleep(ENFORCE_CONTROL_TTL + 1)
+    for session in sessions:
+        session["requests"].append(send_probe(openers[session["case"]], port, "post_recovery"))
 
 
 def timestamp(s):
@@ -273,7 +306,7 @@ def collect(lab, sessions, arm):
             if rid in reviews:
                 require(session["review"] is None, f"Duplicate review for {session['case']}")
                 session["review"] = reviews.pop(rid)
-            if request["phase"] == "recovery":
+            if request["phase"] in ("recovery", "post_recovery"):
                 require(status == 200, f"Session {session['case']} did not recover")
         review = session["review"]
         if review and review["failure_reason"] == "stale_directory_links":
@@ -289,7 +322,8 @@ def collect(lab, sessions, arm):
         if session["limited_429"]:
             require(
                 arm != "waf" and review and review["first_limited_request_id"] in session["limited_429"]
-                and review["restored_request_id"] in {r["request_id"] for r in session["requests"] if r["phase"] == "recovery"},
+                and review["restored_request_id"] in {r["request_id"] for r in session["requests"]
+                                                       if r["phase"] in ("recovery", "post_recovery")},
                 f"Control or recovery evidence missing for {session['case']}",
             )
         if review and review["inference"]:
@@ -313,13 +347,12 @@ from backend.models.service_control import ServiceControl, ServiceObservation as
 from backend.policy.service_controls import WINDOW, THRESHOLD, recent_success_request_ids
 
 settings = get_settings()
-assert not settings.service_deterministic_limits and settings.web_review_mode == 'shadow'
+assert not settings.service_deterministic_limits
 service = settings.service_control_service_id
 cases = json.loads(sys.argv[1])
 owners = {UUID(item): case for case, ids in cases.items() for item in ids}
 results = {case: {'eligible_successes': 0, 'observed_requests': 0, 'proposal': None} for case in cases}
 with SessionLocal() as db:
-    assert db.scalar(select(func.count()).select_from(ServiceControl)) == 0
     observations = db.scalars(select(Obs).where(Obs.service_id == service, Obs.request_id.in_(owners))
                               .order_by(Obs.ingested_at, Obs.observation_id))
     for row in observations:
@@ -340,12 +373,14 @@ print(json.dumps(results))
 """
 
 
-def full_shadow_findings(lab, sessions, arm):
-    require(not any(session["limited_429"] for session in sessions), "Unexpected applied control during shadow replay")
+def full_shadow_findings(lab, sessions, arm, *, enforce=False):
+    if not enforce:
+        require(not any(session["limited_429"] for session in sessions), "Unexpected applied control during shadow replay")
     if arm == "waf":
         fixed = {}
     else:
-        cases = {s["case"]: [r["request_id"] for r in s["requests"]] for s in sessions}
+        cases = {s["case"]: [r["request_id"] for r in s["requests"]
+                             if r["phase"] not in ("post_review", "post_recovery")] for s in sessions}
         fixed = json.loads(lab.compose("exec", "-T", "policy-center", "python", "-c", FIXED_SHADOW_READBACK,
                                        json.dumps(cases)))
     for session in sessions:
@@ -360,15 +395,61 @@ def full_shadow_findings(lab, sessions, arm):
         ) if present]
 
 
+def shadow_scope_metrics(sessions, *, scored):
+    harmful = [s for s in sessions if s["label"] == "harmful"]
+    normal = [s for s in sessions if s["label"] == "normal"]
+    harmful_marked = [s["case"] for s in harmful if s["signals"]]
+    normal_marked = [s["case"] for s in normal if s["signals"]]
+    result = {
+        "sessions": len(sessions),
+        "harmful_sessions": len(harmful),
+        "normal_sessions": len(normal),
+        "harmful_marked": harmful_marked,
+        "harmful_missed": [s["case"] for s in harmful if not s["signals"]],
+        "normal_marked": normal_marked,
+        "normal_unmarked": [s["case"] for s in normal if not s["signals"]],
+        "scored": scored,
+    }
+    if scored:
+        result["detection_rate"] = round(len(harmful_marked) / len(harmful), 4) if harmful else None
+        result["false_positive_rate"] = round(len(normal_marked) / len(normal), 4) if normal else None
+    return result
+
+
+def acceptance_for(findings):
+    decidable = (findings or {}).get("decidable")
+    if not decidable or decidable["detection_rate"] is None or decidable["false_positive_rate"] is None:
+        return None
+    return {
+        "basis": "decidable",
+        "excluded": "undecidable",
+        "harmful_sessions": decidable["harmful_sessions"],
+        "normal_sessions": decidable["normal_sessions"],
+        "detection_rate": decidable["detection_rate"],
+        "false_positive_rate": decidable["false_positive_rate"],
+        "target_detection_rate": TARGET_DETECTION_RATE,
+        "target_false_positive_rate": TARGET_FALSE_POSITIVE_RATE,
+        "meets_target": (
+            decidable["detection_rate"] >= TARGET_DETECTION_RATE
+            and decidable["false_positive_rate"] <= TARGET_FALSE_POSITIVE_RATE
+        ),
+    }
+
+
 def full_shadow_metrics(sessions):
     reviews = [s["review"] for s in sessions if s["review"]]
     calls = [row["inference"] for row in reviews
              if row["inference"] and row["inference"]["provider"] in ("deepseek", "openai")]
     usages = [call["usage"] for call in calls if call["usage"] is not None]
+    decidable = [s for s in sessions if s.get("decidability") == "decidable"]
+    undecidable = [s for s in sessions if s.get("decidability") == "undecidable"]
+    all_scope = shadow_scope_metrics(sessions, scored=False)
     return {
-        "harmful_marked": [s["case"] for s in sessions if s["label"] == "harmful" and s["signals"]],
-        "harmful_missed": [s["case"] for s in sessions if s["label"] == "harmful" and not s["signals"]],
-        "normal_marked": [s["case"] for s in sessions if s["label"] == "normal" and s["signals"]],
+        "harmful_marked": all_scope["harmful_marked"],
+        "harmful_missed": all_scope["harmful_missed"],
+        "normal_marked": all_scope["normal_marked"],
+        "decidable": shadow_scope_metrics(decidable, scored=True),
+        "undecidable": shadow_scope_metrics(undecidable, scored=False),
         "fixed_rate_limit_proposals": [s["case"] for s in sessions if "fixed_frequency_proposal" in s["signals"]],
         "review_rate_limit_proposals": [s["case"] for s in sessions if "review_rate_limit_proposal" in s["signals"]],
         "model_calls_with_usage": len(usages),
@@ -395,7 +476,7 @@ def verify_directory_replay(sessions, arm):
         require(bool(session.get("directory_alert")) == from_directory, f"Incorrect service alert in {session['case']}")
 
 
-def verify_permission_replay(sessions, arm):
+def verify_permission_replay(sessions, arm, *, enforce=False):
     expected = {
         "expired": ["expired_share"] * 3, "revoked": ["revoked_grant"] * 3,
         "unexplained": ["denied"] * 3, "retried": ["denied"] * 3,
@@ -405,7 +486,9 @@ def verify_permission_replay(sessions, arm):
     for session in sessions:
         flow = session["permission_flow"]
         statuses = [r["status"] for r in session["requests"] if r["phase"] == "permission_check"]
-        require(not session["waf_403"] and not session["limited_429"], "Permission lab must remain in shadow mode")
+        require(not session["waf_403"], f"Permission lab must not contain WAF rejections for {session['case']}")
+        if not enforce:
+            require(not session["limited_429"], "Permission lab must remain in shadow mode")
         if flow == "owned":
             require(statuses == [200] and not session["review"], "Owned resource did not pass normally")
             continue
@@ -414,8 +497,17 @@ def verify_permission_replay(sessions, arm):
         if arm == "waf":
             continue
         review = session["review"]
-        require(review and review["decision_action"] == "monitor" and review["control_id"] is None,
-                f"Missing shadow review for {session['case']}")
+        if enforce:
+            require(
+                review and (
+                    (review["decision_action"] == "monitor" and review["control_id"] is None)
+                    or (review["decision_action"] == "rate_limit" and review["control_id"] is not None)
+                ),
+                f"Missing enforced or shadow review for {session['case']}",
+            )
+        else:
+            require(review and review["decision_action"] == "monitor" and review["control_id"] is None,
+                    f"Missing shadow review for {session['case']}")
         payload = review["request_payload"]
         distinct = 1 if flow == "retried" else 3
         require(payload["permission_denial_count"] == 3 and payload["distinct_denied_resources"] == distinct
@@ -459,7 +551,8 @@ def metrics(sessions, baseline):
         "assessed_sessions": sum(assessment is not None for assessment in assessments.values()),
         "harmful_flagged_in_shadow": sum(assessments.get(s["case"]) == "suspicious" for s in harmful),
         "normal_flagged_in_shadow": sum(assessments.get(s["case"]) == "suspicious" for s in normal),
-        "request_p95_ms": p95(r["ms"] for s in sessions for r in s["requests"]),
+        "request_p95_ms": p95(r["ms"] for s in sessions for r in s["requests"]
+                              if r["phase"] not in ("post_review", "post_recovery")),
         "review_p95_ms": p95(elapsed_ms(r["created_at"], r["decided_at"]) for r in reviews),
         "first_limit_p95_ms": p95(elapsed_ms(r["created_at"], r["first_limited_at"]) for r in reviews),
         "reviews": len(reviews), "cloud_calls": len(calls),
@@ -489,9 +582,13 @@ def main():
                           help="Freeze summaries with the fixed threshold in shadow mode without a cloud model")
     run_mode.add_argument("--no-cloud", action="store_true", help="Run the WAF and fixed rules arms")
     run_mode.add_argument("--arm", choices=tuple(ARMS), help="Run one treatment arm in isolation")
+    parser.add_argument("--enforce", action="store_true",
+                        help="Run the full-shadow cohort with LLM permission rate limits enforced and verified at the target")
     args = parser.parse_args()
     args.dataset = args.dataset or ("original" if args.case else "full-shadow-100")
     output = args.output.absolute()
+    enforce = args.enforce
+    require(not (enforce and args.evidence_only), "--enforce cannot be combined with --evidence-only")
     key = (sys.stdin.read(4096) if args.key_stdin else os.environ.get("WEB_REVIEW_API_KEY", "")).strip()
     require(args.evidence_only or args.no_cloud or args.arm in ("waf", "threshold") or key,
             "Set WEB_REVIEW_API_KEY or use --key-stdin")
@@ -531,10 +628,15 @@ def main():
         arms, run_mode = (args.arm,), "single-arm"
     else:
         arms, run_mode = tuple(ARMS), "three-arm-comparison"
+    if enforce:
+        run_mode = ("single-arm-enforce" if args.arm else
+                    "waf-and-fixed-enforce" if args.no_cloud else "three-arm-enforce-comparison")
     for arm in arms:
         lab = Lab(run_id, arm, key, args.model_provider, model, args.model_base_url)
-        if args.evidence_only or ((args.dataset == "permissions" or full_shadow) and arm != "waf"):
+        if not enforce and (args.evidence_only or ((args.dataset == "permissions" or full_shadow) and arm != "waf")):
             lab.env["WEB_REVIEW_MODE"] = "shadow"
+        if enforce:
+            lab.env["WEB_LAB_CONTROL_TTL_SECONDS"] = str(ENFORCE_CONTROL_TTL)
         print(f"Running {arm} against {len(scenarios)} labelled sessions", file=sys.stderr, flush=True)
         try:
             services = ("coraza",) if arm == "waf" else ()
@@ -553,6 +655,11 @@ def main():
                     jobs.append(executor.submit(replay, int(port), scenario, cursor, full_shadow=full_shadow))
                     cursor += stagger
                 sessions = [job.result() for job in jobs]
+            openers = {}
+            for session in sessions:
+                opener = session.pop("_opener", None)
+                if opener is not None:
+                    openers[session["case"]] = opener
             if args.dataset == "permissions" and arm != "waf":
                 wait_for_reviews(lab, sum(session["permission_flow"] != "owned" for session in sessions))
             elif full_shadow and arm != "waf":
@@ -560,23 +667,28 @@ def main():
                                                 or case.get("permission_flow") not in (None, "owned")) for case in scenarios))
             else:
                 time.sleep(0.8)
+            if enforce and arm == "llm":
+                verify_controls_after_reviews(sessions, openers, int(port))
             sessions = collect(lab, sessions, arm)
             if args.dataset == "directory":
                 verify_directory_replay(sessions, arm)
             elif args.dataset == "permissions":
-                verify_permission_replay(sessions, arm)
+                verify_permission_replay(sessions, arm, enforce=enforce)
             elif full_shadow:
-                verify_permission_replay([s for s in sessions if s.get("permission_flow")], arm)
+                verify_permission_replay([s for s in sessions if s.get("permission_flow")], arm, enforce=enforce)
                 verify_directory_replay([s for s in sessions if s["case"].startswith("d")], arm)
-                full_shadow_findings(lab, sessions, arm)
+                full_shadow_findings(lab, sessions, arm, enforce=enforce)
             if arm == "waf":
                 baseline = {s["case"] for s in sessions if s["label"] == "harmful" and s["waf_403"]}
+            if full_shadow:
+                by_id = {case["id"]: case for case in scenarios}
+                for session in sessions:
+                    scenario = by_id[session["case"]]
+                    session["behavior"] = scenario.get("behavior")
+                    session["decidability"] = scenario.get("decidability", "decidable")
             results[arm] = {"metrics": metrics(sessions, baseline), "sessions": sessions}
             if full_shadow:
                 results[arm]["shadow_findings"] = full_shadow_metrics(sessions)
-                by_id = {case["id"]: case for case in scenarios}
-                for session in sessions:
-                    session["behavior"] = by_id[session["case"]].get("behavior")
         finally:
             lab.compose("down", "--volumes")
         print(f"{arm}: {json.dumps(results[arm]['metrics'])}", file=sys.stderr, flush=True)
@@ -608,9 +720,28 @@ def main():
         report["fixed_rule"] = "Six successes on one route in ten seconds spanning at least five seconds, evaluated without policy writes"
         report["schedule"] = {"session_stagger_s": 0.25 if cohort else 3.5, "forced_burst": False}
         report["confidence_scope"] = "Synthetic Web Lab; live WAF and review worker; fixed frequency read-back; no production accuracy estimate. Route baseline workload is outside this manifest."
+    if enforce:
+        report["fixed_rule"] = ("Deterministic six-success frequency limits disabled; "
+                                "LLM permission rate limits are validated and enforced")
+        report["schedule"] = {
+            "session_stagger_s": 0.25 if cohort else 3.5, "forced_burst": False,
+            "post_review_probe_after_reviews_s": 1.5,
+            "post_review_burst_requests": BURST,
+            "control_ttl_s": ENFORCE_CONTROL_TTL,
+            "recovery_probe_after_post_review_s": ENFORCE_CONTROL_TTL + 1,
+        }
+        report["confidence_scope"] = (
+            "Synthetic Web Lab; live WAF, review worker, policy centre and service guard; "
+            "LLM permission rate limits enforced and verified at the target; no production accuracy estimate."
+        )
     if cohort:
         report["cohort_seed"] = dataset["seed"]
+        report["undecidable_pairs"] = dataset["undecidable_pairs"]
         report["cohort_manifest"] = scenarios
+    if full_shadow:
+        acceptance = acceptance_for(results.get("llm", {}).get("shadow_findings"))
+        if acceptance is not None:
+            report["acceptance"] = acceptance
     temporary = output.with_suffix(".tmp")
     temporary.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     temporary.replace(output)
