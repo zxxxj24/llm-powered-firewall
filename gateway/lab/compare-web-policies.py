@@ -72,6 +72,7 @@ class Lab:
             WEB_REVIEW_WARMUP_TIMEOUT_SECONDS="30",
             WEB_REVIEW_WARMUP_INTERVAL_SECONDS="240",
             WEB_REVIEW_WARMUP_KEEP_ALIVE=warmup_keep_alive,
+            WEB_SESSION_RESOURCE_BUDGET="100",
         )
 
     def compose(self, *args, timeout=60):
@@ -149,6 +150,8 @@ def replay(port, scenario, start, *, full_shadow=False):
             headers["Referer"] = scenario["referrer"]
         if scenario.get("automation_kind"):
             headers["X-Lab-Automation"] = scenario["automation_kind"]
+        if scenario.get("resource_units") is not None:
+            headers["X-Lab-Resource-Units"] = str(scenario["resource_units"])
         request = Request(
             f"http://127.0.0.1:{port}{path}", method=method,
             data=b"" if method == "POST" else None,
@@ -356,6 +359,7 @@ from backend.db.session import SessionLocal
 from backend.models.service_control import ServiceControl, ServiceObservation as Obs
 from backend.policy.service_controls import (
     MIN_BASELINE_PEERS, THRESHOLD, WINDOW, recent_success_request_ids, route_success_baseline,
+    session_resource_units,
 )
 
 settings = get_settings()
@@ -382,7 +386,13 @@ with SessionLocal() as db:
         ids = recent_success_request_ids(db, service, row.session_id, now-WINDOW, now,
                                          route_group=row.route_group, visible_at=row.ingested_at)
         if len(ids) == THRESHOLD:
-            if aware and row.route_group is not None:
+            budget_breached = (
+                aware and settings.web_session_resource_budget > 0
+                and session_resource_units(
+                    db, service, row.session_id, now - WINDOW, now,
+                ) >= settings.web_session_resource_budget
+            )
+            if aware and not budget_breached and row.route_group is not None:
                 peers, p95 = route_success_baseline(
                     db, service, row.route_group, row.session_id, now,
                 )
@@ -623,7 +633,7 @@ def main():
         "permissions": "web-permission-sessions.json",
     }
     if cohort:
-        dataset = build_cohort(contextual=contextual)
+        dataset = build_cohort(contextual=contextual, extended=contextual)
         manifest = json.dumps(dataset, sort_keys=True).encode()
     elif full_shadow:
         loaded = [json.loads((LAB_DIR / name).read_bytes()) for name in (
@@ -750,16 +760,21 @@ def main():
         if contextual:
             report["fixed_rule"] = (
                 "Fixed-threshold arm uses the legacy six-success read-back. The current-product arm "
-                "also skips target-reported known automation and applies the route success baseline."
+                "skips target-reported known automation, applies the route success baseline, and overrides "
+                "the baseline when the session resource budget is exceeded. Retired resources use the "
+                "retired-burst rule."
             )
             report["confidence_scope"] = (
                 "Synthetic Web Lab; third arm is the current product with target-reported external "
-                "referrer and known-automation evidence, risk gating and A-aware route-baseline read-back. "
-                "The 100 sessions are re-decided (retired pair remains undecidable); no production accuracy estimate."
+                "referrer, known automation, per-session resource budgets and retired-burst evidence, "
+                "risk gating and A-aware route-baseline read-back. All 100 sessions are re-decided; "
+                "no production accuracy estimate."
             )
             report["context_inputs"] = {
                 "referrer_kind": ["external_broken_links"],
                 "automation_kind": ["sustained_batch"],
+                "resource_units": ["sustained_budget_abuse"],
+                "retired_burst": ["retired_target_probe", "retired_bookmarks"],
                 "risk_gate": "enabled only for the llm/current-product arm",
             }
     if enforce:

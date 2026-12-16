@@ -277,7 +277,9 @@ def finish(
                 _resolve(db, job, "failed", "monitor", "evidence_binding_failed")
             elif not isinstance(recommendation, WebBehaviorFinding):
                 _resolve(db, job, "failed", "monitor", "invalid_model_output")
-            elif recommendation.assessment == "suspicious" and not (summary.rapid_unlisted() or summary.persistent_target()):
+            elif recommendation.assessment == "suspicious" and not (
+                summary.rapid_unlisted() or summary.persistent_target() or summary.retired_burst()
+            ):
                 job.response = recommendation.model_copy(update={
                     "assessment": "inconclusive", "reason": "应用目录记录与访问节奏不足以支持可疑标记。",
                     "feature_refs": ["distinct_unlisted_paths", "unlisted_span_ms"],

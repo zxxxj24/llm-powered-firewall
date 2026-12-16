@@ -46,6 +46,16 @@ def automation_kind(request: Request) -> str | None:
     return value if value in {"health_check", "monitor", "integration_test"} else None
 
 
+def resource_units(request: Request) -> int | None:
+    raw = (request.headers.get("x-lab-resource-units") or "").strip()
+    if not raw:
+        return None
+    try:
+        return min(max(int(raw), 0), 1_000_000)
+    except ValueError:
+        return None
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     app.state.guard = None
@@ -149,7 +159,7 @@ async def probe(
     if app.state.guard is not None:
         background.add_task(
             app.state.guard.observe, session_id, x_request_id, handled_at, route_group="probe",
-            automation_kind=automation_kind(request),
+            automation_kind=automation_kind(request), resource_units=resource_units(request),
         )
     return {"request_id": str(x_request_id)}
 

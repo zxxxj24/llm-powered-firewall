@@ -55,6 +55,23 @@ def test_threshold_uses_the_same_summary_and_provider_usage_is_typed():
     assert read_usage({"usage": {"prompt_tokens": 20, "completion_tokens": 30, "prompt_cache_hit_tokens": 40}}) is None
 
 
+def test_retired_burst_is_suspicious_but_slow_retired_bookmarks_are_explained():
+    summary = WebBehaviorSummary(
+        observed_count=4, not_found_count=4, distinct_not_found_paths=4, success_count=0,
+        truncated=False, waf_coverage="complete", waf_no_match_count=4, waf_matched_count=0,
+        waf_unknown_count=0, waf_rule_ids=[], served_link_404_count=0, unknown_link_404_count=4,
+        retired_404_count=4, unlisted_404_count=0, distinct_unlisted_paths=0, unlisted_span_ms=0,
+        distinct_retired_paths=4, retired_span_ms=100,
+    )
+    assert summary.retired_burst()
+    finding = asyncio.run(FixedThreshold().analyze(summary)).recommendation
+    assert finding.assessment == "suspicious"
+    assert finding.feature_refs == ["distinct_retired_paths", "retired_span_ms"]
+    slow = summary.model_copy(update={"retired_span_ms": 2_500})
+    assert not slow.retired_burst()
+    assert asyncio.run(FixedThreshold().analyze(slow)).recommendation.assessment == "explained"
+
+
 def test_persistent_unlisted_target_uses_the_measured_boundary():
     summary = WebBehaviorSummary(
         observed_count=4, not_found_count=4, distinct_not_found_paths=1, success_count=0,

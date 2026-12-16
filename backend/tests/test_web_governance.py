@@ -170,6 +170,61 @@ def test_matching_route_baseline_suppresses_the_frequency_control(db):
     assert db.scalars(select(ServiceControl)).all() == []
 
 
+def test_known_automation_peers_do_not_suppress_the_frequency_control(db):
+    now = datetime.now(timezone.utc)
+    for _ in range(3):
+        peer = uuid4()
+        db.add_all([
+            ServiceObservation(
+                observation_id=uuid4(), request_id=uuid4(), session_id=peer, service_id=SERVICE,
+                handled_at=now - timedelta(seconds=60), status_code=200,
+                route_group="probe", permission_decision=None, profile_only=False,
+                automation_kind="monitor",
+            ) for _ in range(12)
+        ])
+    db.commit()
+    assert route_success_baseline(db, SERVICE, "probe", uuid4(), now) == (0, 0)
+    db.rollback()
+
+    session_id = uuid4()
+    control = None
+    for index in range(6):
+        control = success(
+            db, session_id, when=now - timedelta(seconds=6 if index == 0 else 0),
+        )
+    assert control is not None and control.state == "approved"
+
+
+def test_resource_budget_overrides_a_high_route_baseline(db):
+    now = datetime.now(timezone.utc)
+    for _ in range(3):
+        peer = uuid4()
+        db.add_all([
+            ServiceObservation(
+                observation_id=uuid4(), request_id=uuid4(), session_id=peer, service_id=SERVICE,
+                handled_at=now - timedelta(seconds=60), status_code=200,
+                route_group="probe", permission_decision=None, profile_only=False,
+            ) for _ in range(12)
+        ])
+    db.commit()
+    assert route_success_baseline(db, SERVICE, "probe", uuid4(), now) == (3, 12)
+    db.rollback()
+
+    session_id = uuid4()
+    control = None
+    for index in range(6):
+        observation = HandledObservation(
+            observation_id=uuid4(), request_id=uuid4(), session_id=session_id,
+            handled_at=now - timedelta(seconds=6 if index == 0 else 0),
+            status_code=200, route_group="probe", resource_units=20,
+        )
+        control = record_handled_request(
+            db, SERVICE, observation, 600, review_mode="off", session_resource_budget=100,
+        )
+    assert control is not None and control.state == "approved"
+    assert "session_resource_budget" in control.approval_evidence["checks"]
+
+
 def test_false_positive_feedback_creates_a_scoped_ttl_exception(client, db):
     session_id = uuid4()
     four_external_404(db, session_id)

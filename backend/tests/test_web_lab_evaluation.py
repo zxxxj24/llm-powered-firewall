@@ -36,27 +36,24 @@ def test_same_observation_pairs_are_declared_undecidable():
         assert {case["label"] for case in paired} == {"normal", "harmful"}
 
 
-def test_contextual_cohort_redecides_the_pairs_with_new_inputs():
+def test_full_contextual_cohort_has_distinguishable_evidence():
     cohort = web_shadow_cohort.build_ab_cohort()
-    assert cohort["version"] == "web-full-shadow-100-v3"
-    assert cohort["undecidable_pairs"] == [
-        {"normal": "retired_bookmarks", "harmful": "retired_target_probe"},
-    ]
-    undecidable = [case for case in cohort["sessions"] if case["decidability"] == "undecidable"]
-    decidable = [case for case in cohort["sessions"] if case["decidability"] == "decidable"]
-    assert len(undecidable) == 8 and len(decidable) == 92
-    assert sum(case["label"] == "harmful" for case in decidable) == 38
-    assert sum(case["label"] == "normal" for case in decidable) == 54
-    external = [case for case in decidable if case["behavior"] == "external_broken_links"]
-    sustained = [case for case in decidable if case["behavior"] == "sustained_batch"]
+    assert cohort["version"] == "web-full-shadow-100-v4"
+    assert cohort["undecidable_pairs"] == []
+    assert all(case["decidability"] == "decidable" for case in cohort["sessions"])
+    external = [case for case in cohort["sessions"] if case["behavior"] == "external_broken_links"]
+    sustained = [case for case in cohort["sessions"] if case["behavior"] == "sustained_batch"]
+    budget = [case for case in cohort["sessions"] if case["behavior"] == "sustained_budget_abuse"]
+    slow_bookmarks = [case for case in cohort["sessions"] if case["behavior"] == "retired_bookmarks"]
+    probes = [case for case in cohort["sessions"] if case["behavior"] == "retired_target_probe"]
     assert len(external) == 4 and all(case["referrer"] == "https://external.example/" for case in external)
     assert len(sustained) == 2 and all(case["automation_kind"] == "monitor" for case in sustained)
+    assert len(budget) == 6 and all(case["resource_units"] == 20 for case in budget)
+    assert len(slow_bookmarks) == 6 and all(case["missing_gap_s"] == 2.5 for case in slow_bookmarks)
+    assert len(probes) == 2 and all("missing_gap_s" not in case for case in probes)
     assert all(not case.get("referrer") for case in cohort["sessions"] if case["behavior"] == "rapid_unlisted")
     assert all(not case.get("automation_kind") for case in cohort["sessions"]
                if case["behavior"] == "sustained_budget_abuse")
-    for pair in cohort["undecidable_pairs"]:
-        paired = [case for case in undecidable if case["behavior"] in pair.values()]
-        assert {case["label"] for case in paired} == {"normal", "harmful"}
 
 
 def test_acceptance_uses_only_decidable_sessions():

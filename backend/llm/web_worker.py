@@ -74,13 +74,23 @@ class FixedThreshold:
         if isinstance(summary, PermissionSummary):
             return Result(assess_permission_threshold(summary), "fixed-permission-v1")
         if isinstance(summary, WebBehaviorSummary):
+            burst = summary.retired_burst()
             confirmed = summary.rapid_unlisted() or summary.persistent_target()
             retired = summary.retired_404_count == summary.not_found_count
+            assessment = "suspicious" if burst or confirmed else "explained" if retired else "inconclusive"
+            reason = (
+                "退役资源在短时内被批量枚举。" if burst
+                else "应用未登记的资源访问呈短时广度或跨时重复。" if confirmed
+                else "应用记录为退役资源。" if retired
+                else "未找到足够的资源访问行为信号。"
+            )
+            refs = (
+                ["distinct_retired_paths", "retired_span_ms"] if burst
+                else ["retired_404_count"] if retired
+                else ["distinct_unlisted_paths", "unlisted_span_ms"]
+            )
             return Result(WebBehaviorFinding(
-                action="monitor", assessment="suspicious" if confirmed else "explained" if retired else "inconclusive",
-                reason=("应用未登记的资源访问呈短时广度或跨时重复。" if confirmed
-                        else "应用记录为退役资源。" if retired else "未找到足够的资源访问行为信号。"),
-                feature_refs=["retired_404_count"] if retired else ["distinct_unlisted_paths", "unlisted_span_ms"],
+                action="monitor", assessment=assessment, reason=reason, feature_refs=refs,
             ), "fixed-web-behavior-v1")
         if isinstance(summary, WebSummary):
             return Result(WebRecommendation(

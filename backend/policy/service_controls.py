@@ -32,6 +32,7 @@ ROUTE_SUCCESS_BASELINE = text("""
         WHERE service_id = :service_id AND route_group = :route_group
           AND session_id IS NOT NULL AND session_id <> :session_id
           AND permission_decision IS NULL AND NOT profile_only
+          AND automation_kind IS NULL
           AND status_code BETWEEN 200 AND 299
           AND handled_at > :history_start AND handled_at <= :history_end
         ORDER BY handled_at DESC, observation_id
@@ -59,9 +60,27 @@ def record_directory_publication(db: Session, service_id: str, publication: Publ
         )
 
 
+def session_resource_units(
+    db: Session, service_id: str, session_id: UUID, cutoff: datetime, now: datetime,
+) -> int:
+    total = db.scalar(
+        select(func.coalesce(func.sum(ServiceObservation.resource_units), 0)).where(
+            ServiceObservation.service_id == service_id,
+            ServiceObservation.session_id == session_id,
+            ServiceObservation.permission_decision.is_(None),
+            ServiceObservation.profile_only.is_(False),
+            ServiceObservation.status_code.between(200, 299),
+            ServiceObservation.handled_at > cutoff,
+            ServiceObservation.handled_at <= now,
+        )
+    )
+    return int(total or 0)
+
+
 def record_handled_request(
     db: Session, service_id: str, observation: HandledObservation, ttl_seconds: int,
     *, review_mode: str = "off", deterministic_limits: bool = True,
+    session_resource_budget: int = 0,
 ) -> ServiceControl | None:
     with db.begin():
         # Serialize approvals for this service and subject across policy centre processes.
@@ -99,7 +118,11 @@ def record_handled_request(
         count = len(request_ids)
         if count != THRESHOLD:
             return None
-        if observation.route_group is not None:
+        resource_budget_breached = (
+            session_resource_budget > 0
+            and session_resource_units(db, service_id, session_id, cutoff, now) >= session_resource_budget
+        )
+        if observation.route_group is not None and not resource_budget_breached:
             peers, p95 = route_success_baseline(
                 db, service_id, observation.route_group, session_id, now,
             )
@@ -111,7 +134,10 @@ def record_handled_request(
             count=count, now=now, ttl_seconds=ttl_seconds,
             approval_evidence=ApprovalEvidence(
                 method="recent_session_successes", window_start=cutoff, evidence_request_ids=request_ids,
-                checks=["trusted_session", "fresh_window", "no_existing_control", "success_threshold", "sustained_route_window"],
+                checks=[
+                    "trusted_session", "fresh_window", "no_existing_control", "success_threshold",
+                    "session_resource_budget" if resource_budget_breached else "sustained_route_window",
+                ],
             ),
         )
 

@@ -43,6 +43,9 @@ class Settings(BaseSettings):
     service_control_token_file: str = ""
     service_control_ttl_seconds: int = Field(default=600, ge=5, le=600)
     service_deterministic_limits: bool = True
+    # Per-session resource budget reported by the target application. Zero
+    # disables the budget override.
+    web_session_resource_budget: int = Field(default=0, ge=0, le=1_000_000_000)
     web_review_mode: Literal["off", "shadow", "enforce"] = "off"
     web_review_provider: Literal["stub", "threshold", "deepseek", "openai"] = "stub"
     web_review_model: str = ""

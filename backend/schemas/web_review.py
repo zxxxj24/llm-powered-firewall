@@ -69,12 +69,20 @@ class WebBehaviorSummary(WebSummary):
     unlisted_404_count: int = Field(ge=0, le=5001)
     distinct_unlisted_paths: int = Field(ge=0, le=5001)
     unlisted_span_ms: int = Field(ge=0, le=60_000)
+    distinct_retired_paths: int = Field(default=0, ge=0, le=5001)
+    retired_span_ms: int = Field(default=0, ge=0, le=60_000)
 
     def persistent_target(self) -> bool:
         return self.distinct_unlisted_paths == 1 and self.unlisted_404_count >= 4 and self.unlisted_span_ms >= PERSISTENT_TARGET_MS
 
     def rapid_unlisted(self) -> bool:
         return self.distinct_unlisted_paths >= 3 and self.unlisted_404_count >= 4 and self.unlisted_span_ms <= 2_000
+
+    def retired_burst(self) -> bool:
+        return (
+            not self.truncated and self.retired_404_count >= 4 and self.distinct_retired_paths >= 3
+            and self.retired_span_ms <= 2_000
+        )
 
     def eligible(self) -> bool:
         return super().eligible() or (not self.truncated and self.persistent_target())
@@ -147,7 +155,8 @@ class WebBehaviorFinding(WebRecommendation):
     action: Literal["monitor"]
     assessment: Literal["suspicious", "explained", "inconclusive"]
     feature_refs: list[Literal[
-        "not_found_count", "retired_404_count", "unlisted_404_count", "distinct_unlisted_paths",
+        "not_found_count", "retired_404_count", "distinct_retired_paths", "retired_span_ms",
+        "unlisted_404_count", "distinct_unlisted_paths",
         "unlisted_span_ms", "served_link_404_count", "waf_matched_count",
     ]] = Field(min_length=1, max_length=3)
 

@@ -48,6 +48,7 @@ def observe(observation: HandledObservation, db: DbSession, service_id: ServiceI
         db, service_id, observation, settings.service_control_ttl_seconds,
         review_mode=settings.web_review_mode,
         deterministic_limits=settings.service_deterministic_limits,
+        session_resource_budget=settings.web_session_resource_budget,
     )
 
 

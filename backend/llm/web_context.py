@@ -109,6 +109,11 @@ SESSION_SUMMARY = text("""
                max(handled_at) FILTER (WHERE missing_resource_state = 'unlisted' AND directory_version IS NULL)
                - min(handled_at) FILTER (WHERE missing_resource_state = 'unlisted' AND directory_version IS NULL)
            )) * 1000)::integer, 0) AS unlisted_span_ms,
+           count(DISTINCT path_key) FILTER (WHERE missing_resource_state = 'retired') AS distinct_retired_paths,
+           coalesce((extract(epoch FROM (
+               max(handled_at) FILTER (WHERE missing_resource_state = 'retired')
+               - min(handled_at) FILTER (WHERE missing_resource_state = 'retired')
+           )) * 1000)::integer, 0) AS retired_span_ms,
            (array_agg(request_id ORDER BY handled_at DESC, request_id)
                FILTER (WHERE missing_resource_state = 'unlisted' AND directory_version IS NULL))[1:12] AS unlisted_ids,
            (array_agg(request_id ORDER BY handled_at DESC, request_id)
@@ -165,11 +170,16 @@ def summarize(
     sampled = row["observed_ids"] or []
     fields = detach_evidence(row, SESSION_SOURCES)
     fields["waf_coverage"] = field_evidence("waf_at_snapshot", sampled)
-    behavior_fields = ("retired_404_count", "unlisted_404_count", "distinct_unlisted_paths", "unlisted_span_ms")
+    behavior_fields = (
+        "retired_404_count", "unlisted_404_count", "distinct_unlisted_paths", "unlisted_span_ms",
+        "distinct_retired_paths", "retired_span_ms",
+    )
     behavior = {key: row.pop(key) for key in behavior_fields}
     unlisted, retired = row.pop("unlisted_ids") or [], row.pop("retired_ids") or []
     if unlisted or retired:
         for key in behavior_fields:
-            fields[key] = field_evidence("application", retired if key == "retired_404_count" else unlisted)
+            fields[key] = field_evidence(
+                "application", retired if key.startswith("retired") else unlisted,
+            )
         return WebBehaviorSummary(**row, **behavior, waf_coverage=coverage, truncated=observed > ROW_BUDGET), version, fields
     return WebSummary(**row, waf_coverage=coverage, truncated=observed > ROW_BUDGET), version, fields
