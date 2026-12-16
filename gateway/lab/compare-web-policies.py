@@ -60,6 +60,7 @@ class Lab:
         self.env = os.environ.copy()
         mode, provider = ARMS[arm]
         self.provider = model_provider if arm == "llm" else provider
+        warmup_keep_alive = "60m" if self.provider == "openai" else ""
         self.env.update(
             WEB_WAF_PORT="0", SERVICE_DETERMINISTIC_LIMITS="false",
             WEB_LAB_CONTROL_TTL_SECONDS="12", WEB_REVIEW_MODE=mode,
@@ -67,6 +68,10 @@ class Lab:
             WEB_REVIEW_BASE_URL=model_base_url if arm == "llm" else "",
             WEB_REVIEW_API_KEY=key if arm == "llm" else "",
             WEB_REVIEW_MODEL_TIMEOUT="4",
+            WEB_REVIEW_WARMUP_ENABLED="true",
+            WEB_REVIEW_WARMUP_TIMEOUT_SECONDS="30",
+            WEB_REVIEW_WARMUP_INTERVAL_SECONDS="240",
+            WEB_REVIEW_WARMUP_KEEP_ALIVE=warmup_keep_alive,
         )
 
     def compose(self, *args, timeout=60):

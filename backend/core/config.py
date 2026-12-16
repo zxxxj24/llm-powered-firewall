@@ -50,6 +50,16 @@ class Settings(BaseSettings):
     web_review_api_key: SecretStr = SecretStr("")
     web_review_openai_reasoning_effort: Literal["", "none"] = ""
     web_review_model_timeout: float = Field(default=4, gt=0, le=4)
+    # Load the provider model before a review job needs it. This is kept
+    # outside the per-job deadline because a local model can take much longer
+    # than four seconds to load on its first request.
+    web_review_warmup_enabled: bool = True
+    web_review_warmup_timeout_seconds: float = Field(default=30, gt=0, le=300)
+    web_review_warmup_interval_seconds: int = Field(default=240, ge=30, le=3600)
+    web_review_warmup_keep_alive: str = Field(default="", max_length=16)
+    # Optional file used by a container healthcheck to wait for warm-up before
+    # dependent services start creating review work.
+    web_review_ready_file: str = Field(default="", max_length=256)
     web_review_stub_delay: float = Field(default=1.5, ge=0, le=10)
     # Risk-gated review alerting and operator-created narrow exceptions.
     web_review_min_risk: int = Field(default=50, ge=0, le=100)

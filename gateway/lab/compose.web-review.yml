@@ -24,12 +24,23 @@ services:
       WEB_REVIEW_API_KEY: ${WEB_REVIEW_API_KEY:-}
       WEB_REVIEW_OPENAI_REASONING_EFFORT: ${WEB_REVIEW_OPENAI_REASONING_EFFORT:-}
       WEB_REVIEW_MODEL_TIMEOUT: ${WEB_REVIEW_MODEL_TIMEOUT:-4}
+      WEB_REVIEW_WARMUP_ENABLED: ${WEB_REVIEW_WARMUP_ENABLED:-true}
+      WEB_REVIEW_WARMUP_TIMEOUT_SECONDS: ${WEB_REVIEW_WARMUP_TIMEOUT_SECONDS:-30}
+      WEB_REVIEW_WARMUP_INTERVAL_SECONDS: ${WEB_REVIEW_WARMUP_INTERVAL_SECONDS:-240}
+      WEB_REVIEW_WARMUP_KEEP_ALIVE: ${WEB_REVIEW_WARMUP_KEEP_ALIVE:-}
+      WEB_REVIEW_READY_FILE: /tmp/web-review-ready
       WEB_REVIEW_STUB_DELAY: ${WEB_REVIEW_STUB_DELAY:-1.5}
       WEB_REVIEW_MIN_RISK: ${WEB_REVIEW_MIN_RISK:-50}
       WEB_EXCEPTION_TTL_SECONDS: ${WEB_EXCEPTION_TTL_SECONDS:-3600}
     depends_on:
       policy-center:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD", "test", "-f", "/tmp/web-review-ready"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+      start_period: 2s
     volumes:
       - ../../configs/llm:/app/configs/llm:ro
     networks: [storage, model-egress]

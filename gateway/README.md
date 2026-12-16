@@ -111,6 +111,14 @@ Web 研判新增上下文证据：应用可通过受信观测接口上报 `autom
 6 次成功没有超过该路由的 10 秒 p95 时，不创建限速控制。权限拒绝不会被自动化字段
 自动放行。
 
+Worker 在启动时以及距离上次模型调用超过 `WEB_REVIEW_WARMUP_INTERVAL_SECONDS`
+（默认 240 秒）时，会先发送一个极小请求预热模型，再领取研判任务。预热有独立的
+`WEB_REVIEW_WARMUP_TIMEOUT_SECONDS` 预算（默认 30 秒），不受单个研判 4 秒超时
+限制；`WEB_REVIEW_WARMUP_KEEP_ALIVE` 可传给兼容 Ollama 的 OpenAI 接口（如
+`60m`，默认空则不发送）。设置 `WEB_REVIEW_WARMUP_ENABLED=false` 可关闭预热。
+预热成功后 worker 才写入 `WEB_REVIEW_READY_FILE`；Lab 的 `review-worker`
+健康检查等待该标记，避免模型加载期间形成带短截止时间的研判任务。
+
 每个研判按摘要和上下文计算独立的风险分（0–100）；低于 `WEB_REVIEW_MIN_RISK`
 （默认 50）的告警降级为 `observe`，只保留记录，不再调用模型。运营人员可在研判
 详情标记误报；`POST /api/v1/analysis/requests/{analysis_id}/feedback` 会创建

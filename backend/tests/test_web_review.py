@@ -10,7 +10,7 @@ from sqlalchemy import select, update
 
 from backend.core.config import Settings
 from backend.db.session import SessionLocal
-from backend.llm.web_worker import FixedThreshold, SummaryModel, read_usage, run_once
+from backend.llm.web_worker import FixedThreshold, SummaryModel, read_usage, run, run_once
 from backend.models.analysis import AnalysisRequest
 from backend.models.security_event import SecurityEvent
 from backend.models.service_control import DirectoryPublication, ServiceControl
@@ -297,6 +297,95 @@ def test_permission_worker_sends_only_unresolved_summary_to_deepseek(db, monkeyp
     assert calls == [model_job.summary_hash]
     assert all(job.decision_action == "monitor" for job in jobs)
     assert db.scalars(select(ServiceControl)).all() == []
+
+
+def test_summary_model_warms_up_with_a_minimal_request(monkeypatch):
+    calls = []
+
+    def respond(request):
+        calls.append(json.loads(request.content))
+        return httpx.Response(200, json={"model": "qwen-test"})
+
+    client = httpx.AsyncClient
+    monkeypatch.setattr("backend.llm.web_worker.httpx.AsyncClient",
+                        lambda **kwargs: client(transport=httpx.MockTransport(respond), **kwargs))
+    settings = Settings(
+        firewall_mode="soft_actions", service_control_service_id=SERVICE,
+        service_control_token_file="fixture-token", web_review_mode="shadow",
+        web_review_provider="openai", web_review_model="qwen-test",
+        web_review_base_url="http://model.example/v1", web_review_warmup_keep_alive="60m",
+    )
+    model = SummaryModel(settings, "fixture-key")
+    assert asyncio.run(model.warmup()) is True
+    assert asyncio.run(model.warmup()) is True
+    assert len(calls) == 1
+    assert calls[0]["model"] == "qwen-test" and calls[0]["max_tokens"] == 1
+    assert calls[0]["keep_alive"] == "60m"
+    assert calls[0]["messages"] == [{"role": "user", "content": "Reply with OK."}]
+
+
+def test_worker_warms_the_model_before_claiming_a_job(monkeypatch, tmp_path):
+    events = []
+    ready_file = tmp_path / "web-review-ready"
+
+    class WarmModel:
+        async def analyze(self, _summary):
+            raise AssertionError("No review should be analyzed in this test")
+
+        async def warmup(self):
+            events.append("warmup")
+            return True
+
+    def fake_scan(_db, _service):
+        events.append("scan")
+
+    async def fake_run_once(_settings, _model):
+        assert ready_file.exists(), "The worker must be ready before claiming work"
+        events.append("claim")
+        return False
+
+    monkeypatch.setattr("backend.llm.web_worker.scan_protected_routes", fake_scan)
+    monkeypatch.setattr("backend.llm.web_worker.run_once", fake_run_once)
+    settings = Settings(
+        firewall_mode="soft_actions", service_control_service_id=SERVICE,
+        service_control_token_file="fixture-token", web_review_mode="shadow",
+        web_review_provider="stub", web_review_ready_file=str(ready_file),
+    )
+    asyncio.run(run(settings, WarmModel(), once=True))
+    assert events == ["scan", "warmup", "claim"]
+    assert ready_file.read_text(encoding="utf-8") == "ready\n"
+
+
+def test_worker_does_not_claim_while_warmup_is_failing(monkeypatch, tmp_path):
+    events = []
+    ready_file = tmp_path / "web-review-ready"
+
+    class FailingModel:
+        async def analyze(self, _summary):
+            raise AssertionError("The worker must not analyze while the model is cold")
+
+        async def warmup(self):
+            events.append("warmup")
+            raise httpx.ConnectError("model unavailable")
+
+    def fake_scan(_db, _service):
+        events.append("scan")
+
+    async def fake_run_once(_settings, _model):
+        raise AssertionError("The worker must not claim work while warm-up is failing")
+
+    monkeypatch.setattr("backend.llm.web_worker.scan_protected_routes", fake_scan)
+    monkeypatch.setattr("backend.llm.web_worker.run_once", fake_run_once)
+    settings = Settings(
+        firewall_mode="soft_actions", service_control_service_id=SERVICE,
+        service_control_token_file="fixture-token", web_review_mode="shadow",
+        web_review_provider="openai", web_review_model="qwen-test",
+        web_review_base_url="http://model.example/v1",
+        web_review_ready_file=str(ready_file),
+    )
+    asyncio.run(run(settings, FailingModel(), once=True))
+    assert events == ["scan", "warmup"]
+    assert not ready_file.exists()
 
 
 def test_single_unlisted_target_can_be_reviewed_again_after_persisting(db, monkeypatch):

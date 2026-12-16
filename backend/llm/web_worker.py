@@ -7,6 +7,7 @@ import sys
 import time
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 from typing import Protocol
 
 import httpx
@@ -147,9 +148,57 @@ class SummaryModel:
         self.model = settings.web_review_model or defaults["model"]
         self.api_key = (api_key or settings.web_review_api_key.get_secret_value()).lstrip("\ufeff").strip()
         self.openai_reasoning_effort = settings.web_review_openai_reasoning_effort
+        self.warmup_enabled = settings.web_review_warmup_enabled
+        self.warmup_timeout = settings.web_review_warmup_timeout_seconds
+        self.warmup_interval = settings.web_review_warmup_interval_seconds
+        self.warmup_keep_alive = settings.web_review_warmup_keep_alive.strip()
+        self._warm_until = 0.0
+        self._ready = False
         if not self.api_key or not self.model:
             raise ValueError("Configure the Web review provider credentials and model")
         self.prompts = {version: load_prompt(version) for version in PROMPT_VERSIONS.values()}
+
+    async def warmup(self) -> bool:
+        """Load the provider model before a review job needs it.
+
+        The request is intentionally tiny. Its longer timeout and retry
+        backoff are separate from the four-second review deadline, so a cold
+        local model is loaded once instead of failing every queued job.
+        """
+        if not self.warmup_enabled:
+            return True
+        if time.monotonic() < self._warm_until:
+            return self._ready
+        body = {
+            "model": self.model,
+            "temperature": 0,
+            "max_tokens": 1,
+            "messages": [{"role": "user", "content": "Reply with OK."}],
+        }
+        if self.warmup_keep_alive:
+            body["keep_alive"] = self.warmup_keep_alive
+        if self.provider == "deepseek":
+            body["thinking"] = {"type": "disabled"}
+        elif self.openai_reasoning_effort:
+            body["reasoning_effort"] = self.openai_reasoning_effort
+        try:
+            async with httpx.AsyncClient(
+                timeout=self.warmup_timeout, trust_env=False, follow_redirects=False,
+            ) as client:
+                response = await client.post(
+                    self.url,
+                    headers={"Authorization": f"Bearer {self.api_key}"},
+                    json=body,
+                )
+            response.raise_for_status()
+        except (httpx.HTTPError, asyncio.TimeoutError):
+            self._warm_until = time.monotonic() + min(5, self.warmup_interval)
+            self._ready = False
+            raise
+        self._warm_until = time.monotonic() + self.warmup_interval
+        self._ready = True
+        LOGGER.info("Web review model warm-up complete")
+        return True
 
     async def analyze(self, summary: StoredWebSummary) -> Result:
         body = {
@@ -193,6 +242,8 @@ class SummaryModel:
         except (ValueError, KeyError, IndexError, TypeError):
             LOGGER.warning("Provider returned an invalid Web recommendation")
             result = None
+        self._warm_until = time.monotonic() + self.warmup_interval
+        self._ready = True
         return Result(result, served_model, usage)
 
 
@@ -260,6 +311,13 @@ async def run_once(settings: Settings, model: Model) -> bool:
 
 async def run(settings: Settings, model: Model, once: bool = False) -> None:
     next_route_scan = 0.0
+    ready_path = Path(settings.web_review_ready_file) if settings.web_review_ready_file else None
+    ready_written = False
+    if ready_path is not None:
+        try:
+            ready_path.unlink(missing_ok=True)
+        except OSError as exc:
+            LOGGER.warning("Could not remove Web review readiness marker (%s)", type(exc).__name__)
     while True:
         if time.monotonic() >= next_route_scan:
             next_route_scan = time.monotonic() + ROUTE_SCAN_SECONDS
@@ -268,8 +326,26 @@ async def run(settings: Settings, model: Model, once: bool = False) -> None:
                     scan_protected_routes(db, settings.service_control_service_id)
             except SQLAlchemyError as exc:
                 LOGGER.warning("Protected service scan failed (%s)", type(exc).__name__)
+        model_ready = True
+        warmup = getattr(model, "warmup", None)
+        if callable(warmup):
+            try:
+                model_ready = bool(await warmup())
+            except (httpx.HTTPError, asyncio.TimeoutError, ValueError) as exc:
+                model_ready = False
+                LOGGER.warning("Web review model warm-up failed (%s)", type(exc).__name__)
+        if ready_path is not None:
+            try:
+                if model_ready and not ready_written:
+                    ready_path.write_text("ready\n", encoding="utf-8")
+                    ready_written = True
+                elif not model_ready and ready_written:
+                    ready_path.unlink(missing_ok=True)
+                    ready_written = False
+            except OSError as exc:
+                LOGGER.warning("Could not update Web review readiness marker (%s)", type(exc).__name__)
         try:
-            processed = await run_once(settings, model)
+            processed = await run_once(settings, model) if model_ready else False
         except SQLAlchemyError as exc:
             LOGGER.warning("Web review database operation failed (%s)", type(exc).__name__)
             processed = False
