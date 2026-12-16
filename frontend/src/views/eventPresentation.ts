@@ -9,7 +9,9 @@ export const attackTypes: Record<string, string> = {
 export const eventTypes: Record<string, string> = {
   waf_rejection: '入口拒绝', ids_alert: '入侵检测告警', behavior_anomaly: '会话行为告警',
   http_request: 'HTTP 事务', stale_directory_links: '目录坏链',
-  conn: '连接日志', dns: 'DNS 观测', ssl: 'TLS 观测', tls: 'TLS 观测', flow: '流量记录',
+  network_connection: '网络连接', network_flow: '网络流量', dns_query: 'DNS 查询',
+  tls_session: 'TLS 会话', conn: '连接日志', dns: 'DNS 观测', ssl: 'TLS 观测',
+  tls: 'TLS 观测', flow: '流量记录',
 }
 
 const signals: Record<string, string> = {
@@ -81,5 +83,10 @@ export function endpoint(ip: string | null, port: number | null) {
   return ip.includes(':') ? `[${ip}]:${port}` : `${ip}:${port}`
 }
 export function formatTime(value: string | null) {
-  return value ? new Date(value).toLocaleString('zh-CN', { hour12: false }) : '—'
+  if (!value) return '—'
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return value
+  const pad = (part: number) => String(part).padStart(2, '0')
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} `
+    + `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`
 }

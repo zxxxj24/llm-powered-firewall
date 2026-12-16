@@ -22,7 +22,7 @@ const router = createRouter({
           component: () => import('@/views/DashboardView.vue'),
           meta: {
             title: '安全态势总览',
-            subtitle: '平台运行状态与数据库实时统计',
+            subtitle: '实时掌握威胁态势，保障业务安全',
           },
         },
         {
@@ -65,7 +65,25 @@ const router = createRouter({
           path: 'analysis',
           name: 'analysis',
           component: () => import('@/views/AnalysisWorkbench.vue'),
-          meta: { title: '研判工作台', subtitle: '会话证据、策略决定与实际处置' },
+          meta: { title: 'AI 研判中心', subtitle: '会话证据、策略决定与实际处置' },
+        },
+        {
+          path: 'traffic',
+          name: 'traffic',
+          component: () => import('@/views/TrafficAnalysisView.vue'),
+          meta: { title: '流量分析', subtitle: '事件类型、协议与来源引擎分布' },
+        },
+        {
+          path: 'executions',
+          name: 'executions',
+          component: () => import('@/views/ExecutionsView.vue'),
+          meta: { title: '策略执行记录', subtitle: '动态策略状态与执行审计' },
+        },
+        {
+          path: 'settings',
+          name: 'settings',
+          component: () => import('@/views/SettingsView.vue'),
+          meta: { title: '系统设置', subtitle: '运行环境、服务状态与安全边界' },
         },
       ],
     },

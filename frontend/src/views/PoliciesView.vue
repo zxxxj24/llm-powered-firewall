@@ -198,7 +198,10 @@ function canRevoke(state: PolicyState): boolean {
 
 function stateLabel(state: PolicyState): string {
   return {
+    proposed: '待校验',
     pending: '待执行',
+    validated: '待批准',
+    approved: '待执行',
     active: '生效中',
     expired: '已过期',
     revoked: '已撤销',
@@ -209,7 +212,7 @@ function stateLabel(state: PolicyState): string {
 
 function stateType(state: PolicyState): 'success' | 'warning' | 'danger' | 'info' {
   if (state === 'active') return 'success'
-  if (state === 'pending' || state === 'revoke_requested') return 'warning'
+  if (['proposed', 'pending', 'validated', 'approved', 'revoke_requested'].includes(state)) return 'warning'
   if (state === 'failed') return 'danger'
   return 'info'
 }

@@ -1,8 +1,11 @@
 <template>
-  <section class="panel trend-card" :class="tone" :style="{ '--series': swatches[1] }">
+  <section class="panel trend-card" :class="[tone, { compact }]" :style="{ '--series': swatches[1] }">
     <div class="trend-heading">
-      <h3>{{ title }}</h3>
-      <span class="trend-peak">峰值 <strong>{{ peak }}</strong></span>
+      <div class="trend-title">
+        <h3>{{ title }}</h3>
+        <span class="trend-peak">峰值 <strong>{{ peak }}</strong></span>
+      </div>
+      <slot name="actions" />
     </div>
     <slot />
     <div v-if="active" class="trend-plot">
@@ -30,7 +33,7 @@
           @click="activeIndex = index" @keydown.left.prevent="move($event, -1)" @keydown.right.prevent="move($event, 1)" />
       </div>
     </div>
-    <div v-if="active" class="period-detail">
+    <div v-if="active && !compact" class="period-detail">
       <span>{{ period(active.starts_at, active.ends_at) }} <strong>· {{ active[metric] }} 条</strong></span>
       <router-link v-if="active[metric]" class="panel-link" :to="query(active)">查此时段 →</router-link>
     </div>
@@ -44,7 +47,7 @@ import { formatTime } from './eventPresentation'
 
 type Metric = 'attacks' | 'behavioral_alerts' | 'waf_rejections'
 const props = defineProps<{ title: string; metric: Metric; tone: 'cool' | 'warm'; buckets: ThreatBucket[];
-  window: ThreatWindow; generatedAt: string }>()
+  window: ThreatWindow; generatedAt: string; compact?: boolean }>()
 const filters: Record<Metric, Record<string, string>> = {
   attacks: { label: 'attack' },
   behavioral_alerts: { label: 'unknown', event_type: 'behavior_anomaly' },
@@ -112,13 +115,23 @@ function query(bucket: ThreatBucket) {
 </script>
 
 <style scoped>
-.trend-card { display: flex; flex-direction: column; min-width: 0; padding: 18px 19px 13px; }
-.trend-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
-.trend-heading h3 { margin: 0; font-size: 15px; font-weight: 700; }
-.trend-peak { white-space: nowrap; color: var(--muted); font-size: 12px; }
-.trend-peak strong { color: var(--text); font-size: 15px; font-variant-numeric: tabular-nums; }
+.trend-card { display: flex; flex-direction: column; min-width: 0; padding: 21px 22px 16px; }
+.trend-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+.trend-title { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.trend-heading h3 { margin: 0; font-size: 15px; font-weight: 700; white-space: nowrap; }
+.trend-peak { display: inline-flex; align-items: baseline; gap: 4px; white-space: nowrap; padding: 3px 9px; border-radius: 20px;
+  background: #eaf8f7; color: #168f87; font-size: 10.5px; }
+.trend-peak strong { color: inherit; font-size: 12px; font-variant-numeric: tabular-nums; }
+.trend-actions { display: flex; align-items: center; gap: 8px; }
+.trend-actions :deep(.el-radio-group) { padding: 2px; border-radius: 9px; background: #f1f6fc; }
+.trend-actions :deep(.el-radio-button__inner) { padding: 5px 9px; border: 0; border-radius: 7px; background: transparent; box-shadow: none; font-size: 10px; }
+.trend-actions :deep(.el-radio-button.is-active .el-radio-button__inner) { background: #fff; color: var(--primary); box-shadow: 0 2px 7px rgba(18, 80, 110, .12); }
 .trend-plot { position: relative; margin-top: 6px; flex: 1; }
-.trend-plot svg { display: block; width: 100%; height: 155px; overflow: visible; }
+.trend-plot svg { display: block; width: 100%; height: 182px; overflow: visible; }
+.trend-card.compact { padding: 14px 19px 8px; }
+.trend-card.compact .trend-heading { margin-bottom: 4px; }
+.trend-card.compact .trend-plot { margin-top: 0; }
+.trend-card.compact .trend-plot svg { height: 118px; }
 .trend-plot text { font-size: 11px; font-variant-numeric: tabular-nums; fill: var(--muted); }
 .plot-grid { stroke: #e9eef0; }
 .plot-cursor { stroke: #c5d3d5; stroke-dasharray: 3 4; }

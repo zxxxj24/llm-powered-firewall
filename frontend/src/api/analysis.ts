@@ -168,6 +168,18 @@ export async function listWebReviews(offset = 0) {
   return data
 }
 
+export async function listAnalysisRequests(params: {
+  status?: string
+  contract_version?: string
+  limit?: number
+  offset?: number
+} = {}) {
+  const { data } = await apiClient.get<{ items: WebReview[]; total: number }>('/analysis/requests', {
+    params: { limit: 100, ...params },
+  })
+  return data
+}
+
 export async function getWebReview(analysisId: string) {
   const { data } = await apiClient.get<WebReview>(`/analysis/requests/${encodeURIComponent(analysisId)}`)
   return data

@@ -1,103 +1,218 @@
 <template>
-  <div class="dashboard page-stack">
-    <div class="panel dashboard-toolbar">
-      <div class="toolbar-heading">
-        <h2>监测概览</h2>
-        <a class="recent-link" href="#recent-events" @click.prevent="showRecent">最近事件 <el-icon><ArrowDown /></el-icon></a>
-      </div>
-      <div class="toolbar-controls">
-        <el-radio-group :model-value="timeWindow" aria-label="统计时间范围" @change="selectWindow($event as ThreatWindow)">
-          <el-radio-button value="24h">24 小时</el-radio-button>
-          <el-radio-button value="7d">7 天</el-radio-button>
-          <el-radio-button value="30d">30 天</el-radio-button>
-        </el-radio-group>
-        <el-button :icon="Refresh" :loading="busy || trendBusy" circle title="刷新数据" aria-label="刷新数据" @click="refresh" />
-      </div>
-    </div>
-
+  <div class="dashboard page-stack" :aria-busy="trendBusy" v-loading="overviewBusy && !stats">
     <el-alert v-if="error" :title="error" type="warning" :closable="false" show-icon />
-    <div class="metrics-grid" v-loading="(busy || trendBusy) && !activity">
-      <article v-for="group in groups" :key="group.label" class="panel metric-group" :aria-label="group.label">
-        <div v-for="item in group.items" :key="item.label" class="metric">
-          <span class="metric-label" :title="item.hint">{{ item.label }} <el-icon :class="'metric-icon ' + item.tone"><component :is="item.icon" /></el-icon></span>
-          <strong class="metric-value" :class="{ 'metric-text': typeof item.value === 'string' }">{{ item.value }}</strong>
+
+    <div class="kpi-grid">
+      <article v-for="item in kpis" :key="item.key" class="kpi-card" :class="item.tone">
+        <span class="kpi-icon" :class="item.tone">
+          <SecurityIcon :name="item.icon" />
+        </span>
+        <div class="kpi-copy">
+          <span class="kpi-label">{{ item.label }}</span>
+          <strong class="kpi-value" :style="{ color: item.valueColor }">{{ formatNumber(item.value) }}</strong>
+          <span class="kpi-note">{{ item.note }}</span>
         </div>
+        <Sparkline class="kpi-sparkline" :values="item.series" :color="item.color" />
       </article>
     </div>
 
-    <ThreatActivityPanel :activity="activity" :busy="trendBusy" :error="trendError" />
+    <div class="analytics-grid">
+      <section class="panel distribution-panel">
+        <div class="panel-heading">
+          <h3>威胁等级分布</h3>
+          <router-link class="distribution-total" :to="{ path: '/events', query: { label: 'attack' } }">
+            共计 {{ riskTotal }} 个威胁事件 <el-icon><ArrowRight /></el-icon>
+          </router-link>
+        </div>
+        <div class="distribution-body">
+          <CategoryDonut :segments="riskSegments" />
+          <ul class="risk-legend">
+            <li v-for="item in riskLegend" :key="item.key">
+              <span class="risk-label"><i :style="{ background: item.color }" />{{ item.label }}</span>
+              <strong>{{ item.count }}</strong>
+              <span class="risk-percent">{{ item.percent.toFixed(1) }}%</span>
+            </li>
+          </ul>
+        </div>
+      </section>
 
-    <section id="recent-events" ref="recentSection" class="panel" tabindex="-1">
+      <ProtectionStatusPanel :engines="engines" :pending-ai="pendingAi" />
+    </div>
+
+    <el-alert v-if="trendError" :title="trendError" type="warning" :closable="false" show-icon />
+    <div v-if="activity" class="trend-grid">
+      <ThreatTrendChart title="攻击事件趋势" metric="attacks" tone="cool" :buckets="activity.buckets"
+        :window="activity.window" :generated-at="activity.generated_at" compact>
+        <template #actions>
+          <el-radio-group :model-value="dashboardWindow" class="chart-window" aria-label="攻击趋势时间范围"
+            @change="selectWindow">
+            <el-radio-button value="24h">近24小时</el-radio-button>
+            <el-radio-button value="7d">近7天</el-radio-button>
+            <el-radio-button value="30d">近30天</el-radio-button>
+          </el-radio-group>
+        </template>
+      </ThreatTrendChart>
+      <ThreatTrendChart title="入口拒绝趋势" metric="waf_rejections" tone="warm" :buckets="activity.buckets"
+        :window="activity.window" :generated-at="activity.generated_at" compact>
+        <template #actions>
+          <el-radio-group :model-value="dashboardWindow" class="chart-window" aria-label="入口拒绝趋势时间范围"
+            @change="selectWindow">
+            <el-radio-button value="24h">近24小时</el-radio-button>
+            <el-radio-button value="7d">近7天</el-radio-button>
+            <el-radio-button value="30d">近30天</el-radio-button>
+          </el-radio-group>
+        </template>
+      </ThreatTrendChart>
+    </div>
+    <div v-else class="trend-grid" aria-hidden="true">
+      <div class="panel trend-skeleton" />
+      <div class="panel trend-skeleton" />
+    </div>
+
+    <section class="panel recent-panel">
       <div class="panel-heading">
-        <div><h3>最近事件</h3><p>按发生时间倒序 · 点击任意事件查看处置与流量证据</p></div>
-        <router-link to="/events" class="panel-link">查看全部事件 →</router-link>
+        <h3>最近安全事件</h3>
+        <router-link to="/events" class="panel-link">查看全部 <el-icon><ArrowRight /></el-icon></router-link>
       </div>
-      <EventTriageTable :events="stats?.recent_events || []" @open="eventId = $event" />
+      <DashboardEventsTable :events="recentEvents" @open="eventId = $event" />
     </section>
 
-    <p v-if="stats" class="data-footnote">最近刷新 {{ formatTime(stats.generated_at) }}</p>
     <EventInvestigationDrawer :event-id="eventId" @close="eventId = null" />
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
-import type { Component } from 'vue'
-import { ArrowDown, Bell, Connection, DataLine, Lock, Odometer, Refresh, Warning, WarningFilled } from '@element-plus/icons-vue'
+import { computed, onMounted, ref, watch } from 'vue'
+import { ArrowRight } from '@element-plus/icons-vue'
 import { getApiErrorMessage } from '@/api/client'
-import { getHealth, getReady } from '@/api/health'
 import { getOverview, getThreatActivity } from '@/api/stats'
-import type { HealthResponse, OverviewStats, ReadyResponse, ThreatActivity, ThreatWindow } from '@/api/types'
+import { listEngines } from '@/api/detection'
+import { listAnalysisRequests } from '@/api/analysis'
+import { listPolicies } from '@/api/policies'
+import type { WebReview } from '@/api/analysis'
+import type { EngineStatus } from '@/api/detection-types'
+import type { OverviewStats, ThreatActivity, ThreatWindow } from '@/api/types'
+import { dashboardUpdatedAt, dashboardWindow } from '@/composables/dashboardState'
+import CategoryDonut from '@/components/CategoryDonut.vue'
+import ProtectionStatusPanel from '@/components/ProtectionStatusPanel.vue'
+import SecurityIcon from '@/components/SecurityIcon.vue'
+import Sparkline from '@/components/Sparkline.vue'
+import type { SecurityIconName } from '@/components/securityIcon'
+import DashboardEventsTable from './DashboardEventsTable.vue'
 import EventInvestigationDrawer from './EventInvestigationDrawer.vue'
-import EventTriageTable from './EventTriageTable.vue'
-import ThreatActivityPanel from './ThreatActivityPanel.vue'
-import { formatTime } from './eventPresentation'
+import ThreatTrendChart from './ThreatTrendChart.vue'
 
 const stats = ref<OverviewStats | null>(null)
-const health = ref<HealthResponse | null>(null)
-const ready = ref<ReadyResponse | null>(null)
 const activity = ref<ThreatActivity | null>(null)
-const timeWindow = ref<ThreatWindow>('24h')
-const busy = ref(false)
-const trendBusy = ref(false)
+const engines = ref<EngineStatus[]>([])
+const queuedItems = ref<WebReview[]>([])
+const pendingAi = ref(0)
+const policyTotal = ref(0)
+const overviewBusy = ref(false)
+const trendBusy = ref(true)
 const error = ref('')
 const trendError = ref('')
 const eventId = ref<string | null>(null)
-const recentSection = ref<HTMLElement | null>(null)
 let trendRevision = 0
 
-type Metric = { label: string; value: number | string; icon: Component; tone: 'teal' | 'orange' | 'rose'; hint?: string }
-const groups = computed<{ label: string; items: Metric[] }[]>(() => [
-  { label: '事件统计', items: [
-    { label: '入库事件', value: activity.value?.total_events ?? '—', icon: DataLine, tone: 'teal' },
-    { label: '攻击事件', value: sum('attacks'), icon: Warning, tone: 'orange' },
-    { label: '行为告警', value: sum('behavioral_alerts'), icon: Bell, tone: 'teal' },
-  ] },
-  { label: '处置与风险', items: [
-    { label: '入口拒绝', value: sum('waf_rejections'), icon: Lock, tone: 'teal' },
-    { label: '高危攻击', hint: '严重度 ≥ 8 的攻击事件', value: activity.value?.high_severity_attacks ?? '—', icon: WarningFilled, tone: 'rose' },
-  ] },
-  { label: '平台状态', items: [
-    { label: '后端 API', value: health.value?.status === 'ok' ? '运行中' : busy.value ? '检查中' : '不可用',
-      icon: Odometer, tone: health.value?.status === 'ok' ? 'teal' : 'rose' },
-    { label: '数据库', value: ready.value?.status === 'ready' ? '已连接' : busy.value ? '检查中' : '不可用',
-      icon: Connection, tone: ready.value?.status === 'ready' ? 'teal' : 'rose' },
-  ] },
-])
-
-function sum(metric: 'attacks' | 'behavioral_alerts' | 'waf_rejections') {
-  return activity.value?.buckets.reduce((total, row) => total + row[metric], 0) ?? '—'
+type KpiTone = 'teal' | 'rose' | 'purple' | 'green'
+type Kpi = {
+  key: string
+  label: string
+  value: number
+  note: string
+  icon: SecurityIconName
+  tone: KpiTone
+  color: string
+  valueColor: string
+  series: number[]
 }
 
+const severityCounts = computed(() => stats.value?.by_severity ?? {})
+const riskTotals = computed(() => ({
+  severe: (severityCounts.value['9'] ?? 0) + (severityCounts.value['10'] ?? 0),
+  high: (severityCounts.value['7'] ?? 0) + (severityCounts.value['8'] ?? 0),
+  medium: (severityCounts.value['5'] ?? 0) + (severityCounts.value['6'] ?? 0),
+  low: ['1', '2', '3', '4'].reduce((sum, level) => sum + (severityCounts.value[level] ?? 0), 0),
+}))
+const riskSegments = computed(() => [
+  { key: 'severe', label: '严重', count: riskTotals.value.severe, color: '#ff5a63' },
+  { key: 'high', label: '高危', count: riskTotals.value.high, color: '#ff9c3f' },
+  { key: 'medium', label: '中危', count: riskTotals.value.medium, color: '#ffd166' },
+  { key: 'low', label: '低危', count: riskTotals.value.low, color: '#2dc39a' },
+])
+const riskTotal = computed(() => riskSegments.value.reduce((sum, item) => sum + item.count, 0))
+const riskLegend = computed(() => riskSegments.value.map(item => ({
+  ...item,
+  percent: riskTotal.value ? (item.count / riskTotal.value) * 100 : 0,
+})))
+
+const recentEvents = computed(() => stats.value?.recent_events.slice(0, 2) ?? [])
+const buckets = computed(() => activity.value?.buckets ?? [])
+const detectionSeries = computed(() => buckets.value.map(bucket =>
+  bucket.attacks + bucket.behavioral_alerts + bucket.waf_rejections))
+const highSeries = computed(() => buckets.value.map(bucket => bucket.attacks))
+const defenseSeries = computed(() => buckets.value.map(bucket => bucket.waf_rejections))
+const pendingSeries = computed(() => {
+  const times = queuedItems.value
+    .map(item => Date.parse(item.created_at))
+    .filter(Number.isFinite)
+    .sort((left, right) => left - right)
+  if (!times.length) return []
+  const first = times[0]
+  const last = times[times.length - 1]
+  const bins = Array.from({ length: 12 }, () => 0)
+  for (const time of times) {
+    const index = last === first ? 0 : Math.min(11, Math.floor(((time - first) / (last - first)) * 12))
+    bins[index] += 1
+  }
+  return bins
+})
+
+const kpis = computed<Kpi[]>(() => [
+  {
+    key: 'events', label: '检测事件', value: stats.value?.total_events ?? 0, note: '数据库累计',
+    icon: 'shield-chart', tone: 'teal', color: '#18b8aa', valueColor: '#183451', series: detectionSeries.value,
+  },
+  {
+    key: 'high', label: '高危威胁', value: riskTotals.value.severe, note: '严重度 ≥ 9',
+    icon: 'warning', tone: 'rose', color: '#ff6b70', valueColor: '#ef5360', series: highSeries.value,
+  },
+  {
+    key: 'ai', label: '待 AI 研判', value: pendingAi.value, note: '等待模型研判',
+    icon: 'brain', tone: 'purple', color: '#8b6ce8', valueColor: '#183451', series: pendingSeries.value,
+  },
+  {
+    key: 'defense', label: '防御执行', value: policyTotal.value, note: '策略执行记录',
+    icon: 'shield-check', tone: 'green', color: '#22bd8d', valueColor: '#183451', series: defenseSeries.value,
+  },
+])
+
+const numberFormat = new Intl.NumberFormat('zh-CN')
+function formatNumber(value: number) { return numberFormat.format(value) }
+
 async function loadOverview() {
-  busy.value = true
+  overviewBusy.value = true
   error.value = ''
-  const [status, database, summary] = await Promise.allSettled([getHealth(), getReady(), getOverview()])
-  health.value = status.status === 'fulfilled' ? status.value : null
-  ready.value = database.status === 'fulfilled' ? database.value : null
-  if (summary.status === 'fulfilled') stats.value = summary.value
-  else error.value = getApiErrorMessage(summary.reason)
-  busy.value = false
+  const [summary, engineResult, queueResult, policyResult] = await Promise.allSettled([
+    getOverview(),
+    listEngines(),
+    listAnalysisRequests({ status: 'queued', limit: 100 }),
+    listPolicies({ limit: 100 }),
+  ])
+  if (summary.status === 'fulfilled') {
+    stats.value = summary.value
+    dashboardUpdatedAt.value = summary.value.generated_at
+  } else {
+    error.value = getApiErrorMessage(summary.reason)
+  }
+  if (engineResult.status === 'fulfilled') engines.value = engineResult.value
+  if (queueResult.status === 'fulfilled') {
+    pendingAi.value = queueResult.value.total
+    queuedItems.value = queueResult.value.items
+  }
+  if (policyResult.status === 'fulfilled') policyTotal.value = policyResult.value.total
+  overviewBusy.value = false
 }
 
 async function loadActivity() {
@@ -105,70 +220,88 @@ async function loadActivity() {
   trendBusy.value = true
   trendError.value = ''
   try {
-    const data = await getThreatActivity(timeWindow.value)
-    if (revision === trendRevision) activity.value = data
+    const data = await getThreatActivity(dashboardWindow.value)
+    if (revision !== trendRevision) return
+    activity.value = data
+    dashboardUpdatedAt.value = data.generated_at
   } catch (cause) {
-    if (revision === trendRevision) trendError.value = getApiErrorMessage(cause)
+    if (revision !== trendRevision) return
+    trendError.value = getApiErrorMessage(cause)
   } finally {
     if (revision === trendRevision) trendBusy.value = false
   }
 }
 
-function selectWindow(value: ThreatWindow) {
-  if (value === timeWindow.value) return
-  timeWindow.value = value
+function selectWindow(value: string | number | boolean | undefined) {
+  if (typeof value !== 'string' || !['24h', '7d', '30d'].includes(value)) return
+  const next = value as ThreatWindow
+  if (next !== dashboardWindow.value) dashboardWindow.value = next
+}
+
+watch(dashboardWindow, () => {
   activity.value = null
   void loadActivity()
-}
+})
 
-function showRecent() {
-  recentSection.value?.focus({ preventScroll: true })
-  recentSection.value?.scrollIntoView({ block: 'start' })
-}
-
-async function refresh() {
-  await Promise.all([loadOverview(), loadActivity()])
-}
-
-onMounted(refresh)
+onMounted(() => {
+  void loadOverview()
+  void loadActivity()
+})
 </script>
 
 <style scoped>
-.dashboard { gap: 17px; }
-.dashboard-toolbar { padding: 10px 14px; min-height: 54px; justify-content: space-between; }
-.dashboard-toolbar, .toolbar-heading, .toolbar-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 9px 16px; }
-.toolbar-heading h2 { margin: 0; font-size: 14px; }
-.recent-link { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); font-size: 12px; }
-.recent-link:hover { color: var(--primary); }
-.toolbar-controls { gap: 9px; }
-.dashboard-toolbar :deep(.el-radio-group) { padding: 3px; border-radius: 8px; background: var(--content-bg); }
-.dashboard-toolbar :deep(.el-radio-button__inner) { border: 0; border-radius: 6px; padding: 7px 13px; background: transparent; box-shadow: none; font-size: 12px; }
-.dashboard-toolbar :deep(.el-radio-button.is-active .el-radio-button__inner) { background: var(--primary); color: #fff; }
-.metrics-grid { display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 17px; }
-.metric-group { display: flex; min-width: 0; padding: 15px 0; }
-.metric { display: grid; flex: 1; align-content: center; gap: 9px; min-width: 0; padding: 2px clamp(9px, 1.25vw, 21px); }
-.metric + .metric { border-left: 1px solid var(--border); }
-.metric-label { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 7px; color: var(--muted); font-size: 12px; }
-.metric-value { font-size: 28px; line-height: 1; letter-spacing: -.04em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.metric-value.metric-text { font-size: 18px; letter-spacing: 0; }
-.metric-icon { width: 19px; height: 19px; border-radius: 50%; flex: 0 0 auto; font-size: 12px; }
-.metric-icon.teal { color: #007d7c; background: #e4f7f5; }
-.metric-icon.orange { color: #9e5408; background: #fff1df; }
-.metric-icon.rose { color: #b72f4a; background: #fdeaf0; }
-#recent-events:focus { outline: none; }
-@media (max-width: 1000px) {
-  .metrics-grid { grid-template-columns: 1fr 1fr; }
-  .metric-group:first-child { grid-column: 1 / -1; }
+.dashboard { gap: 18px; }
+.kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+.kpi-card { position: relative; display: flex; align-items: center; gap: 15px; min-width: 0; min-height: 134px; padding: 22px;
+  overflow: hidden; background: #fff; border: 1px solid #edf1f8; border-radius: 16px;
+  box-shadow: 0 10px 28px rgba(31, 69, 111, .055); }
+.kpi-card::after { position: absolute; right: -26px; bottom: -38px; width: 112px; height: 112px; content: '';
+  border-radius: 50%; background: radial-gradient(circle, rgba(132, 210, 214, .1), transparent 68%); pointer-events: none; }
+.kpi-icon { display: grid; flex: 0 0 auto; width: 54px; height: 54px; place-items: center; border-radius: 17px; font-size: 26px; }
+.kpi-icon.teal { color: #0d9e94; background: linear-gradient(145deg, #e2fbf5, #d3f5f0); }
+.kpi-icon.rose { color: #f15461; background: linear-gradient(145deg, #fff0f1, #ffe4e6); }
+.kpi-icon.purple { color: #7f63df; background: linear-gradient(145deg, #f1ecff, #e9e1ff); }
+.kpi-icon.green { color: #22b588; background: linear-gradient(145deg, #e8fbf3, #def8ed); }
+.kpi-copy { display: flex; min-width: 0; flex-direction: column; gap: 4px; }
+.kpi-label { color: #71849a; font-size: 13.5px; font-weight: 600; white-space: nowrap; }
+.kpi-value { font-size: 34px; font-weight: 800; line-height: 1.08; letter-spacing: -.045em; font-variant-numeric: tabular-nums; }
+.kpi-note { color: #9aabba; font-size: 10.5px; white-space: nowrap; }
+.kpi-sparkline { flex: 0 0 120px; width: 120px; height: 44px; margin-left: auto; align-self: flex-end; opacity: .95; }
+.analytics-grid { display: grid; grid-template-columns: minmax(0, .94fr) minmax(0, 1.06fr); gap: 18px; }
+.distribution-panel { min-width: 0; padding: 20px; }
+.distribution-total { display: inline-flex; align-items: center; gap: 5px; color: var(--primary); font-size: 11px; white-space: nowrap; }
+.distribution-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(160px, .76fr); align-items: center; gap: 18px; min-height: 212px; }
+.risk-legend { display: grid; gap: 20px; margin: 0; padding: 0 2px 0 0; list-style: none; }
+.risk-legend li { display: grid; grid-template-columns: minmax(0, 1fr) auto 58px; align-items: center; gap: 10px; }
+.risk-label { display: inline-flex; align-items: center; gap: 10px; color: #75879c; font-size: 12px; }
+.risk-label i { width: 9px; height: 9px; flex: 0 0 auto; border-radius: 50%; }
+.risk-legend strong { color: #334a63; font-size: 14px; font-variant-numeric: tabular-nums; }
+.risk-percent { color: #8b9bad; font-size: 11px; text-align: right; font-variant-numeric: tabular-nums; }
+.trend-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.trend-skeleton { min-height: 300px; background: linear-gradient(110deg, #fff 28%, #f6f9fd 38%, #fff 49%); background-size: 300% 100%;
+  animation: shimmer 1.6s infinite; }
+@keyframes shimmer { to { background-position: -100% 0; } }
+.recent-panel { min-width: 0; padding: 12px 22px 8px; }
+.recent-panel .panel-heading { align-items: center; margin-bottom: 4px; }
+.recent-panel .panel-link { display: inline-flex; align-items: center; gap: 4px; }
+@media (max-width: 1500px) {
+  .kpi-sparkline { display: none; }
 }
-@media (max-width: 640px) {
-  .dashboard, .metrics-grid { gap: 10px; }
-  .metric-group { padding: 10px 0; }
-  .metric { gap: 7px; padding: 2px 7px; }
-  .metric-label { font-size: 11px; }
-  .metric-value { font-size: 21px; }
-  .metric-value.metric-text { font-size: 14px; }
-  .dashboard > .panel:not(.metric-group) { padding: 12px; }
-  .dashboard-toolbar :deep(.el-radio-button__inner) { padding-inline: 7px; }
+@media (max-width: 1380px) {
+  .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-@media (max-width: 420px) { .metrics-grid { grid-template-columns: 1fr; } }
+@media (max-width: 1100px) {
+  .analytics-grid, .trend-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  .kpi-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .kpi-card { min-height: 116px; padding: 17px; }
+  .distribution-panel, .recent-panel { padding: 15px; }
+  .distribution-panel .panel-heading { flex-wrap: wrap; align-items: flex-start; gap: 6px; }
+  .distribution-total { white-space: normal; }
+  .distribution-body { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .distribution-body > :first-child { width: min(100%, 250px); margin-inline: auto; }
+  .risk-legend { width: min(100%, 300px); margin: 0 auto 8px; gap: 13px; }
+  .kpi-sparkline { flex-basis: 90px; width: 90px; }
+}
 </style>

@@ -2,7 +2,10 @@ import { apiClient } from '@/api/client'
 
 export type PolicyAction = 'block' | 'alert' | 'allow'
 export type PolicyState =
+  | 'proposed'
   | 'pending'
+  | 'validated'
+  | 'approved'
   | 'active'
   | 'expired'
   | 'revoked'
