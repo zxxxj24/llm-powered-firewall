@@ -141,13 +141,18 @@ def replay(port, scenario, start, *, full_shadow=False):
 
     def send(path, phase, marker=False, method="GET", directory=None):
         request_id = str(uuid4())
+        headers = {
+            "Host": f"localhost:{port}", "X-Request-ID": request_id,
+            "User-Agent": "Nikto" if marker else "WebComparisonLab/1.0",
+        }
+        if scenario.get("referrer"):
+            headers["Referer"] = scenario["referrer"]
+        if scenario.get("automation_kind"):
+            headers["X-Lab-Automation"] = scenario["automation_kind"]
         request = Request(
             f"http://127.0.0.1:{port}{path}", method=method,
             data=b"" if method == "POST" else None,
-            headers={
-                "Host": f"localhost:{port}", "X-Request-ID": request_id,
-                "User-Agent": "Nikto" if marker else "WebComparisonLab/1.0",
-            },
+            headers=headers,
         )
         started = time.monotonic()
         try:
@@ -349,12 +354,15 @@ from sqlalchemy import func, select
 from backend.core.config import get_settings
 from backend.db.session import SessionLocal
 from backend.models.service_control import ServiceControl, ServiceObservation as Obs
-from backend.policy.service_controls import WINDOW, THRESHOLD, recent_success_request_ids
+from backend.policy.service_controls import (
+    MIN_BASELINE_PEERS, THRESHOLD, WINDOW, recent_success_request_ids, route_success_baseline,
+)
 
 settings = get_settings()
 assert not settings.service_deterministic_limits
 service = settings.service_control_service_id
 cases = json.loads(sys.argv[1])
+aware = len(sys.argv) > 2 and sys.argv[2] == "1"
 owners = {UUID(item): case for case, ids in cases.items() for item in ids}
 results = {case: {'eligible_successes': 0, 'observed_requests': 0, 'proposal': None} for case in cases}
 with SessionLocal() as db:
@@ -364,7 +372,8 @@ with SessionLocal() as db:
         result = results[owners[row.request_id]]
         result['observed_requests'] += 1
         if (row.session_id is None or row.profile_only or row.permission_decision is not None
-                or not 200 <= row.status_code <= 299 or row.ingested_at is None):
+                or not 200 <= row.status_code <= 299 or row.ingested_at is None
+                or (aware and row.automation_kind is not None)):
             continue
         now = max(row.ingested_at, row.handled_at)
         result['eligible_successes'] += 1
@@ -373,12 +382,18 @@ with SessionLocal() as db:
         ids = recent_success_request_ids(db, service, row.session_id, now-WINDOW, now,
                                          route_group=row.route_group, visible_at=row.ingested_at)
         if len(ids) == THRESHOLD:
+            if aware and row.route_group is not None:
+                peers, p95 = route_success_baseline(
+                    db, service, row.route_group, row.session_id, now,
+                )
+                if peers >= MIN_BASELINE_PEERS and p95 >= THRESHOLD and len(ids) <= p95:
+                    continue
             result['proposal'] = {'trigger': str(row.request_id), 'evidence_request_ids': list(map(str, ids))}
 print(json.dumps(results))
 """
 
 
-def full_shadow_findings(lab, sessions, arm, *, enforce=False):
+def full_shadow_findings(lab, sessions, arm, *, enforce=False, contextual=False):
     if not enforce:
         require(not any(session["limited_429"] for session in sessions), "Unexpected applied control during shadow replay")
     if arm == "waf":
@@ -386,8 +401,9 @@ def full_shadow_findings(lab, sessions, arm, *, enforce=False):
     else:
         cases = {s["case"]: [r["request_id"] for r in s["requests"]
                              if r["phase"] not in ("post_review", "post_recovery")] for s in sessions}
+        aware = "1" if contextual and arm == "llm" else "0"
         fixed = json.loads(lab.compose("exec", "-T", "policy-center", "python", "-c", FIXED_SHADOW_READBACK,
-                                       json.dumps(cases)))
+                                       json.dumps(cases), aware))
     for session in sessions:
         review = session["review"] or {}
         response = review.get("response") or {}
@@ -577,8 +593,9 @@ def main():
     parser.add_argument("--key-stdin", action="store_true")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--case", action="append", help="Replay only the named case, repeat for multiple cases")
-    parser.add_argument("--dataset", choices=("original", "directory", "permissions", "full-shadow", "full-shadow-100"),
-                        help="Defaults to the 100-session shadow cohort; named legacy cases default to original")
+    parser.add_argument("--dataset", choices=("original", "directory", "permissions", "full-shadow",
+                                              "full-shadow-100", "full-shadow-100-ab"),
+                        help="Defaults to the 100-session shadow cohort; -ab adds target-reported A+B context")
     parser.add_argument("--model-provider", choices=("deepseek", "openai"), default="deepseek")
     parser.add_argument("--model", help="Model name for the LLM arm")
     parser.add_argument("--model-base-url", default="", help="OpenAI-compatible base URL for the LLM arm")
@@ -598,14 +615,15 @@ def main():
     require(args.evidence_only or args.no_cloud or args.arm in ("waf", "threshold") or key,
             "Set WEB_REVIEW_API_KEY or use --key-stdin")
     model = args.model or ("deepseek-flash" if args.model_provider == "deepseek" else "")
-    cohort = args.dataset == "full-shadow-100"
+    contextual = args.dataset == "full-shadow-100-ab"
+    cohort = args.dataset in ("full-shadow-100", "full-shadow-100-ab")
     full_shadow = cohort or args.dataset == "full-shadow"
     filenames = {
         "directory": "web-directory-sessions.json", "original": "web-evaluation-sessions.json",
         "permissions": "web-permission-sessions.json",
     }
     if cohort:
-        dataset = build_cohort()
+        dataset = build_cohort(contextual=contextual)
         manifest = json.dumps(dataset, sort_keys=True).encode()
     elif full_shadow:
         loaded = [json.loads((LAB_DIR / name).read_bytes()) for name in (
@@ -638,6 +656,10 @@ def main():
                     "waf-and-fixed-enforce" if args.no_cloud else "three-arm-enforce-comparison")
     for arm in arms:
         lab = Lab(run_id, arm, key, args.model_provider, model, args.model_base_url)
+        if contextual and arm == "threshold":
+            # Keep the fixed-threshold arm as a baseline: A+B risk gating belongs
+            # only to the current-product arm.
+            lab.env["WEB_REVIEW_MIN_RISK"] = "0"
         if not enforce and (args.evidence_only or ((args.dataset == "permissions" or full_shadow) and arm != "waf")):
             lab.env["WEB_REVIEW_MODE"] = "shadow"
         if enforce:
@@ -682,7 +704,7 @@ def main():
             elif full_shadow:
                 verify_permission_replay([s for s in sessions if s.get("permission_flow")], arm, enforce=enforce)
                 verify_directory_replay([s for s in sessions if s["case"].startswith("d")], arm)
-                full_shadow_findings(lab, sessions, arm, enforce=enforce)
+                full_shadow_findings(lab, sessions, arm, enforce=enforce, contextual=contextual)
             if arm == "waf":
                 baseline = {s["case"] for s in sessions if s["label"] == "harmful" and s["waf_403"]}
             if full_shadow:
@@ -725,6 +747,21 @@ def main():
         report["fixed_rule"] = "Six successes on one route in ten seconds spanning at least five seconds, evaluated without policy writes"
         report["schedule"] = {"session_stagger_s": 0.25 if cohort else 3.5, "forced_burst": False}
         report["confidence_scope"] = "Synthetic Web Lab; live WAF and review worker; fixed frequency read-back; no production accuracy estimate. Route baseline workload is outside this manifest."
+        if contextual:
+            report["fixed_rule"] = (
+                "Fixed-threshold arm uses the legacy six-success read-back. The current-product arm "
+                "also skips target-reported known automation and applies the route success baseline."
+            )
+            report["confidence_scope"] = (
+                "Synthetic Web Lab; third arm is the current product with target-reported external "
+                "referrer and known-automation evidence, risk gating and A-aware route-baseline read-back. "
+                "The 100 sessions are re-decided (retired pair remains undecidable); no production accuracy estimate."
+            )
+            report["context_inputs"] = {
+                "referrer_kind": ["external_broken_links"],
+                "automation_kind": ["sustained_batch"],
+                "risk_gate": "enabled only for the llm/current-product arm",
+            }
     if enforce:
         report["fixed_rule"] = ("Deterministic six-success frequency limits disabled; "
                                 "LLM permission rate limits are validated and enforced")

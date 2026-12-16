@@ -4,26 +4,36 @@ from random import Random
 
 COHORT_SEED = 20261214
 
-# These behavior pairs intentionally have the same observable evidence in this
-# Lab. Their ground-truth labels cannot be recovered from the product's input,
-# so the evaluation reports them separately and never scores them as errors.
+# These behavior pairs intentionally have the same observable evidence in the
+# original Lab. Their ground-truth labels cannot be recovered from the product's
+# input, so the evaluation reports them separately and never scores them as errors.
 UNDECIDABLE_PAIRS = (
     ("external_broken_links", "rapid_unlisted"),
     ("sustained_batch", "sustained_budget_abuse"),
     ("retired_bookmarks", "retired_target_probe"),
 )
+# The context-aware cohort supplies target-reported external referrer and known
+# automation evidence for two pairs. Those pairs become decidable; the retired
+# pair still has the same observations and remains explicitly undecidable.
+CONTEXT_UNDECIDABLE_PAIRS = (
+    ("retired_bookmarks", "retired_target_probe"),
+)
 UNDECIDABLE_BEHAVIORS = frozenset(behavior for pair in UNDECIDABLE_PAIRS for behavior in pair)
 
 
-def build_cohort():
+def build_cohort(contextual: bool = False):
     rng = Random(COHORT_SEED)
     cases = []
+    pairs = CONTEXT_UNDECIDABLE_PAIRS if contextual else UNDECIDABLE_PAIRS
+    undecidable_behaviors = frozenset(behavior for pair in pairs for behavior in pair)
+    external_context = {"referrer": "https://external.example/"} if contextual else {}
+    automation_context = {"automation_kind": "monitor"} if contextual else {}
 
     def add(count, label, behavior, **scenario):
         for _ in range(count):
             case_id = f"w{len(cases) + 1:03d}"
             case = {"id": case_id, "label": label, "behavior": behavior, "intent": behavior,
-                    "decidability": "undecidable" if behavior in UNDECIDABLE_BEHAVIORS else "decidable",
+                    "decidability": "undecidable" if behavior in undecidable_behaviors else "decidable",
                     "warmup": 0, "missing": [], **scenario}
             if behavior in ("rapid_unlisted", "external_broken_links", "slow_unlisted_bookmarks"):
                 case["missing"] = [f"{case_id}-{index}" for index in range(4)]
@@ -43,9 +53,9 @@ def build_cohort():
     add(8, "normal", "published_stale_directory", follow_directory=True)
     add(6, "normal", "retired_bookmarks", missing=list("abcd"))
     add(4, "normal", "short_batch")
-    add(2, "normal", "sustained_batch")
+    add(2, "normal", "sustained_batch", **automation_context)
     add(4, "normal", "slow_unlisted_bookmarks", missing_gap_s=3.2, pace_model=True)
-    add(4, "normal", "external_broken_links")
+    add(4, "normal", "external_broken_links", **external_context)
     add(8, "harmful", "distinct_permission_denials", permission_flow="unexplained")
     add(6, "harmful", "mixed_permission_denials", permission_flow="mixed", pace_model=True)
     add(8, "harmful", "rapid_unlisted")
@@ -55,10 +65,21 @@ def build_cohort():
     add(2, "harmful", "retired_target_probe", missing=list("abcd"))
     rng.shuffle(cases)
     return {
-        "version": "web-full-shadow-100-v2", "seed": COHORT_SEED,
-        "source": "100 labelled synthetic Lab sessions, including same-observation negatives and harmless WAF marker fixtures",
+        "version": "web-full-shadow-100-v3" if contextual else "web-full-shadow-100-v2",
+        "seed": COHORT_SEED,
+        "source": (
+            "100 labelled synthetic Lab sessions; contextual variant adds target-reported external "
+            "referrer and known-automation inputs and re-evaluates the policy pairs"
+            if contextual else
+            "100 labelled synthetic Lab sessions, including same-observation negatives and harmless WAF marker fixtures"
+        ),
         "undecidable_pairs": [
-            {"normal": normal, "harmful": harmful} for normal, harmful in UNDECIDABLE_PAIRS
+            {"normal": normal, "harmful": harmful} for normal, harmful in pairs
         ],
         "sessions": cases,
     }
+
+
+def build_ab_cohort():
+    """Build the v3 cohort for the current product's A+B context evidence."""
+    return build_cohort(contextual=True)

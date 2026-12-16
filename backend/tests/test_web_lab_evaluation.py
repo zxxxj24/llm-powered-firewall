@@ -36,6 +36,29 @@ def test_same_observation_pairs_are_declared_undecidable():
         assert {case["label"] for case in paired} == {"normal", "harmful"}
 
 
+def test_contextual_cohort_redecides_the_pairs_with_new_inputs():
+    cohort = web_shadow_cohort.build_ab_cohort()
+    assert cohort["version"] == "web-full-shadow-100-v3"
+    assert cohort["undecidable_pairs"] == [
+        {"normal": "retired_bookmarks", "harmful": "retired_target_probe"},
+    ]
+    undecidable = [case for case in cohort["sessions"] if case["decidability"] == "undecidable"]
+    decidable = [case for case in cohort["sessions"] if case["decidability"] == "decidable"]
+    assert len(undecidable) == 8 and len(decidable) == 92
+    assert sum(case["label"] == "harmful" for case in decidable) == 38
+    assert sum(case["label"] == "normal" for case in decidable) == 54
+    external = [case for case in decidable if case["behavior"] == "external_broken_links"]
+    sustained = [case for case in decidable if case["behavior"] == "sustained_batch"]
+    assert len(external) == 4 and all(case["referrer"] == "https://external.example/" for case in external)
+    assert len(sustained) == 2 and all(case["automation_kind"] == "monitor" for case in sustained)
+    assert all(not case.get("referrer") for case in cohort["sessions"] if case["behavior"] == "rapid_unlisted")
+    assert all(not case.get("automation_kind") for case in cohort["sessions"]
+               if case["behavior"] == "sustained_budget_abuse")
+    for pair in cohort["undecidable_pairs"]:
+        paired = [case for case in undecidable if case["behavior"] in pair.values()]
+        assert {case["label"] for case in paired} == {"normal", "harmful"}
+
+
 def test_acceptance_uses_only_decidable_sessions():
     sessions = [
         session("h1", "harmful", ["review_suspicious"], "decidable"),

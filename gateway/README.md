@@ -159,6 +159,19 @@ Coraza 加固定规则和完整 Web 系统。三组回放同一份清单，固�
 确认目标返回 `429`；控制 TTL 后再验证恢复 `200`。固定频率限速仍保持关闭，以单独衡量模型增量。
 本地 `qwen3.5:4b` 需先预热并设置 `WEB_REVIEW_OPENAI_REASONING_EFFORT=none`，避免首次加载超过 4 秒预算。
 
+`--dataset full-shadow-100-ab` 是 A+B 版三组对照。目标应用为外部坏链会话上报外部 Referer、为正常连续
+批次上报已知自动化；第三组直接使用当前完整产品（WAF + 固定规则 + LLM + 风险门 + 窄例外能力），
+其固定频率回读跳过已知自动化并应用路由基线；固定阈值基线组关闭 A+B 风险门。该版本重新判定原有的
+28 条同观测样本，只保留退役书签/退役目标探测仍为不可判定。
+
+```bash
+WEB_REVIEW_API_KEY=local WEB_REVIEW_OPENAI_REASONING_EFFORT=none \
+python gateway/lab/compare-web-policies.py --dataset full-shadow-100-ab \
+  --model-provider openai --model qwen3.5:4b \
+  --model-base-url http://host.docker.internal:11434/v1 \
+  --output /tmp/web-full-shadow-100-ab.json
+```
+
 业务归因使用 [目录标注清单](lab/web-directory-sessions.json)。四个场景包含实际点击
 目录链接、模拟资源枚举、旧收藏夹和自动化浏览目录。可用 `--no-cloud` 只运行前两组。
 

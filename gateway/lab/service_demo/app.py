@@ -41,6 +41,11 @@ def referrer_kind(request: Request) -> str:
     return "internal" if host in {own, "localhost", "127.0.0.1", "::1"} else "external"
 
 
+def automation_kind(request: Request) -> str | None:
+    value = (request.headers.get("x-lab-automation") or "").strip()
+    return value if value in {"health_check", "monitor", "integration_test"} else None
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     app.state.guard = None
@@ -142,7 +147,10 @@ async def probe(
     handled_at = datetime.now(timezone.utc)
     log("probe_handled", request_id=x_request_id, session_id=session_id, handled_at=handled_at)
     if app.state.guard is not None:
-        background.add_task(app.state.guard.observe, session_id, x_request_id, handled_at, route_group="probe")
+        background.add_task(
+            app.state.guard.observe, session_id, x_request_id, handled_at, route_group="probe",
+            automation_kind=automation_kind(request),
+        )
     return {"request_id": str(x_request_id)}
 
 
@@ -160,6 +168,7 @@ async def resource_not_found(
             guard.observe, session_id, x_request_id, handled_at, 404, link_key(path), route_group="resources",
             missing_resource_state="retired" if path in RETIRED_RESOURCES else "unlisted",
             referrer_kind=referrer_kind(request),
+            automation_kind=automation_kind(request),
         )
     return {"request_id": str(x_request_id)}
 
